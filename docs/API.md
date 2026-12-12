@@ -10,11 +10,17 @@ Interactive OpenAPI / Swagger UI: `/docs` (JSON schema at `/openapi.json`).
 | Method | Path | Summary | Success Status |
 | --- | --- | --- | --- |
 | `GET` | `/api/v1/health` | Service health probe | `200 OK` |
+| `POST` | `/api/v1/meetings/import/text` | Import meeting from pasted transcript text (`source="manual"`) | `201 Created` |
+| `POST` | `/api/v1/meetings/import/file` | Import meeting from uploaded UTF-8 `.txt` / `.vtt` file (`source="uploaded"`) | `201 Created` |
 | `GET` | `/api/v1/meetings` | List meetings with search, filters, sort, and pagination | `200 OK` |
 | `GET` | `/api/v1/meetings/{meeting_id}` | Full nested meeting detail workspace payload | `200 OK` |
 | `POST` | `/api/v1/meetings` | Create manual meeting metadata and participants | `201 Created` |
 | `PATCH` | `/api/v1/meetings/{meeting_id}` | Partially update meeting metadata and participants | `200 OK` |
 | `DELETE` | `/api/v1/meetings/{meeting_id}` | Delete meeting and cascade-remove owned content | `204 No Content` |
+| `GET` | `/api/v1/meetings/{meeting_id}/transcript` | List chronological transcript segments (with optional literal `search`) | `200 OK` |
+| `POST` | `/api/v1/meetings/{meeting_id}/transcript` | Add a transcript segment within meeting duration bounds | `201 Created` |
+| `PATCH` | `/api/v1/meetings/{meeting_id}/transcript/{segment_id}` | Partially update segment text, timestamps, or speaker | `200 OK` |
+| `DELETE` | `/api/v1/meetings/{meeting_id}/transcript/{segment_id}` | Delete one transcript segment | `204 No Content` |
 
 ---
 
@@ -155,13 +161,66 @@ Deletes the meeting and cascades via SQLite `ON DELETE CASCADE` to all owned `pa
 
 - **Timezone Policy:** Naive datetimes are interpreted as UTC; offset-aware datetimes are normalized to UTC; all persisted/serialized datetimes are UTC.
 - **Media URL Policy:** Accepts relative paths starting with `/` (excluding `//`) or `http://` / `https://` URLs with a valid host; rejects unsafe schemes (`javascript:`, `data:`, `file:`) and whitespace.
-- **Status Codes:** `200` (OK), `201` (Created), `204` (No Content), `404` (Not Found), `409` (Relational/temporal conflict), `422` (Validation error), `500` (Safe generic error without stack traces).
-- **Transaction Ownership:** Service functions in `backend/app/services/meeting_service.py` execute writes inside explicit `try / commit / except: rollback` blocks; `get_db()` guarantees session cleanup.
+- **Status Codes:** `200` (OK), `201` (Created), `204` (No Content), `404` (Not Found), `409` (Relational/temporal conflict), `413` (Payload/file too large), `415` (Unsupported file type/binary content), `422` (Validation error), `500` (Safe generic error without stack traces).
+- **Framework Note on 422 Responses:** FastAPI request body/form schema errors return `detail` as a list of Pydantic error objects, whereas service-level `HTTPException` validation errors return `detail` as a concise string message.
+- **Transaction Ownership:** Service functions in `backend/app/services/meeting_service.py` and `backend/app/services/transcript_service.py` execute writes inside explicit `try / commit / except: rollback` blocks; `get_db()` guarantees session cleanup.
 
 ---
 
-## 9. Current Limitations & Upcoming Phases
+## 9. Transcript Import & Parsing (Phase 6)
 
-- **Phase 5 Scope:** Covers meeting metadata and participant CRUD plus full detail retrieval.
-- **Phase 6 (Next):** Will add pasted and `.txt` uploaded transcript parsing, timestamped segment creation, and transactional transcript import.
-- **Later Phases:** Summary editing/generation, action item CRUD endpoints, and Fireflies UI/player sync.
+### 9.1 Supported Transcript Formats
+The parser (`backend/app/parsers/transcript_parser.py`) handles UTF-8 BOM, `\r\n` / `\n` line endings, blank lines, normal Unicode, and multiline continuations across:
+1. **Format A (`MM:SS` + speaker):** `[00:00] Alex: Good morning everyone.` (also supports `00:00 Alex: ...`, fractional seconds, and `[MM:SS - MM:SS]` ranges).
+2. **Format B (`HH:MM:SS` + speaker):** `[00:00:00] Alex: Welcome to the meeting.`
+3. **Format C (speaker only, no timestamps):** `Alex: Good morning everyone.`
+4. **Format D (plain text lines):** Assigned to fallback speaker `"Unknown Speaker"`.
+5. **Optional WebVTT (`.vtt`):** Standard `WEBVTT` cues (`HH:MM:SS.mmm --> HH:MM:SS.mmm`) with `<v Speaker>` or `Speaker:` prefixes.
+
+**Ambiguous mixed input policy:** Mixing timestamped and untimestamped entries in the same transcript is rejected (`422`) rather than guessing partial timestamps. Backward start timestamps in start-only input are rejected (`422`).
+
+### 9.2 Timestamp Parsing, Estimation & Duration
+- All timestamps convert to **integer milliseconds** (`00:05` → `5000`, `01:30` → `90000`, `01:02:30` → `3750000`).
+- Start-only timestamps derive `end_ms` from the next segment's `start_ms` (and word-count estimation for the final segment).
+- Untimestamped inputs (Formats C and D) receive **estimated timestamps** at ~2.5 words/sec (`max(2000, min(30000, round(words / 2.5 * 1000) + 1000))` ms with `500 ms` turn gaps) solely to support simulated playback—they are not real audio recordings.
+- Meeting `duration_seconds` is computed automatically as `ceil(max(end_ms) / 1000)`.
+
+### 9.3 Speaker Extraction & Limits
+- Speakers are extracted per meeting, trimmed, deduplicated case-insensitively (preserving first-seen casing), assigned deterministic SHA-256 palette `avatar_color`s, and created without inventing personal emails.
+- Protective limits: **2 MB** max upload file size (`413`), **200,000 characters** max pasted text (`413`), **2,000 segments** max per transcript (`413`).
+
+### 9.4 `POST /api/v1/meetings/import/text`
+Accepts JSON (`title`, optional `description`, `meeting_date`, `transcript_text`). Sets `source = "manual"`, imports meeting + participants + segments in **one atomic transaction**, and returns `201 Created` (`MeetingDetail`, currently with `summary: null` until Phase 7).
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/meetings/import/text \
+  -H "Content-Type: application/json" \
+  -d '{"title":"Product Review","meeting_date":"2026-12-12T10:00:00Z","transcript_text":"[00:00] Alex: Welcome.\n[00:05] Sarah: Ready."}'
+```
+
+### 9.5 `POST /api/v1/meetings/import/file`
+Accepts `multipart/form-data` form fields (`title`, `meeting_date`, optional `description`) and `file` (`.txt` or `.vtt`). Reads in bounded 64 KB chunks without saving files to disk, inspects actual bytes (rejecting binary/NUL payloads as `415` even if renamed `.txt`, invalid UTF-8 as `422`, >2 MB as `413`), sets `source = "uploaded"`, and returns `201 Created` (`MeetingDetail`).
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/meetings/import/file \
+  -F "title=Uploaded Review" \
+  -F "meeting_date=2026-12-12T10:00:00Z" \
+  -F "file=@notes.txt;type=text/plain"
+```
+
+---
+
+## 10. Transcript Retrieval & Segment CRUD (Phase 6)
+
+- **`GET /api/v1/meetings/{meeting_id}/transcript?search=`**: Returns chronological segments (`start_ms, id`) with embedded `speaker` (`id`, `name`, `role`, `avatar_color`). Optional `search` performs literal case-insensitive substring matching (no regex or wildcards, no unsafe HTML). Returns `[]` for meetings without segments, or `404` if missing.
+- **`POST /api/v1/meetings/{meeting_id}/transcript`**: Adds a segment (`participant_id`, `start_ms`, `end_ms`, `text`). Enforces same-meeting speaker (`409`), `end_ms > start_ms` (`422`), and `end_ms <= duration_seconds * 1000` (`422`—clients must increase `duration_seconds` via `PATCH /api/v1/meetings/{id}` first).
+- **`PATCH /api/v1/meetings/{meeting_id}/transcript/{segment_id}`**: Updates text, timestamps, or same-meeting speaker; rejects cross-meeting segment IDs (`404`) and cross-meeting speakers (`409`). Preserves existing summaries and action items.
+- **`DELETE /api/v1/meetings/{meeting_id}/transcript/{segment_id}`**: Deletes one segment (`204 No Content`), preserving participants, other segments, summaries, and action items.
+
+---
+
+## 11. Current Limitations & Upcoming Phases
+
+- **Phase 6 Scope:** Imported meetings return `summary: null` and empty `action_items`, `chapters`, and `key_topics`; editing or deleting transcript segments does not regenerate derived intelligence.
+- **Phase 7 (Next):** Summary, action item, chapter, and key topic generation/CRUD APIs.
+- **Frontend Integration:** Upcoming Next.js UI phases will consume `MeetingDetail` and `/transcript` endpoints for interactive playback sync and search match highlighting.

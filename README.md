@@ -16,13 +16,14 @@ fireflies-clone/
 ├── backend/              # FastAPI service, Alembic migrations, seeds, DB foundation & tests
 │   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
-│   │   ├── api/v1/       # Versioned REST endpoints (health, meetings) and v1 router
+│   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts)
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
 │   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
+│   │   ├── parsers/      # Timestamp and TXT/VTT transcript parsing utilities
 │   │   ├── schemas/      # Pydantic 2.x request and response validation schemas
 │   │   ├── seeds/        # Idempotent offline seed fixtures, validator & CLI
-│   │   ├── services/     # Business logic and SQLAlchemy query services
+│   │   ├── services/     # Business logic and transactional SQLAlchemy services
 │   │   └── main.py       # FastAPI application factory (CORS, error handling, routing)
 │   ├── tests/            # Pytest test suite
 │   ├── .env.example      # Example backend environment variables

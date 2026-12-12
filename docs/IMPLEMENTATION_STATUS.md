@@ -12,7 +12,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 3 | Relational Database Design & SQLAlchemy ORM Models | Completed | Seven normalized SQLAlchemy 2.x models, composite same-meeting FKs, check constraints, indexes, UTCDateTime mixin, cascade/participant integrity policies, schema docs, and 20 model-level tests verified (34 total tests passing). |
 | Phase 4 | Alembic Migrations, Database Initialization & Seed Data | Completed | Alembic configured with dynamic `DATABASE_URL`, SQLite `render_as_batch=True`, initial revision `aa882b492147`, `seed_history` idempotency tracking, 8 realistic offline meetings (`python -m app.seeds`), and migration/seed verification tests passing. |
 | Phase 5 | Meetings CRUD, Search, Filtering & REST API Architecture | Completed | Pydantic 2.x schemas, `meeting_service.py`, `/api/v1/meetings` CRUD/list/detail endpoints, participant sync & conflict rules, `docs/API.md`, and 19 API integration tests verified (57 total tests passing). |
-| Phases 6–24 | Transcript Import, Summary/Task APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
+| Phase 6 | Transcript Import, Parsing & Transcript Management APIs | Completed | `app/parsers/`, pasted text & bounded `.txt`/`.vtt` upload import endpoints, transactional `transcript_service.py`, segment retrieval/search/CRUD, and 35 new unit/integration tests verified (92 total tests passing). |
+| Phases 7–24 | Summary/Task Generation & APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
 
 ---
 
@@ -61,5 +62,12 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] Meetings list (`search`, `participant`, `date_from`, `date_to`, `sort`, `page`, `page_size`), detail, create, partial update (`PATCH`), and cascade delete verified.
 - [x] `docs/API.md` created and `README.md`, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md` updated.
 - [x] All 57 backend tests passing (`python -m pytest -q`), `pip check` clean, `alembic check` clean, and live HTTP endpoints verified.
-- [ ] Transcript paste/file import (planned for Phase 6).
-- [ ] Detailed Fireflies visual design research and frontend UI implementation (pending upcoming frontend phases).
+
+## Phase 6 Verification Checklist
+
+- [x] Pure transcript & timestamp parser (`backend/app/parsers/`) supporting Formats A–D, optional WebVTT, fractional seconds, multiline utterances, BOM/Unicode, and deterministic speaker extraction.
+- [x] `POST /api/v1/meetings/import/text` and bounded `POST /api/v1/meetings/import/file` (`2 MB`, `200k chars`, `2,000 segments` limits; `413`/`415`/`422` handling) implemented inside a single atomic transaction.
+- [x] `GET`, `POST`, `PATCH`, and `DELETE` endpoints on `/api/v1/meetings/{meeting_id}/transcript` implemented with literal search, duration bounds, and cross-meeting checks.
+- [x] 35 new parser, import, and transcript CRUD tests added; all 92 backend tests passing, `pip check` clean, `alembic check` clean.
+- [ ] Summary, key topics, chapters, and action item generation (planned for Phase 7).
+- [ ] Detailed Fireflies visual design research, interactive media player sync, and frontend UI implementation (pending upcoming frontend phases).
