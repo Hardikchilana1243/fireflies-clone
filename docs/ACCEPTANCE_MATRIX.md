@@ -1,0 +1,60 @@
+# Original Arcfront Assignment — Acceptance Matrix
+
+Maps every permanent requirement from the Arcfront SDE Fullstack assignment to its current Phase 9 backend, frontend, database, test, and deployment verification status.
+
+**Status Legend:**
+- **Implemented and tested:** Code is built and verified by automated/smoke tests in this repository.
+- **Partially implemented:** One layer (e.g., backend foundation) is complete while the companion layer remains pending.
+- **Pending:** Not yet built or visually verified.
+- **Allowed placeholder:** Explicitly permitted to be mocked, seeded, or placeholder UI.
+- **Optional bonus:** Post-mandatory enhancement; implemented only after all mandatory criteria pass.
+
+---
+
+## 1. Mandatory Requirements Matrix
+
+| Requirement | Backend Status | Frontend Status | Endpoints | Database Entities | Automated Test Coverage | Remaining Checks |
+| --- | --- | --- | --- | --- | --- | --- |
+| Next.js + TypeScript frontend | N/A | **Partially implemented** (baseline scaffold only) | N/A | N/A | `npm run lint`, `typecheck`, `build` | Fireflies workspace UI (Phases 10–22) |
+| Python FastAPI backend | **Implemented and tested** | N/A | `/api/v1/*`, `/docs` | All | All backend suites | Hosted production smoke check (Phase 23) |
+| SQLite relational database | **Implemented and tested** | N/A | All | 7 core tables + `seed_history`, `alembic_version` | `test_database.py`, `test_models.py`, `test_migrations.py` | Persistent volume test on host (Phase 23) |
+| Meetings library (title, date, duration, participants) | **Implemented and tested** | **Pending** | `GET /api/v1/meetings` | `meetings`, `participants` | `test_meetings_api.py`, `test_audit_regressions.py` | Library card/table UI rendering & formatting |
+| Search & filter by title, date, participant | **Implemented and tested** | **Pending** | `GET /api/v1/meetings?search=&participant=&date_from=&date_to=` | `meetings`, `participants` | `test_meetings_api.py`, `test_audit_regressions.py` | Search bar, date & participant filter controls |
+| Recency sorting | **Implemented and tested** | **Pending** | `GET /api/v1/meetings?sort=newest\|oldest` | `meetings` | `test_meetings_api.py`, `test_audit_regressions.py` | UI sort toggle & indicator |
+| Interactive timestamped transcript & speaker labels | **Implemented and tested** | **Pending** | `GET /meetings/{id}`, `GET/POST/PATCH/DELETE /meetings/{id}/transcript` | `transcript_segments`, `participants` | `test_transcripts_api.py`, `test_meeting_lifecycle.py` | Transcript list UI, speaker badges, inline edit UI |
+| Media player with seek bar | **Implemented and tested** (metadata `media_url`, `media_type`, `duration_seconds`) | **Pending** | `GET /meetings/{id}` | `meetings` | `test_meetings_api.py` | HTML5 `<audio>`/`<video>` + simulated player fallback |
+| Bidirectional transcript & media synchronization | **Implemented and tested** (integer `start_ms`, `end_ms` contract) | **Pending** | `GET /meetings/{id}`, `GET /meetings/{id}/transcript` | `transcript_segments`, `meetings` | `test_transcript_parser.py`, `test_transcripts_api.py` | Click-to-seek, active highlight, auto-scroll |
+| Transcript search with highlighted matches | **Implemented and tested** (literal substring filter) | **Pending** | `GET /meetings/{id}/transcript?search=` | `transcript_segments` | `test_transcripts_api.py` | Match highlighting, next/prev jump UI |
+| Meeting summaries & notes | **Implemented and tested** (seeded + deterministic heuristic + manual edit) | **Pending** | `GET/PATCH /meetings/{id}/summary`, `POST /meetings/{id}/intelligence/regenerate` | `meeting_summaries` | `test_summaries_api.py`, `test_intelligence.py`, `test_intelligence_api.py` | Summary panel & sanitized Markdown editor |
+| Action items (add, edit, complete, assign, due dates) | **Implemented and tested** | **Pending** | `GET/POST /meetings/{id}/action-items`, `GET/PATCH/DELETE /action-items/{id}` | `action_items`, `participants` | `test_action_items_api.py`, `test_meeting_lifecycle.py` | Checkboxes, assignee dropdown, due-date picker |
+| Key topics & timestamped chapters | **Implemented and tested** | **Pending** | `GET/POST/PATCH/DELETE /meetings/{id}/topics`, `.../chapters` | `key_topics`, `meeting_chapters` | `test_intelligence_api.py`, `test_intelligence.py` | Topics pills & chapter jump list UI |
+| Create meetings via paste, upload, or form | **Implemented and tested** | **Pending** | `POST /meetings`, `POST /meetings/import/text`, `POST /meetings/import/file` | All 7 tables | `test_meetings_api.py`, `test_transcript_import_api.py`, `test_audit_regressions.py` | Create/Import modal UI, drag-drop upload, progress |
+| Edit meeting metadata & participants | **Implemented and tested** | **Pending** | `PATCH /meetings/{id}` | `meetings`, `participants` | `test_meetings_api.py`, `test_audit_regressions.py` | Edit metadata & participant management modal |
+| Delete meetings | **Implemented and tested** | **Pending** | `DELETE /meetings/{id}` | All 7 tables (`CASCADE`) | `test_meetings_api.py`, `test_meeting_lifecycle.py` | Confirmation modal & redirect toast |
+| Persistent SQLite storage across restarts | **Implemented and tested** | N/A | All | SQLite file + Alembic + `seed_history` | `test_meeting_lifecycle.py`, `test_seeds.py`, `test_migrations.py` | Mounted volume verification in Phase 23 |
+| Public GitHub repository (`frontend/` + `backend/`) | **Implemented and tested** | **Implemented and tested** (initialized) | N/A | N/A | Git push verified | Final release audit in Phase 24 |
+| Complete README, schema, architecture & API docs | **Implemented and tested** | **Partially implemented** (contract ready) | `/docs` | Documented in `docs/DATABASE_SCHEMA.md` | Verified against codebase | Final deployment/UI updates in later phases |
+| Hosted working application | **Pending** (deployment readiness documented) | **Pending** | `/api/v1/health` | Persistent SQLite | Ready for Phase 23 | Deploy & verify live URLs in Phase 23 |
+
+---
+
+## 2. Fireflies UI & Visual Fidelity Criteria (Pending Phases 10–22)
+
+Visual design metrics have **not** been invented prior to Phase 10A reference research. All Fireflies fidelity criteria remain **Pending**:
+- [ ] Official Fireflies application visual reference & interaction inspection (Phase 10A)
+- [ ] Fireflies-like sidebar navigation, header, settings & profile placeholders
+- [ ] Reference-matched typography, color palette, spacing, and panel dimensions
+- [ ] Meetings Library layout, search, date/participant filter popovers, sort controls, loading/empty states
+- [ ] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar)
+- [ ] Active transcript highlighting, smooth scrolling, hover & pressed states
+- [ ] Reference-matched modal/dropdown/toast transitions, durations, and easing curves
+- [ ] End-to-end visual & Playwright/browser comparison against Fireflies references
+
+---
+
+## 3. Allowed Placeholders & Optional Bonus Features
+
+| Feature | Category | Status | Notes |
+| --- | --- | --- | --- |
+| Live meeting bot, real speech-to-text, Zoom/Meet/Calendar sync, team collaboration, real auth | **Allowed placeholder** | **Pending** (UI placeholders in later phases) | Single default logged-in workspace model confirmed in backend. |
+| Global transcript search, Markdown/TXT export, meeting tags, transcript highlights/comments, dark mode, AI chat | **Optional bonus** | **Pending** (deferred until mandatory UI complete) | Will not be started before all mandatory criteria pass. |

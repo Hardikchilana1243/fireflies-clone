@@ -1,6 +1,6 @@
 # System Architecture — Fireflies.ai Clone
 
-This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema, Phase 4 added Alembic migrations, database initialization, and idempotent offline seed data, Phase 5 implemented meeting CRUD REST endpoints and library querying, Phase 6 implemented transcript/timestamp parsing, pasted/uploaded import, and transcript segment CRUD, Phase 7 implemented deterministic meeting intelligence generation, summary/topic/chapter management APIs, and safe regeneration, and Phase 8 implemented complete independent action item CRUD, assignment, due date, and completion lifecycle APIs. Hardening/deployment readiness and Fireflies UI modules will be added in subsequent phases.
+This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema, Phase 4 added Alembic migrations, database initialization, and idempotent offline seed data, Phase 5 implemented meeting CRUD REST endpoints and library querying, Phase 6 implemented transcript/timestamp parsing, pasted/uploaded import, and transcript segment CRUD, Phase 7 implemented deterministic meeting intelligence generation, summary/topic/chapter management APIs, and safe regeneration, Phase 8 implemented complete independent action item CRUD, assignment, due date, and completion lifecycle APIs, and Phase 9 completed the full backend audit, ASGI request-body size protection, E2E lifecycle/persistence tests, fresh-install verification, and frontend integration/deployment readiness documentation. Fireflies UI modules will be implemented next starting in Phase 10.
 
 ---
 
@@ -41,6 +41,7 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
 - **Implemented Package Structure:**
   - `app/main.py` — Application factory (`create_app(settings=None)`), CORS middleware, global exception handler, and versioned router mounting.
   - `app/core/config.py` — Typed `Settings` via `pydantic-settings`, resolving `backend/.env` and relative SQLite paths relative to `BACKEND_DIR`, with `get_settings()` (`@lru_cache`) and `clear_settings_cache()` for tests.
+  - `app/core/middleware.py` — `RequestBodyLimitMiddleware` enforcing `MAX_REQUEST_BODY_BYTES` (3 MB default) across `Content-Length` headers and streamed ASGI bodies before multipart/JSON buffering (Phase 9).
   - `app/core/logging.py` — Configures root and `app` loggers using `LOG_LEVEL`.
   - `app/db/base.py` — SQLAlchemy 2.x `DeclarativeBase` (`Base`), `UTCDateTime` type decorator, and `TimestampMixin`.
   - `app/db/session.py` — `create_db_engine()`, `create_session_factory()`, module-level `engine`/`SessionLocal`, and FastAPI `get_db()` dependency.
@@ -52,9 +53,9 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
   - `app/schemas/` — Pydantic 2.x request/response schemas for meetings, participants, transcripts, summaries, action items, topics, chapters, and regeneration (Phases 5–8).
   - `app/services/` — Service-layer business logic (`meeting_service.py`, `transcript_service.py`, `intelligence_service.py`, `action_item_service.py`) keeping routes thin and transactions atomic (Phases 5–8).
   - `app/api/v1/router.py` — Centralized `api_router` registering `health.py`, `imports.py` (before dynamic routes), `meetings.py`, `transcripts.py`, `summaries.py`, `topics.py`, `chapters.py`, `intelligence.py`, and `action_items.py` (Phases 5–8).
-  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, ORM models, Alembic migrations, seed idempotency, Meetings APIs, transcript parsing/import/CRUD, deterministic intelligence/summary/topic/chapter APIs, and action item lifecycle APIs.
-- **Planned Package Additions (Upcoming Phases):**
-  - Backend hardening and production deployment checks (Phase 9) followed by Next.js Fireflies UI modules.
+  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, ORM models, Alembic migrations, seed idempotency, Meetings APIs, transcript parsing/import/CRUD, deterministic intelligence/summary/topic/chapter APIs, action item lifecycle APIs, E2E persistence lifecycle, participant removal policy, and ASGI body limits.
+- **Planned Frontend Additions (Upcoming Phases):**
+  - Fireflies visual reference research (Phase 10A) followed by Next.js Fireflies workspace UI modules (Phases 10–22) and hosted deployment verification (Phase 23).
 
 ---
 
@@ -62,11 +63,12 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
 
 ### 4.1 Environment Configuration
 - Loaded from OS environment variables and `backend/.env` (resolved explicitly against the `backend/` directory so behavior is independent of the shell's working directory).
-- Supports `APP_NAME`, `APP_VERSION`, `APP_ENV`, `DEBUG`, `API_V1_PREFIX`, `DATABASE_URL`, `CORS_ORIGINS`, and `LOG_LEVEL`.
+- Supports `APP_NAME`, `APP_VERSION`, `APP_ENV`, `DEBUG`, `API_V1_PREFIX`, `DATABASE_URL`, `CORS_ORIGINS`, `LOG_LEVEL`, and `MAX_REQUEST_BODY_BYTES`.
 - Relative `DATABASE_URL` SQLite paths (e.g., `sqlite:///./data/fireflies.db`) resolve deterministically relative to `backend/`.
 
-### 4.2 CORS Policy
-- Configured via `CORSMiddleware` inside `create_app()` using `settings.CORS_ORIGINS`.
+### 4.2 CORS & Request Body Limits
+- Configured via `CORSMiddleware` (outermost) and `RequestBodyLimitMiddleware` (inner) inside `create_app()` using `settings.CORS_ORIGINS` and `settings.MAX_REQUEST_BODY_BYTES` (default 3 MB).
+- Placing `CORSMiddleware` outermost ensures even early `413 Content Too Large` rejections return `Access-Control-Allow-Origin` headers for allowed origins while blocking disallowed origins.
 - Defaults to `["http://localhost:3000", "http://127.0.0.1:3000"]` and supports production origins via environment configuration.
 - Unrestricted wildcard origins (`"*"`) are explicitly rejected by `Settings` validation.
 - Allows `GET`, `POST`, `PATCH`, `DELETE`, and `OPTIONS` methods and standard JSON/API request headers (`Accept`, `Authorization`, `Content-Type`, `Origin`, `X-Requested-With`).

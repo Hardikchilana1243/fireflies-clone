@@ -72,7 +72,7 @@ Implement the following optional enhancements **only after** all mandatory requi
 - **Database Rule:** Use SQLite exclusively; do not introduce PostgreSQL, MongoDB, or other database engines.
 - **API Boundary:** All backend persistence and business logic must live in the FastAPI service rather than Next.js API routes.
 - **Timestamp Convention:** Persist all transcript and chapter timestamps as **integer milliseconds** in the database and API, converting to seconds in the browser when interacting with HTML5 media APIs.
-- **Current Phase Boundary Note:** As of Phase 8, meeting CRUD, pasted/uploaded transcript import, transcript segment management, deterministic meeting intelligence generation (seeded/heuristic summaries, key topics, chapters, extracted tasks), summary/topic/chapter APIs, safe regeneration, and full independent action-item CRUD and completion lifecycle APIs are implemented on the backend. Production reverse-proxy upload body-limit verification and backend hardening (Phase 9/deployment) plus all Fireflies frontend UI and playback features remain pending.
+- **Current Phase Boundary Note:** As of Phase 9, the complete FastAPI + SQLite backend is implemented, audited, and verified (meeting CRUD, pasted/uploaded transcript import with ASGI request-body protection, transcript segment CRUD, deterministic meeting intelligence generation, summary/topic/chapter APIs, safe regeneration, complete action-item lifecycle APIs, E2E persistence tests, fresh-install verification, frontend integration contract, deployment guide, and acceptance matrix). Official Fireflies visual research (Phase 10A), Next.js Fireflies UI, media playback sync, and hosted deployment verification (Phase 23) remain pending.
 
 ---
 

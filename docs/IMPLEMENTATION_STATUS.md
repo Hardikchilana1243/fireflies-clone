@@ -15,7 +15,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 6 | Transcript Import, Parsing & Transcript Management APIs | Completed | `app/parsers/`, pasted text & bounded `.txt`/`.vtt` upload import endpoints, transactional `transcript_service.py`, segment retrieval/search/CRUD, and 35 new unit/integration tests verified (92 total tests passing). |
 | Phase 7 | Meeting Intelligence Engine, Summaries, Key Topics & Chapters | Completed | Deterministic `app/intelligence/` pipeline integrated into transcript imports, `intelligence_service.py`, summary/topic/chapter APIs, safe regeneration preserving action items, `docs/MEETING_INTELLIGENCE.md`, and 12 new unit/integration tests verified (104 total tests passing). |
 | Phase 8 | Action Item Management & Task Lifecycle APIs | Completed | `ActionItemCreate`/`Update`/`Response` schemas, `action_item_service.py`, 5 action-item lifecycle endpoints (`GET`/`POST` per meeting, `GET`/`PATCH`/`DELETE` per task) with `completed_at` consistency and same-meeting assignee validation, `test_action_items_api.py`, fixed-date deadline extraction regression test, and live smoke tests verified (108 total tests passing). |
-| Phases 9–24 | Backend Hardening, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
+| Phase 9 | Final Backend Audit, Hardening & Frontend Readiness | Completed | ASGI `RequestBodyLimitMiddleware` (3 MB cap + CORS on `413`), participant removal policy & `docs/API.md` alignment, intelligence single-word decision safeguard, fresh-venv install + migration/seed verification, `docs/FRONTEND_API_CONTRACT.md`, `docs/DEPLOYMENT.md`, `docs/ACCEPTANCE_MATRIX.md`, E2E lifecycle & regression suites verified (113 backend tests + frontend lint/typecheck/build passing). |
+| Phases 10–24 | Fireflies UI Research, Workspace Implementation & Deployment | Pending | Phase 10A visual research next. |
 
 ---
 
@@ -90,5 +91,18 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] 3 comprehensive API lifecycle tests (`backend/tests/test_action_items_api.py`) and 1 fixed-meeting-date relative deadline regression test (`backend/tests/test_intelligence.py`) added.
 - [x] `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_STATUS.md`, and `README.md` updated.
 - [x] All 108 backend tests passing (`python -m pytest -q`), `pip check` clean, `alembic check` clean, and live HTTP + SQLite foreign-key smoke tests passed without altering seeded records.
-- [ ] Production reverse-proxy upload request-body size limit verification and backend hardening (deferred to Phase 9 / deployment).
+- [ ] Production reverse-proxy upload request-body size limit verification and backend hardening (addressed at ASGI layer in Phase 9; upstream hosting proxy check pending Phase 23 deployment).
 - [ ] Detailed Fireflies visual design research, interactive media player sync, and frontend UI implementation (pending upcoming frontend phases).
+
+## Phase 9 Verification Checklist
+
+- [x] Full OpenAPI & service audit across all 15 registered API paths (`GET /api/v1/health` through action items, transcripts, summaries, topics, chapters, and regeneration).
+- [x] `RequestBodyLimitMiddleware` (`backend/app/core/middleware.py`) enforcing `MAX_REQUEST_BODY_BYTES` (3 MB default) across `Content-Length` headers and streamed/chunked ASGI bodies before multipart/JSON buffering, with CORS headers preserved on `413` responses.
+- [x] Participant deletion policy verified at both REST API (`PATCH /meetings/{id}` safely unassigns task-only references, blocks transcript speakers with `409`) and DB FK levels (`NO ACTION`/`RESTRICT`), and aligned in [docs/API.md](API.md).
+- [x] Deterministic intelligence evaluated on 3 representative transcripts and hardened against `< 4`-word standalone affirmative decision fragments (`"Agreed."`).
+- [x] Upstream `StarletteDeprecationWarning` (`httpx` vs `httpx2` inside `starlette.testclient`) audited and documented as nonblocking test-client-only warning.
+- [x] Isolated fresh virtualenv installation (`pip install -r backend/requirements.txt`), `alembic upgrade head`, `python -m app.seeds`, Uvicorn startup, `/api/v1/health`, `/docs`, and 8 seeded meetings verified.
+- [x] [docs/FRONTEND_API_CONTRACT.md](FRONTEND_API_CONTRACT.md), [docs/DEPLOYMENT.md](DEPLOYMENT.md), and [docs/ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md) created.
+- [x] 113 backend tests passing (`python -m pytest -v`), `pip check` clean, `alembic check` clean, `PRAGMA foreign_key_check` clean, and frontend `lint` / `typecheck` / `build` passing.
+- [ ] Upstream hosting reverse-proxy request-body limit verification (pending Phase 23 deployment).
+- [ ] Official Fireflies visual design research (Phase 10A), interactive media player sync, and Fireflies UI implementation (pending Phases 10–22).

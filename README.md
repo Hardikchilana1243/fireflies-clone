@@ -17,7 +17,7 @@ fireflies-clone/
 │   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
 │   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts, intelligence, action items)
-│   │   ├── core/         # Typed Pydantic settings and logging configuration
+│   │   ├── core/         # Typed Pydantic settings, ASGI request-body limit middleware, and logging
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
 │   │   ├── intelligence/ # Deterministic extractive summary, task, topic & chapter engine
 │   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
@@ -60,6 +60,7 @@ cp frontend/.env.example frontend/.env.local
 | `DATABASE_URL` | `sqlite:///./data/fireflies.db` | SQLite URL (relative paths resolve against `backend/`) |
 | `CORS_ORIGINS` | `["http://localhost:3000","http://127.0.0.1:3000"]` | Allowed frontend origins (wildcard `*` rejected) |
 | `LOG_LEVEL` | `INFO` | Python logging verbosity |
+| `MAX_REQUEST_BODY_BYTES` | `3145728` | Overall ASGI request-body cap (3 MB) before multipart/JSON buffering |
 
 > **Persistent SQLite in Production:** Point `DATABASE_URL` to an absolute path on a mounted persistent volume (for example, `sqlite:////var/data/fireflies/fireflies.db`) so data survives container restarts or redeploys.
 
@@ -129,7 +130,10 @@ npm run dev
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [API Reference](docs/API.md)
+- [Frontend API Contract](docs/FRONTEND_API_CONTRACT.md)
 - [Meeting Intelligence](docs/MEETING_INTELLIGENCE.md)
 - [Database Schema](docs/DATABASE_SCHEMA.md)
+- [Deployment Guide](docs/DEPLOYMENT.md)
+- [Acceptance Matrix](docs/ACCEPTANCE_MATRIX.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 - [UI References](docs/UI_REFERENCE.md)

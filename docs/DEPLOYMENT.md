@@ -1,0 +1,82 @@
+# Deployment Architecture & Readiness Guide
+
+This document describes the planned single-instance production deployment architecture and operational checklist for the **Fireflies.ai Clone**. Actual cloud deployment verification happens in a dedicated deployment phase (Phase 23).
+
+---
+
+## 1. Deployment Topology
+
+Because SQLite uses a local file lock per host, deploy the application as a **single-instance backend** paired with a **mounted persistent volume** (do not scale SQLite across multiple instances with ephemeral or independent filesystems):
+
+```text
++----------------------------------+       HTTPS / JSON       +--------------------------------------+
+|   Next.js Frontend (Web App)     | -----------------------> |   Reverse Proxy / Platform Ingress   |
+| NEXT_PUBLIC_API_BASE_URL=...     |                          | (Enforces >= 3 MB body limit + TLS)  |
++----------------------------------+                          +--------------------------------------+
+                                                                                 |
+                                                                                 v
+                                                              +--------------------------------------+
+                                                              |  FastAPI + Uvicorn (Single Worker)   |
+                                                              |  0.0.0.0:$PORT  |  DEBUG=false       |
+                                                              +--------------------------------------+
+                                                                                 |
+                                                                                 v
+                                                              +--------------------------------------+
+                                                              |  Mounted Persistent Volume           |
+                                                              |  e.g. /var/data/fireflies/fireflies.db
+                                                              +--------------------------------------+
+```
+
+---
+
+## 2. Backend Production Environment Checklist
+
+| Variable | Recommended Production Value | Notes |
+| --- | --- | --- |
+| `APP_ENV` | `production` | Identifies runtime environment. |
+| `DEBUG` | `false` | Disables SQL echo and FastAPI debug traces. |
+| `LOG_LEVEL` | `INFO` (or `WARNING`) | Controls structured logging verbosity. |
+| `API_V1_PREFIX` | `/api/v1` | Matches frontend `NEXT_PUBLIC_API_BASE_URL`. |
+| `DATABASE_URL` | `sqlite:////var/data/fireflies/fireflies.db` | Must point to an absolute path on persistent storage. |
+| `CORS_ORIGINS` | `["https://your-frontend.example.com"]` | Exact HTTPS frontend origins only; `*` is rejected at startup. |
+| `MAX_REQUEST_BODY_BYTES` | `3145728` (3 MB) | Guards ASGI before multipart/JSON buffering; keep proxy limit `>= 3 MB`. |
+
+---
+
+## 3. Startup, Migration & Seeding Workflow
+
+Run migrations **before** starting the web process (never run Alembic per request, and `Base.metadata.create_all()` is never called on startup):
+
+```bash
+cd backend
+python -m alembic upgrade head
+python -m app.seeds
+uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
+```
+
+### Operational Guarantees Verified in Code
+- **Automatic parent directory creation:** `create_db_engine()` creates the SQLite parent directory if missing.
+- **SQLite connection hardening:** Every DBAPI connection sets `PRAGMA foreign_keys = ON;` and `PRAGMA busy_timeout = 30000;`.
+- **Idempotent seeding:** `python -m app.seeds` records completion in `seed_history`, so re-running during restarts preserves user edits, manually created meetings, and deleted seeded meetings.
+- **Health probe:** Configure the platform health check against `GET /api/v1/health` (`200 OK`, `{"status": "ok"}`).
+
+---
+
+## 4. Reverse-Proxy & Hosting Body Limits
+
+- The FastAPI application embeds `RequestBodyLimitMiddleware` enforcing `MAX_REQUEST_BODY_BYTES` (default `3 MB`) across both `Content-Length` headers and chunked/streamed ASGI bodies, while `POST /api/v1/meetings/import/file` enforces a `2 MB` per-file UTF-8 limit.
+- Ensure any upstream reverse proxy (Nginx `client_max_body_size`, Render/Railway/Fly ingress limits, Cloudflare) permits at least `3 MB` so valid `<= 2 MB` multipart transcript uploads are not prematurely dropped upstream, while still rejecting abusive oversized bodies at the edge.
+
+---
+
+## 5. Frontend Configuration
+
+- Set `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-host>/api/v1` during frontend build/runtime so all API calls point to the deployed FastAPI backend.
+- Add the exact deployed frontend origin (`https://<your-frontend-host>`) to backend `CORS_ORIGINS`.
+
+---
+
+## 6. Security Scope Disclosure
+
+- Per the assignment contract, authentication, multi-user isolation, and confidential tenant encryption are outside scope (`default logged-in user` assumption).
+- CORS protects browser cross-origin reads but is **not authentication**; the hosted deployment operates as a public demonstration environment with fictional sample meetings rather than confidential customer recordings.

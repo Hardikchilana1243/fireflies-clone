@@ -203,7 +203,7 @@ The parser (`backend/app/parsers/transcript_parser.py`) handles UTF-8 BOM, `\r\n
 
 ### 9.3 Speaker Extraction & Limits
 - Speakers are extracted per meeting, trimmed, deduplicated case-insensitively (preserving first-seen casing), assigned deterministic SHA-256 palette `avatar_color`s, and created without inventing personal emails.
-- Protective limits: **2 MB** max upload file size (`413`), **200,000 characters** max pasted text (`413`), **2,000 segments** max per transcript (`413`).
+- Protective limits: **3 MB** (`MAX_REQUEST_BODY_BYTES`) ASGI overall HTTP request-body limit (`413`, checked via header and streamed byte count before multipart/JSON buffering), **2 MB** max upload file size (`413`), **200,000 characters** max pasted text (`413`), and **2,000 segments** max per transcript (`413`). Note: hosting reverse proxies may impose stricter defaults and should be aligned in deployment.
 
 ### 9.4 `POST /api/v1/meetings/import/text`
 Accepts JSON (`title`, optional `description`, `meeting_date`, `transcript_text`). Sets `source = "manual"`, imports meeting + participants + segments, generates deterministic meeting intelligence (heuristic summary, extracted tasks, key topics, timestamped chapters) in **one atomic transaction**, and returns `201 Created` (`MeetingDetail`).
@@ -286,7 +286,7 @@ Action items belong to a single meeting (`meeting_id`) and optionally reference 
 ### Regeneration & Deletion Notes
 
 - Running `POST /api/v1/meetings/{meeting_id}/intelligence/regenerate` preserves existing action items by default (`include_new_action_items=false`), so completed, edited, or deleted tasks are not overwritten or restored.
-- Deleting a participant requires `assignee_id` references on action items to be unassigned or removed first (`409 Conflict` otherwise). Deleting a meeting cascades and removes all owned action items.
+- Removing a participant via `PATCH /api/v1/meetings/{meeting_id}` succeeds if they only hold action-item assignments (tasks are transactionally unassigned to `assignee_id=null` without deleting the tasks), whereas participants referenced by transcript segments cannot be removed (`409 Conflict`). Direct database deletion remains guarded by composite foreign keys (`NO ACTION` / `RESTRICT`). Deleting a meeting cascades and removes all owned records.
 
 ### Examples
 
