@@ -1,0 +1,299 @@
+"""Service-layer business logic and SQLAlchemy queries for meetings."""
+
+import math
+from datetime import date, datetime, timedelta, timezone
+
+from sqlalchemy import func, select
+from sqlalchemy.orm import Session, selectinload
+
+from app.models import ActionItem, Meeting, Participant, TranscriptSegment
+from app.schemas.meeting import (
+    MeetingCreate,
+    MeetingListItem,
+    MeetingListResponse,
+    MeetingSort,
+    MeetingUpdate,
+)
+
+
+class MeetingNotFoundError(LookupError):
+    """Raised when a requested meeting does not exist."""
+
+
+class MeetingConflictError(ValueError):
+    """Raised when an operation conflicts with relational or temporal integrity."""
+
+
+class MeetingValidationError(ValueError):
+    """Raised when query parameters or partial-update semantics are invalid."""
+
+
+def _escape_like(value: str) -> str:
+    """Escape SQL LIKE wildcard characters so user input is matched literally."""
+    return value.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_")
+
+
+def list_meetings(
+    db: Session,
+    *,
+    search: str | None = None,
+    participant: str | None = None,
+    date_from: date | None = None,
+    date_to: date | None = None,
+    sort: MeetingSort = "newest",
+    page: int = 1,
+    page_size: int = 20,
+) -> MeetingListResponse:
+    """Return a paginated, filtered, recency-sorted list of meetings."""
+    if date_from is not None and date_to is not None and date_from > date_to:
+        raise MeetingValidationError("date_from cannot be later than date_to.")
+
+    filters = []
+    if search is not None and search.strip():
+        escaped_search = _escape_like(search.strip())
+        filters.append(Meeting.title.ilike(f"%{escaped_search}%", escape="\\"))
+
+    if participant is not None and participant.strip():
+        escaped_participant = _escape_like(participant.strip())
+        filters.append(
+            Meeting.participants.any(
+                Participant.name.ilike(f"%{escaped_participant}%", escape="\\")
+            )
+        )
+
+    if date_from is not None:
+        start_utc = datetime(
+            date_from.year, date_from.month, date_from.day, tzinfo=timezone.utc
+        )
+        filters.append(Meeting.meeting_date >= start_utc)
+
+    if date_to is not None:
+        end_exclusive_utc = datetime(
+            date_to.year, date_to.month, date_to.day, tzinfo=timezone.utc
+        ) + timedelta(days=1)
+        filters.append(Meeting.meeting_date < end_exclusive_utc)
+
+    order_clauses = (
+        (Meeting.meeting_date.desc(), Meeting.id.desc())
+        if sort == "newest"
+        else (Meeting.meeting_date.asc(), Meeting.id.asc())
+    )
+
+    total = int(
+        db.scalar(select(func.count()).select_from(Meeting).where(*filters)) or 0
+    )
+    total_pages = math.ceil(total / page_size) if total > 0 else 0
+
+    stmt = (
+        select(Meeting)
+        .options(selectinload(Meeting.participants))
+        .where(*filters)
+        .order_by(*order_clauses)
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    )
+    meetings = db.scalars(stmt).all()
+
+    return MeetingListResponse(
+        items=[MeetingListItem.model_validate(m) for m in meetings],
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+    )
+
+
+def get_meeting(db: Session, meeting_id: int) -> Meeting:
+    """Fetch a meeting with all workspace relationships eager-loaded."""
+    stmt = (
+        select(Meeting)
+        .options(
+            selectinload(Meeting.participants),
+            selectinload(Meeting.transcript_segments).selectinload(
+                TranscriptSegment.participant
+            ),
+            selectinload(Meeting.summary),
+            selectinload(Meeting.action_items).selectinload(ActionItem.assignee),
+            selectinload(Meeting.chapters),
+            selectinload(Meeting.key_topics),
+        )
+        .where(Meeting.id == meeting_id)
+    )
+    meeting = db.scalar(stmt)
+    if meeting is None:
+        raise MeetingNotFoundError(f"Meeting {meeting_id} not found.")
+    return meeting
+
+
+def create_meeting(db: Session, payload: MeetingCreate) -> Meeting:
+    """Create a manual meeting and its initial participants in one transaction."""
+    try:
+        meeting = Meeting(
+            title=payload.title,
+            description=payload.description,
+            meeting_date=payload.meeting_date,
+            duration_seconds=payload.duration_seconds,
+            media_url=payload.media_url,
+            media_type=payload.media_type,
+            source="manual",
+        )
+        db.add(meeting)
+        db.flush()
+
+        for p_in in payload.participants:
+            db.add(
+                Participant(
+                    meeting_id=meeting.id,
+                    name=p_in.name,
+                    email=p_in.email,
+                    role=p_in.role,
+                    avatar_color=p_in.avatar_color,
+                )
+            )
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    db.expire_all()
+    return get_meeting(db, meeting.id)
+
+
+def update_meeting(db: Session, meeting_id: int, payload: MeetingUpdate) -> Meeting:
+    """Partially update meeting metadata and optionally synchronize participants."""
+    fields_set = payload.model_fields_set
+    for non_null_field in ("title", "meeting_date", "duration_seconds", "participants"):
+        if non_null_field in fields_set and getattr(payload, non_null_field) is None:
+            raise MeetingValidationError(f"{non_null_field} cannot be null.")
+
+    meeting = db.scalar(
+        select(Meeting)
+        .options(
+            selectinload(Meeting.participants),
+            selectinload(Meeting.transcript_segments),
+            selectinload(Meeting.action_items),
+            selectinload(Meeting.chapters),
+        )
+        .where(Meeting.id == meeting_id)
+    )
+    if meeting is None:
+        raise MeetingNotFoundError(f"Meeting {meeting_id} not found.")
+
+    try:
+        if "duration_seconds" in fields_set:
+            assert payload.duration_seconds is not None
+            new_duration_ms = payload.duration_seconds * 1000
+            for seg in meeting.transcript_segments:
+                if seg.end_ms > new_duration_ms:
+                    raise MeetingConflictError(
+                        f"duration_seconds ({payload.duration_seconds}s) cannot be shorter than "
+                        f"existing transcript end timestamp ({seg.end_ms}ms)."
+                    )
+            for chapter in meeting.chapters:
+                chapter_bound_ms = (
+                    chapter.end_ms if chapter.end_ms is not None else chapter.start_ms
+                )
+                if chapter_bound_ms > new_duration_ms:
+                    raise MeetingConflictError(
+                        f"duration_seconds ({payload.duration_seconds}s) cannot be shorter than "
+                        f"existing chapter timestamp ({chapter_bound_ms}ms)."
+                    )
+            meeting.duration_seconds = payload.duration_seconds
+
+        if "title" in fields_set:
+            assert payload.title is not None
+            meeting.title = payload.title
+        if "description" in fields_set:
+            meeting.description = payload.description
+        if "meeting_date" in fields_set:
+            assert payload.meeting_date is not None
+            meeting.meeting_date = payload.meeting_date
+        if "media_url" in fields_set:
+            meeting.media_url = payload.media_url
+        if "media_type" in fields_set:
+            meeting.media_type = payload.media_type
+
+        if "participants" in fields_set:
+            assert payload.participants is not None
+            existing_by_id = {p.id: p for p in meeting.participants}
+            seen_ids: set[int] = set()
+
+            for p_item in payload.participants:
+                p_fields = p_item.model_fields_set
+                if p_item.id is not None:
+                    if p_item.id in seen_ids:
+                        raise MeetingValidationError(
+                            f"Duplicate participant id {p_item.id} in participants list."
+                        )
+                    if p_item.id not in existing_by_id:
+                        raise MeetingConflictError(
+                            f"Participant id={p_item.id} does not belong to meeting {meeting_id}."
+                        )
+                    seen_ids.add(p_item.id)
+                    existing_p = existing_by_id[p_item.id]
+                    if "name" in p_fields:
+                        if p_item.name is None:
+                            raise MeetingValidationError("Participant name cannot be null.")
+                        existing_p.name = p_item.name
+                    if "email" in p_fields:
+                        existing_p.email = p_item.email
+                    if "role" in p_fields:
+                        existing_p.role = p_item.role
+                    if "avatar_color" in p_fields:
+                        existing_p.avatar_color = p_item.avatar_color
+                else:
+                    if p_item.name is None:
+                        raise MeetingValidationError(
+                            "New participants must provide a non-blank name."
+                        )
+                    db.add(
+                        Participant(
+                            meeting_id=meeting.id,
+                            name=p_item.name,
+                            email=p_item.email,
+                            role=p_item.role,
+                            avatar_color=p_item.avatar_color,
+                        )
+                    )
+
+            removed_participants = [
+                p for pid, p in existing_by_id.items() if pid not in seen_ids
+            ]
+            if removed_participants:
+                speaker_ids = {seg.participant_id for seg in meeting.transcript_segments}
+                for rem in removed_participants:
+                    if rem.id in speaker_ids:
+                        raise MeetingConflictError(
+                            f"Cannot remove participant '{rem.name}' (id={rem.id}) because they "
+                            "are referenced by transcript segments."
+                        )
+                removed_ids = {rem.id for rem in removed_participants}
+                for task in meeting.action_items:
+                    if task.assignee_id in removed_ids:
+                        task.assignee_id = None
+                db.flush()
+                for rem in removed_participants:
+                    db.delete(rem)
+
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
+
+    db.expire_all()
+    return get_meeting(db, meeting.id)
+
+
+def delete_meeting(db: Session, meeting_id: int) -> None:
+    """Delete a meeting and cascade-remove all owned content."""
+    meeting = db.get(Meeting, meeting_id)
+    if meeting is None:
+        raise MeetingNotFoundError(f"Meeting {meeting_id} not found.")
+
+    try:
+        db.delete(meeting)
+        db.commit()
+    except Exception:
+        db.rollback()
+        raise
