@@ -1,6 +1,11 @@
 """Pydantic 2.x schema exports."""
 
-from app.schemas.action_item import ActionItemResponse
+from app.schemas.action_item import (
+    ActionItemCreate,
+    ActionItemResponse,
+    ActionItemStatusFilter,
+    ActionItemUpdate,
+)
 from app.schemas.chapter import (
     MeetingChapterCreate,
     MeetingChapterResponse,
@@ -40,7 +45,10 @@ from app.schemas.transcript_import import (
 )
 
 __all__ = [
+    "ActionItemCreate",
     "ActionItemResponse",
+    "ActionItemStatusFilter",
+    "ActionItemUpdate",
     "IntelligenceRegenerateRequest",
     "KeyTopicCreate",
     "KeyTopicResponse",

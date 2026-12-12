@@ -1,10 +1,47 @@
-"""Action item Pydantic response schema."""
+"""Action item Pydantic request and response schemas."""
 
 from datetime import date, datetime
+from typing import Literal
 
-from pydantic import BaseModel, ConfigDict
+from pydantic import BaseModel, ConfigDict, Field, field_validator
 
+from app.schemas.common import strip_required_text
 from app.schemas.participant import ParticipantBrief
+
+ActionItemStatusFilter = Literal["all", "pending", "completed"]
+
+
+class ActionItemCreate(BaseModel):
+    """Input schema for creating an action item inside a meeting."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: str
+    assignee_id: int | None = Field(default=None, gt=0)
+    due_date: date | None = None
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str) -> str:
+        return strip_required_text(value, field_name="description", max_length=2000)
+
+
+class ActionItemUpdate(BaseModel):
+    """Partial update schema for PATCH /api/v1/action-items/{action_item_id}."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    description: str | None = None
+    assignee_id: int | None = Field(default=None, gt=0)
+    due_date: date | None = None
+    is_completed: bool | None = None
+
+    @field_validator("description")
+    @classmethod
+    def validate_description(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        return strip_required_text(value, field_name="description", max_length=2000)
 
 
 class ActionItemResponse(BaseModel):
