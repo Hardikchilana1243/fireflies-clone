@@ -20,7 +20,15 @@ from app.schemas.participant import (
     ParticipantUpdate,
 )
 from app.schemas.summary import MeetingSummaryResponse, SummarySource
-from app.schemas.transcript import TranscriptSegmentResponse
+from app.schemas.transcript import (
+    TranscriptSegmentCreate,
+    TranscriptSegmentResponse,
+    TranscriptSegmentUpdate,
+)
+from app.schemas.transcript_import import (
+    TranscriptImportMetadata,
+    TranscriptPasteImport,
+)
 
 __all__ = [
     "ActionItemResponse",
@@ -40,5 +48,9 @@ __all__ = [
     "ParticipantResponse",
     "ParticipantUpdate",
     "SummarySource",
+    "TranscriptImportMetadata",
+    "TranscriptPasteImport",
+    "TranscriptSegmentCreate",
     "TranscriptSegmentResponse",
+    "TranscriptSegmentUpdate",
 ]
