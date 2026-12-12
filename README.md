@@ -7,21 +7,59 @@
 A full-stack meeting notes, interactive transcription, and AI summary workspace inspired by Fireflies.ai, built incrementally with:
 
 - **Frontend:** Next.js (App Router), TypeScript (strict), Tailwind CSS, ESLint (`frontend/`)
-- **Backend:** Python, FastAPI, Uvicorn (`backend/`) — expanding to SQLAlchemy 2.x, Pydantic, SQLite, Alembic, and Pytest in upcoming phases
+- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, SQLite, Pytest (`backend/`) — expanding with Alembic migrations and domain modules in upcoming phases
 
 ## Repository Structure
 
 ```text
 fireflies-clone/
-├── backend/              # FastAPI service and Python virtual environment
-│   ├── app/              # Application package (API routers & entrypoint)
+├── backend/              # FastAPI service, configuration, SQLite foundation & tests
+│   ├── app/
+│   │   ├── api/v1/       # Versioned REST endpoints and centralized v1 router
+│   │   ├── core/         # Typed Pydantic settings and logging configuration
+│   │   ├── db/           # SQLAlchemy 2.x Base, SQLite engine, and session management
+│   │   └── main.py       # FastAPI application factory (CORS, error handling, routing)
+│   ├── tests/            # Pytest test suite
+│   ├── .env.example      # Example backend environment variables
+│   ├── pytest.ini        # Pytest configuration
 │   └── requirements.txt  # Pinned Python dependencies
 ├── docs/                 # Requirements, architecture, status, and UI references
 ├── frontend/             # Next.js App Router TypeScript application
+│   ├── .env.example      # Example frontend environment variables
 │   └── src/              # Source code (@/* alias)
 ├── .gitignore            # Repository ignore rules
 └── README.md             # Project overview and local setup
 ```
+
+## Environment Setup
+
+Copy the example environment files before customizing local settings (real `.env` files are gitignored):
+
+```bash
+cp backend/.env.example backend/.env
+cp frontend/.env.example frontend/.env.local
+```
+
+### Backend Environment Variables (`backend/.env.example`)
+
+| Variable | Default / Example | Purpose |
+| --- | --- | --- |
+| `APP_NAME` | `"Fireflies Clone API"` | OpenAPI & application title |
+| `APP_VERSION` | `0.1.0` | API semantic version |
+| `APP_ENV` | `development` | Runtime environment label |
+| `DEBUG` | `false` | FastAPI debug mode and SQL echo |
+| `API_V1_PREFIX` | `/api/v1` | URL prefix for versioned endpoints |
+| `DATABASE_URL` | `sqlite:///./data/fireflies.db` | SQLite URL (relative paths resolve against `backend/`) |
+| `CORS_ORIGINS` | `["http://localhost:3000","http://127.0.0.1:3000"]` | Allowed frontend origins (wildcard `*` rejected) |
+| `LOG_LEVEL` | `INFO` | Python logging verbosity |
+
+> **Persistent SQLite in Production:** Point `DATABASE_URL` to an absolute path on a mounted persistent volume (for example, `sqlite:////var/data/fireflies/fireflies.db`) so data survives container restarts or redeploys.
+
+### Frontend Environment Variables (`frontend/.env.example`)
+
+| Variable | Default / Example | Purpose |
+| --- | --- | --- |
+| `NEXT_PUBLIC_API_BASE_URL` | `http://localhost:8000/api/v1` | Base URL for backend API requests |
 
 ## Local Development
 
@@ -43,6 +81,14 @@ uvicorn app.main:app --reload --port 8000
 - Health check: `http://127.0.0.1:8000/api/v1/health`
 - Swagger UI: `http://127.0.0.1:8000/docs`
 
+### Backend Tests
+
+```bash
+cd backend
+.venv/bin/python -m pip check
+.venv/bin/python -m pytest -q
+```
+
 ### Frontend (Next.js)
 
 ```bash
@@ -52,6 +98,7 @@ npm run dev
 ```
 
 - App URL: `http://127.0.0.1:3000`
+- Checks: `npm run lint`, `npm run typecheck`, `npm run build`
 
 ## Documentation
 

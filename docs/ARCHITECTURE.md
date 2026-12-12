@@ -1,6 +1,6 @@
 # System Architecture — Fireflies.ai Clone
 
-This document outlines the planned full-stack architecture for the Fireflies.ai Clone. Phase 1 establishes the baseline frontend and backend skeletons; database models, REST endpoints, and interactive UI modules will be added in subsequent phases.
+This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, and Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation. Domain models, Alembic migrations, business endpoints, and Fireflies UI modules will be added in subsequent phases.
 
 ---
 
@@ -15,7 +15,7 @@ This document outlines the planned full-stack architecture for the Fireflies.ai 
                                                                                    v
                                                                  +-----------------------------------+
                                                                  |          SQLite Database          |
-                                                                 |   Managed via Alembic migrations  |
+                                                                 |   PRAGMA foreign_keys=ON + volume |
                                                                  +-----------------------------------+
 ```
 
@@ -25,11 +25,12 @@ This document outlines the planned full-stack architecture for the Fireflies.ai 
 
 - **Framework:** Next.js App Router with `src/` directory and `@/*` path alias.
 - **Language & Styling:** TypeScript (strict checking) and Tailwind CSS.
+- **API Configuration:** Centralized in `src/lib/constants.ts` via `API_BASE_URL`, reading `NEXT_PUBLIC_API_BASE_URL` with a local fallback (`http://localhost:8000/api/v1`). React components do not hardcode backend URLs.
 - **Planned Feature-Based Directory Structure:**
   - `src/app/` — Route segments, root layout, and global styles.
   - `src/features/` — Domain-focused feature modules (e.g., `meetings/`, `transcript/`, `summary/`, `player/`) introduced incrementally as features are built.
   - `src/components/` — Shared UI primitives and layout shells.
-  - `src/lib/` — API client utilities, formatting helpers (e.g., millisecond-to-timestamp formatters), and shared constants.
+  - `src/lib/` — API client utilities, formatting helpers, and shared constants.
   - `src/types/` — Shared TypeScript interfaces matching backend Pydantic schemas.
 
 ---
@@ -37,21 +38,65 @@ This document outlines the planned full-stack architecture for the Fireflies.ai 
 ## 3. Backend Architecture (`backend/`)
 
 - **Framework:** FastAPI served by Uvicorn.
-- **Planned Package Structure:**
-  - `app/main.py` — Application factory (`create_app`), CORS configuration, and router registration.
-  - `app/api/v1/` — Versioned REST endpoints (`health.py` in Phase 1; meetings, transcripts, summaries, and action items in later phases).
-  - `app/core/` — Configuration and database session management (planned).
-  - `app/models/` — SQLAlchemy 2.x ORM models (planned).
-  - `app/schemas/` — Pydantic request/response models (planned).
-  - `app/services/` — Business logic, transcript parsing, and summary generation/seeding (planned).
-  - `alembic/` — Schema migrations (planned).
-  - `tests/` — Pytest integration and unit tests (planned).
+- **Implemented Package Structure:**
+  - `app/main.py` — Application factory (`create_app(settings=None)`), CORS middleware, global exception handler, and versioned router mounting.
+  - `app/core/config.py` — Typed `Settings` via `pydantic-settings`, resolving `backend/.env` and relative SQLite paths relative to `BACKEND_DIR`, with `get_settings()` (`@lru_cache`) and `clear_settings_cache()` for tests.
+  - `app/core/logging.py` — Configures root and `app` loggers using `LOG_LEVEL`.
+  - `app/db/base.py` — SQLAlchemy 2.x `DeclarativeBase` (`Base`).
+  - `app/db/session.py` — `create_db_engine()`, `create_session_factory()`, module-level `engine`/`SessionLocal`, and FastAPI `get_db()` dependency.
+  - `app/api/v1/router.py` — Centralized `api_router` registering versioned endpoint modules (`health.py` currently).
+  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, and session cleanup.
+- **Planned Package Additions (Upcoming Phases):**
+  - `app/models/` — SQLAlchemy 2.x ORM models (Phase 3).
+  - `alembic/` — Schema migrations (Phase 4).
+  - `app/schemas/` & `app/services/` — Pydantic contracts, transcript parsing, and business services.
 
 ---
 
-## 4. Planned SQLite Data Model
+## 4. Configuration, CORS Policy & Error Handling
 
-All entities will be stored in a local SQLite database managed via SQLAlchemy 2.x and Alembic:
+### 4.1 Environment Configuration
+- Loaded from OS environment variables and `backend/.env` (resolved explicitly against the `backend/` directory so behavior is independent of the shell's working directory).
+- Supports `APP_NAME`, `APP_VERSION`, `APP_ENV`, `DEBUG`, `API_V1_PREFIX`, `DATABASE_URL`, `CORS_ORIGINS`, and `LOG_LEVEL`.
+- Relative `DATABASE_URL` SQLite paths (e.g., `sqlite:///./data/fireflies.db`) resolve deterministically relative to `backend/`.
+
+### 4.2 CORS Policy
+- Configured via `CORSMiddleware` inside `create_app()` using `settings.CORS_ORIGINS`.
+- Defaults to `["http://localhost:3000", "http://127.0.0.1:3000"]` and supports production origins via environment configuration.
+- Unrestricted wildcard origins (`"*"`) are explicitly rejected by `Settings` validation.
+- Allows `GET`, `POST`, `PATCH`, `DELETE`, and `OPTIONS` methods and standard JSON/API request headers (`Accept`, `Authorization`, `Content-Type`, `Origin`, `X-Requested-With`).
+- `allow_credentials` is set to `False` (no cookie/credentialed auth is required by the assignment).
+
+### 4.3 Logging & Exception Handling
+- Logging verbosity is controlled by `LOG_LEVEL`.
+- FastAPI's built-in `HTTPException` and `RequestValidationError` responses are preserved.
+- Unexpected unhandled exceptions are logged via `logger.exception(...)` and return a generic `500` JSON response (`{"detail": "Internal server error"}`) without exposing stack traces or internal details.
+
+---
+
+## 5. SQLite Engine, Foreign Keys & Transaction Strategy
+
+### 5.1 Engine & Connection Pragmas
+- Synchronous SQLAlchemy 2.x engine with `check_same_thread=False` and `timeout=30` for SQLite concurrency compatibility under FastAPI.
+- Parent directories for file-backed SQLite databases are automatically created if absent.
+- Every DBAPI connection executes:
+  - `PRAGMA foreign_keys = ON;` — Enforces referential integrity (SQLite disables foreign keys by default).
+  - `PRAGMA busy_timeout = 30000;` — Reduces transient lock errors during concurrent reads/writes.
+- `Base.metadata.create_all()` is **not** called on startup; schema lifecycle will be managed via Alembic migrations starting in Phase 4.
+
+### 5.2 Transaction Ownership & Session Lifecycle
+- `get_db()` yields a synchronous `Session` per request.
+- Service functions or route handlers explicitly own transactions (`db.commit()` on successful writes; `db.rollback()` on handled persistence/domain errors).
+- On unhandled exceptions, `get_db()` calls `db.rollback()`, and its `finally` block always executes `db.close()` so database connections are reliably released.
+
+### 5.3 Persistent Production Storage
+- Because SQLite stores data in a single file, production deployments must configure `DATABASE_URL` to an absolute path on a persistent mounted volume (e.g., `sqlite:////var/data/fireflies/fireflies.db`).
+
+---
+
+## 6. Planned SQLite Data Model (Phase 3+)
+
+All entities will be stored in SQLite and managed via SQLAlchemy 2.x and Alembic:
 
 - **`meetings`**: Primary meeting record (`id`, `title`, `date`/`started_at`, `duration_ms`, `media_url`, `overview`, `created_at`, `updated_at`).
 - **`participants`**: Speakers/attendees associated with a meeting (`id`, `meeting_id`, `name`, `role`/`email`, `color_token`).
@@ -62,20 +107,20 @@ All entities will be stored in a local SQLite database managed via SQLAlchemy 2.
 
 ---
 
-## 5. Planned REST API Surface (`/api/v1`)
+## 7. Planned REST API Surface (`/api/v1`)
 
-| Endpoint Area | Planned Responsibility |
+| Endpoint Area | Responsibility |
 | --- | --- |
-| `GET /api/v1/health` | Service health check returning `{"status": "ok"}` (implemented in Phase 1). |
-| `/api/v1/meetings` | List (with search, participant/date filters, recency sort), create (pasted/uploaded transcript), get detail, update metadata/participants, delete. |
-| `/api/v1/meetings/{id}/transcript` | Retrieve and search transcript segments. |
-| `/api/v1/meetings/{id}/action-items` | Create, update, toggle completion, and delete action items. |
+| `GET /api/v1/health` | Service health check returning `{"status": "ok"}` (implemented in Phase 1, routed via `api_router` in Phase 2). |
+| `/api/v1/meetings` | List (search, participant/date filters, recency sort), create, get detail, update metadata/participants, delete (upcoming phases). |
+| `/api/v1/meetings/{id}/transcript` | Retrieve and search transcript segments (upcoming phases). |
+| `/api/v1/meetings/{id}/action-items` | Create, update, toggle completion, and delete action items (upcoming phases). |
 
 Interactive OpenAPI/Swagger documentation is served automatically at `/docs`.
 
 ---
 
-## 6. Planned Media Playback & Transcript Synchronization Architecture
+## 8. Planned Media Playback & Transcript Synchronization Architecture
 
 To ensure smooth, deterministic synchronization across both real media files and media-free meetings:
 
