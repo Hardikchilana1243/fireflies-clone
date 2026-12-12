@@ -17,7 +17,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 8 | Action Item Management & Task Lifecycle APIs | Completed | `ActionItemCreate`/`Update`/`Response` schemas, `action_item_service.py`, 5 action-item lifecycle endpoints (`GET`/`POST` per meeting, `GET`/`PATCH`/`DELETE` per task) with `completed_at` consistency and same-meeting assignee validation, `test_action_items_api.py`, fixed-date deadline extraction regression test, and live smoke tests verified (108 total tests passing). |
 | Phase 9 | Final Backend Audit, Hardening & Frontend Readiness | Completed | ASGI `RequestBodyLimitMiddleware` (3 MB cap + CORS on `413`), participant removal policy & `docs/API.md` alignment, intelligence single-word decision safeguard, fresh-venv install + migration/seed verification, `docs/FRONTEND_API_CONTRACT.md`, `docs/DEPLOYMENT.md`, `docs/ACCEPTANCE_MATRIX.md`, E2E lifecycle & regression suites verified (113 backend tests + frontend lint/typecheck/build passing). |
 | Phase 10A | Fireflies.ai Visual Research & Interaction Analysis | Completed | Inspected 6 official Fireflies KB/demo pages + 31 PNG/GIF assets (`2026` baseline), sampled pixel hex palette, analyzed layout proportions, animations, route plan, and API-to-UI mapping across `docs/ui/*` and `docs/UI_REFERENCE.md`. |
-| Phases 10B–24 | Design System Tokens, Fireflies UI, Playback Sync & Deployment | Pending | Phase 10B design system & Tailwind/CSS foundation next. |
+| Phase 10B | Fireflies Design System & Frontend Foundations | Completed | Centralized CSS tokens (`tokens.css`), compact typography (`typography.css`), accessibility & responsive base (`base.css`), Tailwind v4 `@theme inline` bridge (`globals.css`), offline-safe `Inter` fallback, internal `/dev/design-system` preview (disabled in prod), [docs/ui/DESIGN_SYSTEM.md](ui/DESIGN_SYSTEM.md), and frontend checks verified. |
+| Phases 10C–24 | Motion System, Reusable Components, Fireflies UI & Deployment | Pending | Phase 10C motion system & transitions next. |
 
 ---
 
@@ -115,5 +116,16 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] Visual catalog (`docs/ui/FIREFLIES_REFERENCE_CATALOG.md`), screen/palette/typography specs (`docs/ui/SCREEN_SPECIFICATIONS.md`), interaction/animation specs (`docs/ui/INTERACTION_REFERENCE.md`), component/API mapping (`docs/ui/COMPONENT_INVENTORY.md`), and route plan (`docs/ui/FRONTEND_ROUTE_PLAN.md`) created.
 - [x] Chrome DevTools live attachment and Navattic iframe DOM limitations documented transparently; pixel colors sampled directly from official 2026 PNG screenshots.
 - [x] All mandatory Arcfront workflows mapped cleanly to Phase 9 REST endpoints without modifying backend functionality or adding frontend dependencies.
-- [ ] Design system CSS tokens & Tailwind setup (Phase 10B next).
-- [ ] Frontend workspace UI, simulated/HTML5 playback sync, and deployment (pending Phases 11–23).
+- [x] Design system CSS tokens & Tailwind setup (Phase 10B — completed).
+- [ ] Frontend workspace UI, simulated/HTML5 playback sync, and deployment (pending Phases 10C–23).
+
+## Phase 10B Verification Checklist
+
+- [x] `frontend/src/styles/tokens.css`, `typography.css`, and `base.css` created with centralized sampled/estimated Fireflies 2026 color, typography, spacing, layout, border, radius, and shadow tokens.
+- [x] Tailwind v4 `@theme inline` utilities integrated cleanly in `frontend/src/app/globals.css` and `frontend/src/app/layout.tsx` without modifying backend functionality or adding unnecessary dependencies.
+- [x] Offline-safe `Inter` font stack with system-sans fallback (`next build` executes zero remote font requests).
+- [x] Responsive desktop (`1920px`/`1440px`/`1280px`) and smaller-screen (`<=1024px`) layout foundations, `:focus-visible`, disabled states, tabular timestamps, and `prefers-reduced-motion` implemented.
+- [x] Internal `/dev/design-system` preview route created (`notFound()` in production builds) while preserving `/`.
+- [x] [docs/ui/DESIGN_SYSTEM.md](ui/DESIGN_SYSTEM.md) created; `docs/UI_REFERENCE.md` and `docs/IMPLEMENTATION_STATUS.md` updated.
+- [x] `npm run lint`, `npm run typecheck`, `npm run build`, and live dev/prod route checks verified.
+- [ ] Centralized motion durations & easing curves (`tokens.css` section 6 / `motion.css`, Phase 10C next).

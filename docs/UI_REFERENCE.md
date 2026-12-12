@@ -1,6 +1,6 @@
 # UI Reference — Fireflies.ai Clone
 
-> **Status:** **Phase 10A visual & interaction research completed** (coherent **2026 Fireflies Web App UI** baseline documented from public official Knowledge Base screenshots and animated GIFs). Implementation proceeds next in Phase 10B (Design System & Tokens).
+> **Status:** **Phase 10A visual research & Phase 10B design system foundations completed** (coherent **2026 Fireflies Web App UI** baseline tokenized into `frontend/src/styles/` and Tailwind v4). Motion system proceeds next in Phase 10C.
 
 ---
 
@@ -23,3 +23,4 @@
 3. [Interaction & Transition Reference](ui/INTERACTION_REFERENCE.md) — 16 workspace transitions, hover/focus states, keyboard controls, and provisional Phase 10C timing guardrails.
 4. [Component Inventory & API Mapping](ui/COMPONENT_INVENTORY.md) — Component architecture and REST endpoint / TanStack Query integration mapping.
 5. [Frontend Route Plan](ui/FRONTEND_ROUTE_PLAN.md) — Next.js App Router structure (`/`, `/meetings`, `/meetings/[meetingId]`, `/tasks`, `/settings`) and placeholder boundaries.
+6. [Design System Specification (Phase 10B)](ui/DESIGN_SYSTEM.md) — Complete color/typography/spacing/layout/border/shadow tokens, Tailwind v4 `@theme inline` bridge, responsive rules, and `/dev/design-system` preview.
