@@ -32,6 +32,11 @@ Interactive OpenAPI / Swagger UI: `/docs` (JSON schema at `/openapi.json`).
 | `PATCH` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Update chapter title, description, or bounds | `200 OK` |
 | `DELETE` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Delete chapter | `204 No Content` |
 | `POST` | `/api/v1/meetings/{meeting_id}/intelligence/regenerate` | Regenerate summary, topics, and chapters (`confirm_overwrite`) | `200 OK` |
+| `GET` | `/api/v1/meetings/{meeting_id}/action-items` | List meeting action items (`status`, `assignee_id` filters) | `200 OK` |
+| `POST` | `/api/v1/meetings/{meeting_id}/action-items` | Create an action item in a meeting | `201 Created` |
+| `GET` | `/api/v1/action-items/{action_item_id}` | Retrieve a single action item with assignee info | `200 OK` |
+| `PATCH` | `/api/v1/action-items/{action_item_id}` | Edit, assign, complete, or reopen an action item | `200 OK` |
+| `DELETE` | `/api/v1/action-items/{action_item_id}` | Delete an action item | `204 No Content` |
 
 ---
 
@@ -248,9 +253,70 @@ curl -X POST http://127.0.0.1:8000/api/v1/meetings/9/intelligence/regenerate \
 
 ---
 
-## 12. Current Limitations & Upcoming Phases
+## 12. Action Item Lifecycle & Task Management
 
-- **Phase 7 Scope:** Summaries are generated via deterministic local heuristics (or seeded fixtures), not an external LLM. Editing transcript segments does not auto-regenerate intelligence.
-- **Phase 8 (Next):** Full independent action item CRUD endpoints (add, edit, complete, reopen, delete, assign, due dates).
-- **Phase 9 & Deployment:** Production reverse-proxy/hosting request-body size limits remain to be verified alongside the 2 MB bounded upload reader.
+Action items belong to a single meeting (`meeting_id`) and optionally reference an attendee of that same meeting (`assignee_id`, enforced via a composite foreign key). Extracted tasks created during transcript import and user-created tasks share the same lifecycle endpoints.
+
+### Endpoints
+
+- `GET /api/v1/meetings/{meeting_id}/action-items`:
+  - Ordered deterministically by `is_completed ASC`, `id ASC`.
+  - Optional query filters: `status=all|pending|completed` (default `all`) and `assignee_id` (positive integer).
+  - Returns `404` if the meeting does not exist.
+- `POST /api/v1/meetings/{meeting_id}/action-items`:
+  - Request body: `{ "description": "...", "assignee_id": 2, "due_date": "2026-12-18" }` (`assignee_id` and `due_date` optional).
+  - Trims `description`, rejects blank/null/oversized (`> 2000` chars) descriptions, defaults `is_completed=false` and `completed_at=null`.
+  - Returns `409 Conflict` if `assignee_id` does not belong to `meeting_id`.
+  - Returns `201 Created` with nested `assignee` metadata (`null` when unassigned).
+- `GET /api/v1/action-items/{action_item_id}`:
+  - Returns `200 OK` with nested `assignee`, or `404` if not found.
+- `PATCH /api/v1/action-items/{action_item_id}`:
+  - Partial update supporting `description`, `assignee_id`, `due_date`, and `is_completed`.
+  - Omitted fields remain unchanged. Explicit `assignee_id: null` unassigns the task; explicit `due_date: null` clears the deadline. Explicit `description: null` or `is_completed: null` is rejected (`422`).
+  - Completion semantics:
+    - `false -> true`: sets `is_completed=true` and `completed_at` to current UTC timestamp.
+    - `true -> true`: preserves the original `completed_at` timestamp.
+    - `true -> false`: sets `is_completed=false` and `completed_at=null`.
+    - `false -> false`: keeps `completed_at=null`.
+    - Updating `description`, `assignee_id`, or `due_date` without toggling `is_completed` preserves completion state and `completed_at`.
+  - Returns `409 Conflict` if reassigned to a participant outside the task's meeting.
+- `DELETE /api/v1/action-items/{action_item_id}`:
+  - Deletes the task and returns `204 No Content` (`404` if missing).
+
+### Regeneration & Deletion Notes
+
+- Running `POST /api/v1/meetings/{meeting_id}/intelligence/regenerate` preserves existing action items by default (`include_new_action_items=false`), so completed, edited, or deleted tasks are not overwritten or restored.
+- Deleting a participant requires `assignee_id` references on action items to be unassigned or removed first (`409 Conflict` otherwise). Deleting a meeting cascades and removes all owned action items.
+
+### Examples
+
+```bash
+# List pending tasks for meeting 1
+curl "http://localhost:8000/api/v1/meetings/1/action-items?status=pending"
+
+# Create a task
+curl -X POST "http://localhost:8000/api/v1/meetings/1/action-items" \
+  -H "Content-Type: application/json" \
+  -d '{"description":"Review updated API spec","assignee_id":2,"due_date":"2026-12-18"}'
+
+# Mark task completed
+curl -X PATCH "http://localhost:8000/api/v1/action-items/1" \
+  -H "Content-Type: application/json" \
+  -d '{"is_completed":true}'
+
+# Unassign and reopen task
+curl -X PATCH "http://localhost:8000/api/v1/action-items/1" \
+  -H "Content-Type: application/json" \
+  -d '{"assignee_id":null,"is_completed":false}'
+
+# Delete task
+curl -X DELETE "http://localhost:8000/api/v1/action-items/1"
+```
+
+---
+
+## 13. Current Limitations & Upcoming Phases
+
+- **Phase 8 Scope:** Action items support full independent CRUD, assignment, due dates, and completion lifecycle via REST endpoints. Summaries remain generated via deterministic local heuristics (or seeded fixtures), not an external LLM.
+- **Phase 9 (Next):** Backend hardening, deployment readiness verification (including production reverse-proxy request-body limits alongside the 2 MB bounded upload reader), and operational checks.
 - **Frontend Integration:** Fireflies UI, media playback sync, and confirmation modals remain pending for upcoming frontend phases.

@@ -14,7 +14,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 5 | Meetings CRUD, Search, Filtering & REST API Architecture | Completed | Pydantic 2.x schemas, `meeting_service.py`, `/api/v1/meetings` CRUD/list/detail endpoints, participant sync & conflict rules, `docs/API.md`, and 19 API integration tests verified (57 total tests passing). |
 | Phase 6 | Transcript Import, Parsing & Transcript Management APIs | Completed | `app/parsers/`, pasted text & bounded `.txt`/`.vtt` upload import endpoints, transactional `transcript_service.py`, segment retrieval/search/CRUD, and 35 new unit/integration tests verified (92 total tests passing). |
 | Phase 7 | Meeting Intelligence Engine, Summaries, Key Topics & Chapters | Completed | Deterministic `app/intelligence/` pipeline integrated into transcript imports, `intelligence_service.py`, summary/topic/chapter APIs, safe regeneration preserving action items, `docs/MEETING_INTELLIGENCE.md`, and 12 new unit/integration tests verified (104 total tests passing). |
-| Phases 8–24 | Action Item CRUD APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
+| Phase 8 | Action Item Management & Task Lifecycle APIs | Completed | `ActionItemCreate`/`Update`/`Response` schemas, `action_item_service.py`, 5 action-item lifecycle endpoints (`GET`/`POST` per meeting, `GET`/`PATCH`/`DELETE` per task) with `completed_at` consistency and same-meeting assignee validation, `test_action_items_api.py`, fixed-date deadline extraction regression test, and live smoke tests verified (108 total tests passing). |
+| Phases 9–24 | Backend Hardening, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
 
 ---
 
@@ -77,7 +78,17 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] Transcript paste and TXT/VTT file imports generate and persist heuristic summary, tasks, topics, and chapters inside a single atomic transaction.
 - [x] Summary (`GET`/`PATCH`), key topics (`GET`/`POST`/`PATCH`/`DELETE`), chapters (`GET`/`POST`/`PATCH`/`DELETE`), and explicit confirmed regeneration (`POST /intelligence/regenerate`) endpoints implemented and registered.
 - [x] Action item preservation during regeneration and preservation of seeded summaries verified.
-- [x] [docs/MEETING_INTELLIGENCE.md](MEETING_INTELLIGENCE.md) created; `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, and `README.md` updated.
-- [ ] Full independent action-item CRUD APIs (planned for Phase 8).
+- [x] `backend/tests/test_intelligence.py` and `backend/tests/test_intelligence_api.py` covering deterministic extraction, imports, CRUD, and safe regeneration.
 - [ ] Production reverse-proxy upload request-body size limit verification (deferred to Phase 9 / deployment).
+- [ ] Detailed Fireflies visual design research, interactive media player sync, and frontend UI implementation (pending upcoming frontend phases).
+
+## Phase 8 Verification Checklist
+
+- [x] `ActionItemCreate`, `ActionItemUpdate`, `ActionItemResponse`, and `ActionItemStatusFilter` Pydantic schemas implemented in `backend/app/schemas/action_item.py`.
+- [x] `backend/app/services/action_item_service.py` and `/api/v1/meetings/{id}/action-items` + `/api/v1/action-items/{id}` endpoints implemented and registered in `api_router`.
+- [x] Completion transitions (`completed_at` set/preserved/cleared), explicit `null` unassignment & deadline clearing, and `409 Conflict` cross-meeting assignee guards verified.
+- [x] 3 comprehensive API lifecycle tests (`backend/tests/test_action_items_api.py`) and 1 fixed-meeting-date relative deadline regression test (`backend/tests/test_intelligence.py`) added.
+- [x] `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, `docs/IMPLEMENTATION_STATUS.md`, and `README.md` updated.
+- [x] All 108 backend tests passing (`python -m pytest -q`), `pip check` clean, `alembic check` clean, and live HTTP + SQLite foreign-key smoke tests passed without altering seeded records.
+- [ ] Production reverse-proxy upload request-body size limit verification and backend hardening (deferred to Phase 9 / deployment).
 - [ ] Detailed Fireflies visual design research, interactive media player sync, and frontend UI implementation (pending upcoming frontend phases).

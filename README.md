@@ -7,7 +7,7 @@
 A full-stack meeting notes, interactive transcription, and AI summary workspace inspired by Fireflies.ai, built incrementally with:
 
 - **Frontend:** Next.js (App Router), TypeScript (strict), Tailwind CSS, ESLint (`frontend/`)
-- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, Alembic, SQLite, Pytest (`backend/`) — expanding with transcript import, summary/task mutations, and UI in upcoming phases
+- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, Alembic, SQLite, Pytest (`backend/`) — REST APIs for meetings, transcript import/CRUD, deterministic meeting intelligence, and action item management are implemented; UI phases follow next
 
 ## Repository Structure
 
@@ -16,7 +16,7 @@ fireflies-clone/
 ├── backend/              # FastAPI service, Alembic migrations, seeds, DB foundation & tests
 │   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
-│   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts, intelligence)
+│   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts, intelligence, action items)
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
 │   │   ├── intelligence/ # Deterministic extractive summary, task, topic & chapter engine

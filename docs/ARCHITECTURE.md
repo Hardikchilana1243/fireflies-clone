@@ -1,6 +1,6 @@
 # System Architecture — Fireflies.ai Clone
 
-This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema, Phase 4 added Alembic migrations, database initialization, and idempotent offline seed data, Phase 5 implemented meeting CRUD REST endpoints and library querying, Phase 6 implemented transcript/timestamp parsing, pasted/uploaded import, and transcript segment CRUD, and Phase 7 implemented deterministic meeting intelligence generation, summary/topic/chapter management APIs, and safe regeneration. Full independent action-item CRUD and Fireflies UI modules will be added in subsequent phases.
+This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema, Phase 4 added Alembic migrations, database initialization, and idempotent offline seed data, Phase 5 implemented meeting CRUD REST endpoints and library querying, Phase 6 implemented transcript/timestamp parsing, pasted/uploaded import, and transcript segment CRUD, Phase 7 implemented deterministic meeting intelligence generation, summary/topic/chapter management APIs, and safe regeneration, and Phase 8 implemented complete independent action item CRUD, assignment, due date, and completion lifecycle APIs. Hardening/deployment readiness and Fireflies UI modules will be added in subsequent phases.
 
 ---
 
@@ -49,12 +49,12 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
   - `app/seeds/` — Offline deterministic seed fixtures (`data/`), fixture validator, `seed_history` metadata table, and idempotent CLI `python -m app.seeds` (Phase 4).
   - `app/parsers/` — Framework-independent `timestamp_parser.py` and `transcript_parser.py` supporting TXT formats A–D, optional WebVTT, speaker extraction, and duration estimation (Phase 6).
   - `app/intelligence/` — Framework-independent deterministic meeting intelligence package (`summarizer.py`, `action_extractor.py`, `topic_extractor.py`, `chapter_generator.py`, `generator.py`) (Phase 7; see [MEETING_INTELLIGENCE.md](MEETING_INTELLIGENCE.md)).
-  - `app/schemas/` — Pydantic 2.x request/response schemas for meetings, participants, transcripts, summaries, topics, chapters, and regeneration (Phases 5–7).
-  - `app/services/` — Service-layer business logic (`meeting_service.py`, `transcript_service.py`, `intelligence_service.py`) keeping routes thin and transactions atomic (Phases 5–7).
-  - `app/api/v1/router.py` — Centralized `api_router` registering `health.py`, `imports.py` (before dynamic routes), `meetings.py`, `transcripts.py`, `summaries.py`, `topics.py`, `chapters.py`, and `intelligence.py` (Phases 5–7).
-  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, ORM models, Alembic migrations, seed idempotency, Meetings APIs, transcript parsing/import/CRUD, and deterministic intelligence/summary/topic/chapter APIs.
+  - `app/schemas/` — Pydantic 2.x request/response schemas for meetings, participants, transcripts, summaries, action items, topics, chapters, and regeneration (Phases 5–8).
+  - `app/services/` — Service-layer business logic (`meeting_service.py`, `transcript_service.py`, `intelligence_service.py`, `action_item_service.py`) keeping routes thin and transactions atomic (Phases 5–8).
+  - `app/api/v1/router.py` — Centralized `api_router` registering `health.py`, `imports.py` (before dynamic routes), `meetings.py`, `transcripts.py`, `summaries.py`, `topics.py`, `chapters.py`, `intelligence.py`, and `action_items.py` (Phases 5–8).
+  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, ORM models, Alembic migrations, seed idempotency, Meetings APIs, transcript parsing/import/CRUD, deterministic intelligence/summary/topic/chapter APIs, and action item lifecycle APIs.
 - **Planned Package Additions (Upcoming Phases):**
-  - Independent action-item CRUD service and endpoints (Phase 8).
+  - Backend hardening and production deployment checks (Phase 9) followed by Next.js Fireflies UI modules.
 
 ---
 
@@ -135,7 +135,8 @@ See [API.md](API.md) for full request/response payloads, validation rules, and e
 | `GET/POST/PATCH/DELETE /api/v1/meetings/{id}/topics` | Key topic listing and CRUD with per-meeting uniqueness (Phase 7). |
 | `GET/POST/PATCH/DELETE /api/v1/meetings/{id}/chapters` | Chronological chapter listing and CRUD within duration bounds (Phase 7). |
 | `POST /api/v1/meetings/{id}/intelligence/regenerate` | Explicit confirmed regeneration of summary, topics, and chapters preserving action items (Phase 7). |
-| `/api/v1/meetings/{id}/action-items` | Independent action item CRUD, completion, and assignment (planned in Phase 8). |
+| `GET/POST /api/v1/meetings/{id}/action-items` | List meeting action items (`status`, `assignee_id` filters) or create a task (Phase 8). |
+| `GET/PATCH/DELETE /api/v1/action-items/{id}` | Retrieve, edit, assign, complete/reopen (`completed_at` lifecycle), or delete a task (Phase 8). |
 
 Interactive OpenAPI/Swagger documentation is served automatically at `/docs`.
 
