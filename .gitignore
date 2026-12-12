@@ -1,0 +1,38 @@
+cat > .gitignore <<'EOF'
+# Environment variables
+.env
+.env.*
+!.env.example
+
+# Frontend
+node_modules/
+.next/
+out/
+dist/
+coverage/
+
+# Python
+.venv/
+venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+
+# SQLite runtime data
+*.db
+*.db-journal
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.sqlite-wal
+*.sqlite-shm
+
+# Editor and system files
+.vscode/
+.idea/
+.DS_Store
+
+# Logs
+*.log
+EOF
