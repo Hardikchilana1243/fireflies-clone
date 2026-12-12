@@ -1,0 +1,108 @@
+/*
+ * Fireflies.ai Clone — Compact Reference Typography Scale (Phase 10B)
+ *
+ * Hierarchy derived from 1920px Fireflies Notebook & Notepad screenshots.
+ * Values remain compact and dense rather than oversized marketing headings.
+ */
+
+.ff-heading-page {
+  font-size: var(--ff-text-page);
+  line-height: var(--ff-leading-page);
+  font-weight: 600;
+  letter-spacing: -0.015em;
+  color: var(--ff-heading);
+}
+
+.ff-heading-meeting {
+  font-size: var(--ff-text-title);
+  line-height: var(--ff-leading-title);
+  font-weight: 600;
+  letter-spacing: -0.02em;
+  color: var(--ff-heading);
+}
+
+.ff-heading-section {
+  font-size: var(--ff-text-section);
+  line-height: var(--ff-leading-section);
+  font-weight: 600;
+  color: var(--ff-heading);
+}
+
+.ff-row-title {
+  font-size: var(--ff-text-row-title);
+  line-height: var(--ff-leading-row-title);
+  font-weight: 600;
+  color: var(--ff-heading);
+}
+
+.ff-nav-label {
+  font-size: var(--ff-text-nav);
+  line-height: var(--ff-leading-nav);
+  font-weight: 500;
+}
+
+.ff-body {
+  font-size: var(--ff-text-body);
+  line-height: var(--ff-leading-body);
+  font-weight: 400;
+  color: var(--ff-ink);
+}
+
+.ff-transcript-speaker {
+  font-size: var(--ff-text-nav);
+  line-height: var(--ff-leading-nav);
+  font-weight: 600;
+  color: var(--ff-heading);
+}
+
+.ff-transcript-text {
+  font-size: var(--ff-text-body);
+  line-height: var(--ff-leading-body);
+  font-weight: 400;
+  color: var(--ff-ink);
+}
+
+.ff-meta {
+  font-size: var(--ff-text-meta);
+  line-height: var(--ff-leading-meta);
+  font-weight: 400;
+  color: var(--ff-ink-muted);
+}
+
+.ff-tabular-time {
+  font-variant-numeric: tabular-nums;
+}
+
+.ff-timestamp {
+  font-size: var(--ff-text-meta);
+  line-height: var(--ff-leading-meta);
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--ff-link);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.ff-timestamp:hover {
+  color: var(--ff-link-hover);
+}
+
+.ff-btn-text {
+  font-size: var(--ff-text-nav);
+  line-height: 1;
+  font-weight: 500;
+}
+
+.ff-form-label {
+  font-size: var(--ff-text-nav);
+  line-height: var(--ff-leading-nav);
+  font-weight: 500;
+  color: var(--ff-heading);
+}
+
+.ff-tooltip-text {
+  font-size: var(--ff-text-meta);
+  line-height: 1.25;
+  font-weight: 500;
+  color: var(--ff-tooltip-ink);
+}

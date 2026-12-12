@@ -1,0 +1,124 @@
+/*
+ * Fireflies.ai Clone — Global Base, Accessibility & Responsive Foundations (Phase 10B)
+ */
+
+@layer base {
+  *,
+  *::before,
+  *::after {
+    box-sizing: border-box;
+  }
+
+  html {
+    height: 100%;
+    color-scheme: light;
+    -webkit-text-size-adjust: 100%;
+  }
+
+  body {
+    min-height: 100%;
+    margin: 0;
+    background-color: var(--ff-surface);
+    color: var(--ff-ink);
+    font-family: var(--ff-font-sans);
+    font-size: var(--ff-text-body);
+    line-height: var(--ff-leading-body);
+    overflow-x: clip;
+  }
+
+  button,
+  input,
+  select,
+  textarea {
+    font: inherit;
+    color: inherit;
+  }
+
+  button:not(:disabled),
+  [role="button"]:not([aria-disabled="true"]),
+  a[href] {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    opacity: 0.55;
+    cursor: not-allowed;
+  }
+
+  /* Accessible visible focus rings without stripping outlines permanently */
+  :focus-visible {
+    outline: 2px solid var(--ff-focus-ring);
+    outline-offset: 2px;
+  }
+
+  ::selection {
+    background-color: var(--ff-brand-tint);
+    color: var(--ff-brand-hover);
+  }
+}
+
+/* Reduced-motion baseline (Phase 10C motion system will extend this hook) */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+/* --------------------------------------------------------------------------
+ * Layout & Responsive Workspace Foundations
+ * Designed for desktop primary fidelity (1920px, 1440px, 1280px) with
+ * documented clean fallbacks at <=1024px and narrow mobile viewports.
+ * ----------------------------------------------------------------------- */
+
+.ff-scroll-region {
+  min-width: 0;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.ff-player-safe-pad {
+  padding-bottom: calc(var(--ff-player-height) + var(--ff-space-6));
+}
+
+.ff-notepad-split {
+  display: grid;
+  grid-template-columns: minmax(var(--ff-summary-min-width), var(--ff-summary-panel-ratio))
+    minmax(var(--ff-transcript-min-width), var(--ff-transcript-panel-ratio));
+  min-width: 0;
+  min-height: 0;
+}
+
+/* Responsive breakpoint adaptations (Assignment adaptations; mobile Fireflies not captured) */
+@media (max-width: 1279px) {
+  :root {
+    --ff-library-channels-width: 224px;
+    --ff-details-drawer-width: 320px;
+    --ff-summary-min-width: 300px;
+    --ff-transcript-min-width: 280px;
+  }
+}
+
+@media (max-width: 1024px) {
+  :root {
+    --ff-library-padding-x: 16px;
+    --ff-space-panel-x: 16px;
+  }
+
+  .ff-notepad-split {
+    grid-template-columns: 1fr;
+  }
+}
