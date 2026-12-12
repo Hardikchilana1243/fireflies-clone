@@ -260,7 +260,7 @@ Action items belong to a single meeting (`meeting_id`) and optionally reference 
 ### Endpoints
 
 - `GET /api/v1/meetings/{meeting_id}/action-items`:
-  - Ordered deterministically by `is_completed ASC`, `id ASC`.
+  - Ordered deterministically by `id ASC`.
   - Optional query filters: `status=all|pending|completed` (default `all`) and `assignee_id` (positive integer).
   - Returns `404` if the meeting does not exist.
 - `POST /api/v1/meetings/{meeting_id}/action-items`:
