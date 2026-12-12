@@ -138,17 +138,12 @@ def test_transcript_segment_crud_bounds_cross_meeting_and_summary_preservation(
         },
     ).json()
 
-    # Attach a summary to Meeting A to verify segment mutations do not wipe summaries
-    with session_factory() as session:
-        session.add(
-            MeetingSummary(
-                meeting_id=meeting_a["id"],
-                overview="Existing overview",
-                notes="Existing notes",
-                source="manual",
-            )
-        )
-        session.commit()
+    # Customize Meeting A's generated summary to verify segment mutations do not wipe summaries
+    r_sum_patch = client.patch(
+        f"/api/v1/meetings/{meeting_a['id']}/summary",
+        json={"overview": "Existing overview", "notes": "Existing notes"},
+    )
+    assert r_sum_patch.status_code == 200
 
     alex_id = next(p["id"] for p in meeting_a["participants"] if p["name"] == "Alex")
     sarah_id = next(p["id"] for p in meeting_a["participants"] if p["name"] == "Sarah")

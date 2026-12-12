@@ -82,10 +82,11 @@ def test_import_pasted_transcript_persists_meeting_and_deduplicates_speakers(
 
     assert data["title"] == "Product Review Meeting"
     assert data["source"] == "manual"
-    assert data["summary"] is None
-    assert data["action_items"] == []
-    assert data["chapters"] == []
-    assert data["key_topics"] == []
+    assert data["summary"] is not None
+    assert data["summary"]["source"] == "heuristic"
+    assert isinstance(data["action_items"], list)
+    assert len(data["chapters"]) >= 1
+    assert len(data["key_topics"]) >= 1
     assert data["duration_seconds"] >= 13
     assert [p["name"] for p in data["participants"]] == ["Alex", "Sarah"]
     assert len(data["transcript_segments"]) == 3
