@@ -35,6 +35,7 @@ class Settings(BaseSettings):
         default_factory=lambda: ["http://localhost:3000", "http://127.0.0.1:3000"]
     )
     LOG_LEVEL: str = "INFO"
+    MAX_REQUEST_BODY_BYTES: int = Field(default=3 * 1024 * 1024, gt=0)
 
     @field_validator("API_V1_PREFIX")
     @classmethod

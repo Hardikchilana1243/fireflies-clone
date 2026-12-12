@@ -9,6 +9,7 @@ from fastapi.responses import JSONResponse
 from app.api.v1.router import api_router
 from app.core.config import Settings, get_settings
 from app.core.logging import configure_logging
+from app.core.middleware import RequestBodyLimitMiddleware
 
 logger = logging.getLogger("app")
 
@@ -25,6 +26,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
         debug=app_settings.DEBUG,
         docs_url="/docs",
         redoc_url="/redoc",
+    )
+
+    # Registered before CORSMiddleware so CORSMiddleware stays outermost and adds CORS headers to 413 responses.
+    app.add_middleware(
+        RequestBodyLimitMiddleware,
+        max_body_bytes=app_settings.MAX_REQUEST_BODY_BYTES,
     )
 
     app.add_middleware(
