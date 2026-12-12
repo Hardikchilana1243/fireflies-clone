@@ -1,26 +1,25 @@
 # UI Reference — Fireflies.ai Clone
 
-> **Status:** Visual research is **pending** and will be conducted during the designated design phase.
+> **Status:** **Phase 10A visual & interaction research completed** (coherent **2026 Fireflies Web App UI** baseline documented from public official Knowledge Base screenshots and animated GIFs). Implementation proceeds next in Phase 10B (Design System & Tokens).
 
 ---
 
-## Official Reference URLs
+## 1. Official Reference URLs Inspected
 
-The following official Fireflies.ai application and documentation pages are designated as the primary visual and functional references for upcoming UI design phases:
-
-- **Fireflies.ai Web Application:** <https://app.fireflies.ai/>
-- **Fireflies Notebook Guide:** <https://guide.fireflies.ai/articles/4827382971-learn-about-fireflies-notebook>
-- **Fireflies Notepad Guide:** <https://guide.fireflies.ai/articles/6653885315-learn-about-the-fireflies-notepad>
+- **Interactive Product Demo:** <https://fireflies.ai/demo> (embeds Navattic tour `https://capture.navattic.com/cmlhwbijc001704lbbxn63v2q`)
+- **Meetings Library (Notebook Guide):** <https://guide.fireflies.ai/articles/4827382971-learn-about-fireflies-notebook> (2026 UI baseline; 29 screenshots/GIFs)
+- **Meeting Notepad Guide:** <https://guide.fireflies.ai/articles/6653885315-learn-about-the-fireflies-notepad> (2026 UI baseline)
+- **AI Meeting Summaries Guide:** <https://guide.fireflies.ai/articles/9547055509-fireflies-ai-meeting-summaries> (2026 UI baseline; 26 screenshots/GIFs)
+- **Transcript Search Guide:** <https://guide.fireflies.ai/articles/2014980251-how-to-search-within-meeting-transcripts> (early 2025 supplement for search counter & playback highlight)
+- **Product Walkthrough Guide:** <https://guide.fireflies.ai/articles/1162264254-complete-product-demo-walkthrough> (2026 walkthrough video embed)
+- **Uploads Feature Guide:** <https://guide.fireflies.ai/articles/3893959957-learn-about-the-uploads-feature-in-fireflies> (2026 dropzone & upload queue reference)
 
 ---
 
-## Pending Visual Research Scope
+## 2. Phase 10A Specification Documents (`docs/ui/`)
 
-During the designated design phase, these references will be inspected to document:
-
-1. Navigation shell (left sidebar items, top header, search bar, profile/settings placeholders).
-2. Meetings Library layout (list/table rows, metadata columns, participant chips, filters, sorting).
-3. Meeting Detail / Notebook layout (multi-pane workspace, AI summary & action items panel, timestamped transcript panel, bottom/docked media player bar).
-4. Color palette, typography, spacing, borders, modals, forms, and toast/notification patterns.
-
-*No uninspected UI observations or visual details are recorded in this file yet.*
+1. [Fireflies Reference Catalog](ui/FIREFLIES_REFERENCE_CATALOG.md) — Reference IDs (`FF-LIB-01` through `FF-SETTINGS-01`), version policy, asset audit, and access limitations.
+2. [Screen & Visual Specifications](ui/SCREEN_SPECIFICATIONS.md) — Typography (`Inter`), pixel-sampled hex palette (`#6938EF`, `#623AE6`, `#5925DC`, `#F4F3FF`, `#FCFCFD`, `#FFFFFF`, `#334054`, `#C11574`, `#FFFAEA`, `#B73026`), layout proportions, modals, and playback behavior.
+3. [Interaction & Transition Reference](ui/INTERACTION_REFERENCE.md) — 16 workspace transitions, hover/focus states, keyboard controls, and provisional Phase 10C timing guardrails.
+4. [Component Inventory & API Mapping](ui/COMPONENT_INVENTORY.md) — Component architecture and REST endpoint / TanStack Query integration mapping.
+5. [Frontend Route Plan](ui/FRONTEND_ROUTE_PLAN.md) — Next.js App Router structure (`/`, `/meetings`, `/meetings/[meetingId]`, `/tasks`, `/settings`) and placeholder boundaries.

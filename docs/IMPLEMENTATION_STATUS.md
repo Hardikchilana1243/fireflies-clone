@@ -16,7 +16,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 7 | Meeting Intelligence Engine, Summaries, Key Topics & Chapters | Completed | Deterministic `app/intelligence/` pipeline integrated into transcript imports, `intelligence_service.py`, summary/topic/chapter APIs, safe regeneration preserving action items, `docs/MEETING_INTELLIGENCE.md`, and 12 new unit/integration tests verified (104 total tests passing). |
 | Phase 8 | Action Item Management & Task Lifecycle APIs | Completed | `ActionItemCreate`/`Update`/`Response` schemas, `action_item_service.py`, 5 action-item lifecycle endpoints (`GET`/`POST` per meeting, `GET`/`PATCH`/`DELETE` per task) with `completed_at` consistency and same-meeting assignee validation, `test_action_items_api.py`, fixed-date deadline extraction regression test, and live smoke tests verified (108 total tests passing). |
 | Phase 9 | Final Backend Audit, Hardening & Frontend Readiness | Completed | ASGI `RequestBodyLimitMiddleware` (3 MB cap + CORS on `413`), participant removal policy & `docs/API.md` alignment, intelligence single-word decision safeguard, fresh-venv install + migration/seed verification, `docs/FRONTEND_API_CONTRACT.md`, `docs/DEPLOYMENT.md`, `docs/ACCEPTANCE_MATRIX.md`, E2E lifecycle & regression suites verified (113 backend tests + frontend lint/typecheck/build passing). |
-| Phases 10–24 | Fireflies UI Research, Workspace Implementation & Deployment | Pending | Phase 10A visual research next. |
+| Phase 10A | Fireflies.ai Visual Research & Interaction Analysis | Completed | Inspected 6 official Fireflies KB/demo pages + 31 PNG/GIF assets (`2026` baseline), sampled pixel hex palette, analyzed layout proportions, animations, route plan, and API-to-UI mapping across `docs/ui/*` and `docs/UI_REFERENCE.md`. |
+| Phases 10B–24 | Design System Tokens, Fireflies UI, Playback Sync & Deployment | Pending | Phase 10B design system & Tailwind/CSS foundation next. |
 
 ---
 
@@ -105,4 +106,14 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] [docs/FRONTEND_API_CONTRACT.md](FRONTEND_API_CONTRACT.md), [docs/DEPLOYMENT.md](DEPLOYMENT.md), and [docs/ACCEPTANCE_MATRIX.md](ACCEPTANCE_MATRIX.md) created.
 - [x] 113 backend tests passing (`python -m pytest -v`), `pip check` clean, `alembic check` clean, `PRAGMA foreign_key_check` clean, and frontend `lint` / `typecheck` / `build` passing.
 - [ ] Upstream hosting reverse-proxy request-body limit verification (pending Phase 23 deployment).
-- [ ] Official Fireflies visual design research (Phase 10A), interactive media player sync, and Fireflies UI implementation (pending Phases 10–22).
+- [ ] Official Fireflies visual design research (Phase 10A — completed), interactive media player sync, and Fireflies UI implementation (pending Phases 10B–22).
+
+## Phase 10A Verification Checklist
+
+- [x] Official public Fireflies references accessed and visually inspected across `guide.fireflies.ai` (`Notebook`, `Notepad`, `Summaries`, `Transcript Search`, `Walkthrough`, `Uploads`) and `fireflies.ai/demo` metadata.
+- [x] Coherent 2026 Fireflies Workspace UI baseline selected and separated from older 2025 reference details (`2014980251`).
+- [x] Visual catalog (`docs/ui/FIREFLIES_REFERENCE_CATALOG.md`), screen/palette/typography specs (`docs/ui/SCREEN_SPECIFICATIONS.md`), interaction/animation specs (`docs/ui/INTERACTION_REFERENCE.md`), component/API mapping (`docs/ui/COMPONENT_INVENTORY.md`), and route plan (`docs/ui/FRONTEND_ROUTE_PLAN.md`) created.
+- [x] Chrome DevTools live attachment and Navattic iframe DOM limitations documented transparently; pixel colors sampled directly from official 2026 PNG screenshots.
+- [x] All mandatory Arcfront workflows mapped cleanly to Phase 9 REST endpoints without modifying backend functionality or adding frontend dependencies.
+- [ ] Design system CSS tokens & Tailwind setup (Phase 10B next).
+- [ ] Frontend workspace UI, simulated/HTML5 playback sync, and deployment (pending Phases 11–23).
