@@ -2,6 +2,7 @@
 
 from fastapi import APIRouter
 
+from app.api.v1.action_items import router as action_items_router
 from app.api.v1.chapters import router as chapters_router
 from app.api.v1.health import router as health_router
 from app.api.v1.imports import router as imports_router
@@ -21,3 +22,4 @@ api_router.include_router(summaries_router)
 api_router.include_router(topics_router)
 api_router.include_router(chapters_router)
 api_router.include_router(intelligence_router)
+api_router.include_router(action_items_router)
