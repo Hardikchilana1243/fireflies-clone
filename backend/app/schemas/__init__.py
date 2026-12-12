@@ -1,8 +1,13 @@
 """Pydantic 2.x schema exports."""
 
 from app.schemas.action_item import ActionItemResponse
-from app.schemas.chapter import MeetingChapterResponse
-from app.schemas.key_topic import KeyTopicResponse
+from app.schemas.chapter import (
+    MeetingChapterCreate,
+    MeetingChapterResponse,
+    MeetingChapterUpdate,
+)
+from app.schemas.intelligence import IntelligenceRegenerateRequest
+from app.schemas.key_topic import KeyTopicCreate, KeyTopicResponse, KeyTopicUpdate
 from app.schemas.meeting import (
     MeetingCreate,
     MeetingDetail,
@@ -19,7 +24,11 @@ from app.schemas.participant import (
     ParticipantResponse,
     ParticipantUpdate,
 )
-from app.schemas.summary import MeetingSummaryResponse, SummarySource
+from app.schemas.summary import (
+    MeetingSummaryResponse,
+    MeetingSummaryUpdate,
+    SummarySource,
+)
 from app.schemas.transcript import (
     TranscriptSegmentCreate,
     TranscriptSegmentResponse,
@@ -32,9 +41,14 @@ from app.schemas.transcript_import import (
 
 __all__ = [
     "ActionItemResponse",
+    "IntelligenceRegenerateRequest",
+    "KeyTopicCreate",
     "KeyTopicResponse",
+    "KeyTopicUpdate",
     "MediaType",
+    "MeetingChapterCreate",
     "MeetingChapterResponse",
+    "MeetingChapterUpdate",
     "MeetingCreate",
     "MeetingDetail",
     "MeetingListItem",
@@ -42,6 +56,7 @@ __all__ = [
     "MeetingSort",
     "MeetingSource",
     "MeetingSummaryResponse",
+    "MeetingSummaryUpdate",
     "MeetingUpdate",
     "ParticipantBrief",
     "ParticipantCreate",

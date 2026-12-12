@@ -17,6 +17,7 @@ from app.parsers import (
     parse_transcript,
 )
 from app.schemas.transcript import TranscriptSegmentCreate, TranscriptSegmentUpdate
+from app.services.intelligence_service import persist_generated_intelligence_for_meeting
 from app.services.meeting_service import (
     MeetingConflictError,
     MeetingNotFoundError,
@@ -151,6 +152,27 @@ def import_meeting_from_text(
                 )
             )
 
+        db.flush()
+        db.expire(meeting)
+        loaded_meeting = db.scalar(
+            select(Meeting)
+            .options(
+                selectinload(Meeting.participants),
+                selectinload(Meeting.transcript_segments),
+                selectinload(Meeting.summary),
+                selectinload(Meeting.action_items),
+                selectinload(Meeting.chapters),
+                selectinload(Meeting.key_topics),
+            )
+            .where(Meeting.id == meeting.id)
+        )
+        assert loaded_meeting is not None
+        persist_generated_intelligence_for_meeting(
+            db,
+            loaded_meeting,
+            include_action_items=True,
+            replace_existing=False,
+        )
         db.flush()
 
         if before_commit_hook is not None:
