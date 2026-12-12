@@ -1,6 +1,6 @@
 # Database Schema — Fireflies.ai Clone
 
-This document specifies the Phase 3 relational SQLite database schema implemented with SQLAlchemy 2.x in `backend/app/models/`. Production table creation and schema evolution will be managed via Alembic migrations in Phase 4 (`Base.metadata.create_all()` is not called at application startup).
+This document specifies the Phase 3 relational SQLite database schema implemented with SQLAlchemy 2.x in `backend/app/models/` and managed via Alembic migrations (`backend/alembic/`) starting in Phase 4 (`Base.metadata.create_all()` is not called at application startup).
 
 ---
 
@@ -309,3 +309,29 @@ Every child table declares `meeting_id` with `ON DELETE CASCADE` referencing `me
 - Cross-table bounds checks (e.g., warning/rejecting transcript or chapter `end_ms` beyond `meetings.duration_seconds * 1000` when media duration is known).
 - Pydantic validation of `String` max lengths, email format, URL syntax, and non-empty strings before DB writes.
 - Explicit unassignment workflow before removing an unreferenced participant.
+
+---
+
+## 9. Alembic Migrations & Technical `seed_history` Table (Phase 4)
+
+### 9.1 Alembic Setup & Conventions
+- **Configuration:** `backend/alembic.ini` leaves `sqlalchemy.url` blank so `backend/alembic/env.py` loads `get_settings().DATABASE_URL` dynamically (the exact same SQLite database and path resolution used by FastAPI).
+- **Engine & Batch Support:** `env.py` calls `create_db_engine()`, creating parent directories automatically, enabling `PRAGMA foreign_keys = ON`, and configuring `render_as_batch=True` for SQLite-safe future table alterations.
+- **Custom Type Rendering:** `UTCDateTime` columns render as standard `sa.DateTime(timezone=True)` inside migration scripts so historical revisions have zero dependency on mutable application models.
+- **Initial Revision:** `aa882b492147` (`create core meeting intelligence schema`) creates all seven business tables plus `seed_history` in dependency order and drops them in reverse dependency order on downgrade.
+
+### 9.2 Technical `seed_history` Metadata Table
+`seed_history` (`backend/app/seeds/history.py`) is infrastructure metadata—**not** an eighth business entity:
+
+| Column | Type | Nullable | Notes |
+| --- | --- | --- | --- |
+| `id` | `INTEGER` | No | Primary key |
+| `seed_key` | `VARCHAR(100)` | No | Unique identifier for a seed dataset (`initial_meetings_v1`) |
+| `version` | `VARCHAR(32)` | No | Seed dataset version (`1.0.0`) |
+| `applied_at` | `DATETIME` | No | UTC timestamp when the seed was applied |
+| `notes` | `TEXT` | Yes | Concise summary of applied seed count |
+
+### 9.3 Idempotent Seed Dataset & Media Placeholder Strategy
+- Running `python -m app.seeds` from `backend/` validates and inserts **8 original offline meetings** (`Engineering Weekly Standup`, `Product Roadmap — Q1 Planning`, `Client Discovery Call`, `Sprint Planning — Sprint 24`, `Marketing Strategy Review`, `UI/UX Design Review`, `Customer Feedback Session`, `Quarterly Business Review`) in a single atomic transaction, then records `initial_meetings_v1` in `seed_history`.
+- Subsequent runs detect `seed_history.seed_key == 'initial_meetings_v1'` and exit without modifying, duplicating, or restoring edited, deleted, or manually created meetings.
+- All 8 seeded meetings currently leave `media_url` and `media_type` `NULL` for simulated playback compatibility; `Engineering Weekly Standup` is designated as the candidate for an original short sample recording in Phase 15.

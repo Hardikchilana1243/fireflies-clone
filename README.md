@@ -7,21 +7,24 @@
 A full-stack meeting notes, interactive transcription, and AI summary workspace inspired by Fireflies.ai, built incrementally with:
 
 - **Frontend:** Next.js (App Router), TypeScript (strict), Tailwind CSS, ESLint (`frontend/`)
-- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, SQLite, Pytest (`backend/`) — expanding with Alembic migrations and domain modules in upcoming phases
+- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, Alembic, SQLite, Pytest (`backend/`) — expanding with business REST endpoints in upcoming phases
 
 ## Repository Structure
 
 ```text
 fireflies-clone/
-├── backend/              # FastAPI service, configuration, SQLite foundation & tests
+├── backend/              # FastAPI service, Alembic migrations, seeds, DB foundation & tests
+│   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
 │   │   ├── api/v1/       # Versioned REST endpoints and centralized v1 router
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
 │   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
+│   │   ├── seeds/        # Idempotent offline seed fixtures, validator & CLI
 │   │   └── main.py       # FastAPI application factory (CORS, error handling, routing)
 │   ├── tests/            # Pytest test suite
 │   ├── .env.example      # Example backend environment variables
+│   ├── alembic.ini       # Alembic configuration (URL loaded dynamically via env.py)
 │   ├── pytest.ini        # Pytest configuration
 │   └── requirements.txt  # Pinned Python dependencies
 ├── docs/                 # Requirements, architecture, status, and UI references
@@ -73,14 +76,29 @@ cp frontend/.env.example frontend/.env.local
 
 ```bash
 cd backend
-python3 -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
+python -m alembic upgrade head
+python -m app.seeds
 uvicorn app.main:app --reload --port 8000
 ```
 
 - Health check: `http://127.0.0.1:8000/api/v1/health`
 - Swagger UI: `http://127.0.0.1:8000/docs`
+
+### Useful Database & Migration Commands
+
+Run all Alembic and seed commands from `backend/`:
+
+```bash
+cd backend
+python -m alembic upgrade head   # Apply migrations (creates parent dir if needed)
+python -m alembic current        # Show current database revision
+python -m alembic history        # List migration history
+python -m app.seeds              # Seed 8 realistic sample meetings (idempotent)
+```
+
+> **Production Initialization:** Mount a persistent volume, point `DATABASE_URL` to an absolute path on that volume (for example, `sqlite:////var/data/fireflies/fireflies.db`), run `python -m alembic upgrade head` (and optionally `python -m app.seeds` once for demo data) as a deployment step before starting Uvicorn. Migrations and seeds are never run per request, and `Base.metadata.create_all()` is never called at startup.
 
 ### Backend Tests
 
