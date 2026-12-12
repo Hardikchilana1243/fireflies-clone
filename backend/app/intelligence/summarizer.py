@@ -45,7 +45,7 @@ class SummaryResult:
 
 def _is_explicit_decision(sentence: str) -> bool:
     stripped = sentence.strip()
-    if not stripped or stripped.endswith("?"):
+    if not stripped or stripped.endswith("?") or len(stripped.split()) < 4:
         return False
     if _NEGATED_DECISION_RE.search(stripped):
         return False
