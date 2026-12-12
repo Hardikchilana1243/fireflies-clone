@@ -17,7 +17,8 @@ fireflies-clone/
 │   ├── app/
 │   │   ├── api/v1/       # Versioned REST endpoints and centralized v1 router
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
-│   │   ├── db/           # SQLAlchemy 2.x Base, SQLite engine, and session management
+│   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
+│   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
 │   │   └── main.py       # FastAPI application factory (CORS, error handling, routing)
 │   ├── tests/            # Pytest test suite
 │   ├── .env.example      # Example backend environment variables
@@ -104,5 +105,6 @@ npm run dev
 
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [Database Schema](docs/DATABASE_SCHEMA.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 - [UI References](docs/UI_REFERENCE.md)

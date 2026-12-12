@@ -1,6 +1,6 @@
 # System Architecture — Fireflies.ai Clone
 
-This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, and Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation. Domain models, Alembic migrations, business endpoints, and Fireflies UI modules will be added in subsequent phases.
+This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, and Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema. Alembic migrations, seed data, business endpoints, and Fireflies UI modules will be added in subsequent phases.
 
 ---
 
@@ -42,13 +42,13 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
   - `app/main.py` — Application factory (`create_app(settings=None)`), CORS middleware, global exception handler, and versioned router mounting.
   - `app/core/config.py` — Typed `Settings` via `pydantic-settings`, resolving `backend/.env` and relative SQLite paths relative to `BACKEND_DIR`, with `get_settings()` (`@lru_cache`) and `clear_settings_cache()` for tests.
   - `app/core/logging.py` — Configures root and `app` loggers using `LOG_LEVEL`.
-  - `app/db/base.py` — SQLAlchemy 2.x `DeclarativeBase` (`Base`).
+  - `app/db/base.py` — SQLAlchemy 2.x `DeclarativeBase` (`Base`), `UTCDateTime` type decorator, and `TimestampMixin`.
   - `app/db/session.py` — `create_db_engine()`, `create_session_factory()`, module-level `engine`/`SessionLocal`, and FastAPI `get_db()` dependency.
+  - `app/models/` — SQLAlchemy 2.x ORM models (`Meeting`, `Participant`, `TranscriptSegment`, `MeetingSummary`, `ActionItem`, `MeetingChapter`, `KeyTopic`) registered via `app/models/__init__.py` (implemented in Phase 3; see [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md)).
   - `app/api/v1/router.py` — Centralized `api_router` registering versioned endpoint modules (`health.py` currently).
-  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, and session cleanup.
+  - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, and relational ORM models.
 - **Planned Package Additions (Upcoming Phases):**
-  - `app/models/` — SQLAlchemy 2.x ORM models (Phase 3).
-  - `alembic/` — Schema migrations (Phase 4).
+  - `alembic/` — Schema migrations and seed scripts (Phase 4).
   - `app/schemas/` & `app/services/` — Pydantic contracts, transcript parsing, and business services.
 
 ---
@@ -94,16 +94,17 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
 
 ---
 
-## 6. Planned SQLite Data Model (Phase 3+)
+## 6. SQLite Data Model (Implemented in Phase 3)
 
-All entities will be stored in SQLite and managed via SQLAlchemy 2.x and Alembic:
+All seven normalized entities are implemented in `backend/app/models/` and documented in full in [DATABASE_SCHEMA.md](DATABASE_SCHEMA.md). Schema migrations via Alembic begin in Phase 4.
 
-- **`meetings`**: Primary meeting record (`id`, `title`, `date`/`started_at`, `duration_ms`, `media_url`, `overview`, `created_at`, `updated_at`).
-- **`participants`**: Speakers/attendees associated with a meeting (`id`, `meeting_id`, `name`, `role`/`email`, `color_token`).
-- **`transcript_segments`**: Ordered utterances (`id`, `meeting_id`, `speaker_name`, `start_ms`, `end_ms`, `text`, `sequence_index`).
-- **`chapters`**: Timestamped topic sections (`id`, `meeting_id`, `title`, `summary`, `start_ms`).
-- **`key_topics`**: Extracted topic tags/phrases linked to a meeting.
-- **`action_items`**: Trackable tasks (`id`, `meeting_id`, `description`, `assignee`, `due_date`, `is_completed`, `source_timestamp_ms`).
+- **`meetings`**: Primary meeting record (`id`, `title`, `description`, `meeting_date`, `duration_seconds`, `media_url`, `media_type`, `source`, `created_at`, `updated_at`).
+- **`participants`**: Meeting-specific speakers/attendees (`id`, `meeting_id`, `name`, `email`, `role`, `avatar_color`, `created_at`, `updated_at`) with composite parent key `(meeting_id, id)`.
+- **`transcript_segments`**: Ordered utterances (`id`, `meeting_id`, `participant_id`, `start_ms`, `end_ms`, `text`, `created_at`, `updated_at`) with composite same-meeting speaker FK.
+- **`meeting_summaries`**: One-to-one summary & notes (`id`, `meeting_id`, `overview`, `notes`, `source`, `created_at`, `updated_at`).
+- **`action_items`**: Follow-up tasks (`id`, `meeting_id`, `assignee_id`, `description`, `is_completed`, `due_date`, `completed_at`, `created_at`, `updated_at`) with composite same-meeting assignee FK and completion consistency check.
+- **`meeting_chapters`**: Chronological sections (`id`, `meeting_id`, `title`, `description`, `start_ms`, `end_ms`, `created_at`, `updated_at`).
+- **`key_topics`**: Ordered discussion topics (`id`, `meeting_id`, `name`, `description`, `position`, `created_at`, `updated_at`) unique per `(meeting_id, name)`.
 
 ---
 
