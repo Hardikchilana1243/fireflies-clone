@@ -203,3 +203,33 @@ def test_empty_transcript_handled_gracefully() -> None:
     assert res.key_topics == ()
     assert res.chapters == ()
     assert "No transcript content" in res.overview
+
+
+def test_fixed_meeting_date_relative_deadline_extraction_regression() -> None:
+    """Verify deadlines resolve deterministically relative to meeting_date, not system clock."""
+    fixed_meeting_date = datetime(2025, 3, 10, 14, 0, tzinfo=timezone.utc)  # Monday
+    data = IntelligenceInput(
+        title="Fixed Date Deadline Regression",
+        meeting_date=fixed_meeting_date,
+        duration_seconds=30,
+        participants=(
+            IntelligenceParticipant(id=1, name="Alex"),
+            IntelligenceParticipant(id=2, name="Sarah"),
+        ),
+        segments=(
+            IntelligenceSegment(1, "Alex", 0, 6000, "I will send the summary today."),
+            IntelligenceSegment(2, "Sarah", 6000, 12000, "I will review the PR tomorrow."),
+            IntelligenceSegment(1, "Alex", 12000, 18000, "Sarah will deploy staging by Friday."),
+            IntelligenceSegment(2, "Sarah", 18000, 24000, "I will file the audit report by 2025-03-20."),
+            IntelligenceSegment(1, "Alex", 24000, 30000, "We need to revisit pricing next week."),
+        ),
+    )
+
+    result = generate_meeting_intelligence(data)
+    tasks = {t.description: t for t in result.action_items}
+
+    assert tasks["Send the summary today."].due_date == date(2025, 3, 10)
+    assert tasks["Review the PR tomorrow."].due_date == date(2025, 3, 11)
+    assert tasks["Deploy staging by Friday."].due_date == date(2025, 3, 14)
+    assert tasks["File the audit report by 2025-03-20."].due_date == date(2025, 3, 20)
+    assert tasks["Revisit pricing next week."].due_date is None
