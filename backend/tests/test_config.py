@@ -31,6 +31,7 @@ def test_settings_load_expected_defaults(monkeypatch: pytest.MonkeyPatch) -> Non
     assert settings.DATABASE_URL == f"sqlite:///{BACKEND_DIR / 'data' / 'fireflies.db'}"
     assert settings.CORS_ORIGINS == ["http://localhost:3000", "http://127.0.0.1:3000"]
     assert settings.LOG_LEVEL == "INFO"
+    assert settings.MAX_REQUEST_BODY_BYTES == 3 * 1024 * 1024
 
 
 def test_settings_environment_overrides_and_cache_reset(

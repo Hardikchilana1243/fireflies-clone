@@ -104,6 +104,22 @@ def test_summary_does_not_invent_decisions_when_absent() -> None:
     assert "## Decisions Made" not in result.notes
 
 
+def test_single_word_agreed_is_not_promoted_to_decision_bullet() -> None:
+    data = IntelligenceInput(
+        title="Short Acknowledgement Check",
+        meeting_date=datetime(2026, 12, 14, 15, 0, tzinfo=timezone.utc),
+        duration_seconds=20,
+        participants=(IntelligenceParticipant(1, "Alex"), IntelligenceParticipant(2, "Sarah")),
+        segments=(
+            IntelligenceSegment(1, "Alex", 0, 10000, "We investigated SQLite timeout defaults."),
+            IntelligenceSegment(2, "Sarah", 10000, 20000, "Agreed."),
+        ),
+    )
+    result = generate_meeting_intelligence(data)
+    assert result.decisions == ()
+    assert "## Decisions Made" not in result.notes
+
+
 def test_action_item_extraction_rules_and_safeguards() -> None:
     result = generate_meeting_intelligence(_sample_input())
     descriptions = [t.description for t in result.action_items]
