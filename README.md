@@ -16,9 +16,10 @@ fireflies-clone/
 ├── backend/              # FastAPI service, Alembic migrations, seeds, DB foundation & tests
 │   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
-│   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts)
+│   │   ├── api/v1/       # Versioned REST endpoints (health, imports, meetings, transcripts, intelligence)
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
+│   │   ├── intelligence/ # Deterministic extractive summary, task, topic & chapter engine
 │   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
 │   │   ├── parsers/      # Timestamp and TXT/VTT transcript parsing utilities
 │   │   ├── schemas/      # Pydantic 2.x request and response validation schemas
@@ -128,6 +129,7 @@ npm run dev
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
 - [API Reference](docs/API.md)
+- [Meeting Intelligence](docs/MEETING_INTELLIGENCE.md)
 - [Database Schema](docs/DATABASE_SCHEMA.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 - [UI References](docs/UI_REFERENCE.md)

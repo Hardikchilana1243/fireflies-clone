@@ -21,6 +21,17 @@ Interactive OpenAPI / Swagger UI: `/docs` (JSON schema at `/openapi.json`).
 | `POST` | `/api/v1/meetings/{meeting_id}/transcript` | Add a transcript segment within meeting duration bounds | `201 Created` |
 | `PATCH` | `/api/v1/meetings/{meeting_id}/transcript/{segment_id}` | Partially update segment text, timestamps, or speaker | `200 OK` |
 | `DELETE` | `/api/v1/meetings/{meeting_id}/transcript/{segment_id}` | Delete one transcript segment | `204 No Content` |
+| `GET` | `/api/v1/meetings/{meeting_id}/summary` | Get persisted meeting summary (or `null` if none) | `200 OK` |
+| `PATCH` | `/api/v1/meetings/{meeting_id}/summary` | Edit or create meeting summary (`source="manual"`) | `200 OK` |
+| `GET` | `/api/v1/meetings/{meeting_id}/topics` | List key topics ordered by `position, id` | `200 OK` |
+| `POST` | `/api/v1/meetings/{meeting_id}/topics` | Add unique key topic to a meeting | `201 Created` |
+| `PATCH` | `/api/v1/meetings/{meeting_id}/topics/{topic_id}` | Update key topic name, description, or position | `200 OK` |
+| `DELETE` | `/api/v1/meetings/{meeting_id}/topics/{topic_id}` | Delete key topic | `204 No Content` |
+| `GET` | `/api/v1/meetings/{meeting_id}/chapters` | List chapters ordered chronologically (`start_ms, id`) | `200 OK` |
+| `POST` | `/api/v1/meetings/{meeting_id}/chapters` | Add timestamped chapter within meeting duration | `201 Created` |
+| `PATCH` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Update chapter title, description, or bounds | `200 OK` |
+| `DELETE` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Delete chapter | `204 No Content` |
+| `POST` | `/api/v1/meetings/{meeting_id}/intelligence/regenerate` | Regenerate summary, topics, and chapters (`confirm_overwrite`) | `200 OK` |
 
 ---
 
@@ -190,7 +201,7 @@ The parser (`backend/app/parsers/transcript_parser.py`) handles UTF-8 BOM, `\r\n
 - Protective limits: **2 MB** max upload file size (`413`), **200,000 characters** max pasted text (`413`), **2,000 segments** max per transcript (`413`).
 
 ### 9.4 `POST /api/v1/meetings/import/text`
-Accepts JSON (`title`, optional `description`, `meeting_date`, `transcript_text`). Sets `source = "manual"`, imports meeting + participants + segments in **one atomic transaction**, and returns `201 Created` (`MeetingDetail`, currently with `summary: null` until Phase 7).
+Accepts JSON (`title`, optional `description`, `meeting_date`, `transcript_text`). Sets `source = "manual"`, imports meeting + participants + segments, generates deterministic meeting intelligence (heuristic summary, extracted tasks, key topics, timestamped chapters) in **one atomic transaction**, and returns `201 Created` (`MeetingDetail`).
 
 ```bash
 curl -X POST http://127.0.0.1:8000/api/v1/meetings/import/text \
@@ -219,8 +230,27 @@ curl -X POST http://127.0.0.1:8000/api/v1/meetings/import/file \
 
 ---
 
-## 11. Current Limitations & Upcoming Phases
+## 11. Summary, Topics, Chapters & Intelligence Regeneration (Phase 7)
 
-- **Phase 6 Scope:** Imported meetings return `summary: null` and empty `action_items`, `chapters`, and `key_topics`; editing or deleting transcript segments does not regenerate derived intelligence.
-- **Phase 7 (Next):** Summary, action item, chapter, and key topic generation/CRUD APIs.
-- **Frontend Integration:** Upcoming Next.js UI phases will consume `MeetingDetail` and `/transcript` endpoints for interactive playback sync and search match highlighting.
+See [MEETING_INTELLIGENCE.md](MEETING_INTELLIGENCE.md) for algorithm details and heuristic disclosure.
+
+- **`GET /api/v1/meetings/{meeting_id}/summary`**: Returns the persisted summary (or `null` if the meeting has no summary yet; `404` if meeting missing).
+- **`PATCH /api/v1/meetings/{meeting_id}/summary`**: Partially updates `overview` and/or `notes` (preserving omitted fields), creates a summary if none exists and non-blank content is supplied, and sets `source = "manual"`. Client provenance/ID overrides are rejected (`422`).
+- **`GET/POST/PATCH/DELETE /api/v1/meetings/{meeting_id}/topics`**: Lists (`position, id`), adds (unique name per meeting, `409` on duplicate), edits, and deletes key topics (`404` on cross-meeting access).
+- **`GET/POST/PATCH/DELETE /api/v1/meetings/{meeting_id}/chapters`**: Lists (`start_ms, id`), adds, edits, and deletes chronological chapters enforcing `end_ms > start_ms` and meeting duration bounds (`422`), plus cross-meeting isolation (`404`).
+- **`POST /api/v1/meetings/{meeting_id}/intelligence/regenerate`**: Requires `confirm_overwrite: true` (`409 Conflict` otherwise) when `summary`, `key_topics`, or `chapters` already exist; returns `422` if no transcript segments exist. Replaces summary, topics, and chapters from the persisted transcript while **always preserving existing action items** (`include_new_action_items: true` optionally appends non-duplicate newly detected commitments).
+
+```bash
+curl -X POST http://127.0.0.1:8000/api/v1/meetings/9/intelligence/regenerate \
+  -H "Content-Type: application/json" \
+  -d '{"confirm_overwrite":true,"include_new_action_items":false}'
+```
+
+---
+
+## 12. Current Limitations & Upcoming Phases
+
+- **Phase 7 Scope:** Summaries are generated via deterministic local heuristics (or seeded fixtures), not an external LLM. Editing transcript segments does not auto-regenerate intelligence.
+- **Phase 8 (Next):** Full independent action item CRUD endpoints (add, edit, complete, reopen, delete, assign, due dates).
+- **Phase 9 & Deployment:** Production reverse-proxy/hosting request-body size limits remain to be verified alongside the 2 MB bounded upload reader.
+- **Frontend Integration:** Fireflies UI, media playback sync, and confirmation modals remain pending for upcoming frontend phases.

@@ -13,7 +13,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 4 | Alembic Migrations, Database Initialization & Seed Data | Completed | Alembic configured with dynamic `DATABASE_URL`, SQLite `render_as_batch=True`, initial revision `aa882b492147`, `seed_history` idempotency tracking, 8 realistic offline meetings (`python -m app.seeds`), and migration/seed verification tests passing. |
 | Phase 5 | Meetings CRUD, Search, Filtering & REST API Architecture | Completed | Pydantic 2.x schemas, `meeting_service.py`, `/api/v1/meetings` CRUD/list/detail endpoints, participant sync & conflict rules, `docs/API.md`, and 19 API integration tests verified (57 total tests passing). |
 | Phase 6 | Transcript Import, Parsing & Transcript Management APIs | Completed | `app/parsers/`, pasted text & bounded `.txt`/`.vtt` upload import endpoints, transactional `transcript_service.py`, segment retrieval/search/CRUD, and 35 new unit/integration tests verified (92 total tests passing). |
-| Phases 7–24 | Summary/Task Generation & APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
+| Phase 7 | Meeting Intelligence Engine, Summaries, Key Topics & Chapters | Completed | Deterministic `app/intelligence/` pipeline integrated into transcript imports, `intelligence_service.py`, summary/topic/chapter APIs, safe regeneration preserving action items, `docs/MEETING_INTELLIGENCE.md`, and 12 new unit/integration tests verified (104 total tests passing). |
+| Phases 8–24 | Action Item CRUD APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
 
 ---
 
@@ -69,5 +70,14 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] `POST /api/v1/meetings/import/text` and bounded `POST /api/v1/meetings/import/file` (`2 MB`, `200k chars`, `2,000 segments` limits; `413`/`415`/`422` handling) implemented inside a single atomic transaction.
 - [x] `GET`, `POST`, `PATCH`, and `DELETE` endpoints on `/api/v1/meetings/{meeting_id}/transcript` implemented with literal search, duration bounds, and cross-meeting checks.
 - [x] 35 new parser, import, and transcript CRUD tests added; all 92 backend tests passing, `pip check` clean, `alembic check` clean.
-- [ ] Summary, key topics, chapters, and action item generation (planned for Phase 7).
+
+## Phase 7 Verification Checklist
+
+- [x] Framework-independent deterministic intelligence package (`backend/app/intelligence/`) implemented with extractive summarizer, rule-based action item extractor, topic extractor, and lexical-shift chapter generator.
+- [x] Transcript paste and TXT/VTT file imports generate and persist heuristic summary, tasks, topics, and chapters inside a single atomic transaction.
+- [x] Summary (`GET`/`PATCH`), key topics (`GET`/`POST`/`PATCH`/`DELETE`), chapters (`GET`/`POST`/`PATCH`/`DELETE`), and explicit confirmed regeneration (`POST /intelligence/regenerate`) endpoints implemented and registered.
+- [x] Action item preservation during regeneration and preservation of seeded summaries verified.
+- [x] [docs/MEETING_INTELLIGENCE.md](MEETING_INTELLIGENCE.md) created; `docs/API.md`, `docs/ARCHITECTURE.md`, `docs/REQUIREMENTS.md`, and `README.md` updated.
+- [ ] Full independent action-item CRUD APIs (planned for Phase 8).
+- [ ] Production reverse-proxy upload request-body size limit verification (deferred to Phase 9 / deployment).
 - [ ] Detailed Fireflies visual design research, interactive media player sync, and frontend UI implementation (pending upcoming frontend phases).
