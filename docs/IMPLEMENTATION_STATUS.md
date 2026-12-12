@@ -11,7 +11,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 2 | Backend Configuration & Database Foundation | Completed | Centralized Pydantic settings, `.env.example` templates, CORS middleware, logging/error handling, SQLite engine with foreign key enforcement, centralized v1 router, frontend API URL config, and Pytest foundation verified. |
 | Phase 3 | Relational Database Design & SQLAlchemy ORM Models | Completed | Seven normalized SQLAlchemy 2.x models, composite same-meeting FKs, check constraints, indexes, UTCDateTime mixin, cascade/participant integrity policies, schema docs, and 20 model-level tests verified (34 total tests passing). |
 | Phase 4 | Alembic Migrations, Database Initialization & Seed Data | Completed | Alembic configured with dynamic `DATABASE_URL`, SQLite `render_as_batch=True`, initial revision `aa882b492147`, `seed_history` idempotency tracking, 8 realistic offline meetings (`python -m app.seeds`), and migration/seed verification tests passing. |
-| Phases 5–24 | Business APIs, Meeting CRUD, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
+| Phase 5 | Meetings CRUD, Search, Filtering & REST API Architecture | Completed | Pydantic 2.x schemas, `meeting_service.py`, `/api/v1/meetings` CRUD/list/detail endpoints, participant sync & conflict rules, `docs/API.md`, and 19 API integration tests verified (57 total tests passing). |
+| Phases 6–24 | Transcript Import, Summary/Task APIs, Fireflies UI, Playback Sync & Polish | Pending | Planned in upcoming phases. |
 
 ---
 
@@ -52,4 +53,13 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] Eight original offline meetings (each with 35+ transcript segments, 3–5 participants, grounded summary, 4–6 action items, 3–5 chapters, and 4–6 key topics) implemented in `backend/app/seeds/data/`.
 - [x] Idempotent single-transaction seeder (`python -m app.seeds`) verified using `seed_history`, preserving edits, deletions, and manual meetings.
 - [x] `backend/tests/test_migrations.py` and `backend/tests/test_seeds.py` passing alongside all existing tests.
-- [ ] Detailed Fireflies visual design research (deferred to designated design phase).
+
+## Phase 5 Verification Checklist
+
+- [x] Pydantic 2.x schemas (`backend/app/schemas/`) created with strict input validation, UTC normalization, safe media URL rules, and `extra="forbid"`.
+- [x] Service layer (`backend/app/services/meeting_service.py`) and `/api/v1/meetings` REST endpoints implemented and registered in `api_router`.
+- [x] Meetings list (`search`, `participant`, `date_from`, `date_to`, `sort`, `page`, `page_size`), detail, create, partial update (`PATCH`), and cascade delete verified.
+- [x] `docs/API.md` created and `README.md`, `docs/REQUIREMENTS.md`, `docs/ARCHITECTURE.md` updated.
+- [x] All 57 backend tests passing (`python -m pytest -q`), `pip check` clean, `alembic check` clean, and live HTTP endpoints verified.
+- [ ] Transcript paste/file import (planned for Phase 6).
+- [ ] Detailed Fireflies visual design research and frontend UI implementation (pending upcoming frontend phases).

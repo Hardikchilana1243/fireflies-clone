@@ -7,7 +7,7 @@
 A full-stack meeting notes, interactive transcription, and AI summary workspace inspired by Fireflies.ai, built incrementally with:
 
 - **Frontend:** Next.js (App Router), TypeScript (strict), Tailwind CSS, ESLint (`frontend/`)
-- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, Alembic, SQLite, Pytest (`backend/`) — expanding with business REST endpoints in upcoming phases
+- **Backend:** Python, FastAPI, Uvicorn, Pydantic Settings, SQLAlchemy 2.x, Alembic, SQLite, Pytest (`backend/`) — expanding with transcript import, summary/task mutations, and UI in upcoming phases
 
 ## Repository Structure
 
@@ -16,11 +16,13 @@ fireflies-clone/
 ├── backend/              # FastAPI service, Alembic migrations, seeds, DB foundation & tests
 │   ├── alembic/          # Alembic migration environment and versioned migrations
 │   ├── app/
-│   │   ├── api/v1/       # Versioned REST endpoints and centralized v1 router
+│   │   ├── api/v1/       # Versioned REST endpoints (health, meetings) and v1 router
 │   │   ├── core/         # Typed Pydantic settings and logging configuration
 │   │   ├── db/           # SQLAlchemy 2.x Base, UTCDateTime, SQLite engine & sessions
 │   │   ├── models/       # Relational SQLAlchemy ORM models (7 core tables)
+│   │   ├── schemas/      # Pydantic 2.x request and response validation schemas
 │   │   ├── seeds/        # Idempotent offline seed fixtures, validator & CLI
+│   │   ├── services/     # Business logic and SQLAlchemy query services
 │   │   └── main.py       # FastAPI application factory (CORS, error handling, routing)
 │   ├── tests/            # Pytest test suite
 │   ├── .env.example      # Example backend environment variables
@@ -76,6 +78,7 @@ cp frontend/.env.example frontend/.env.local
 
 ```bash
 cd backend
+python -m venv .venv
 source .venv/bin/activate
 pip install -r requirements.txt
 python -m alembic upgrade head
@@ -123,6 +126,7 @@ npm run dev
 
 - [Requirements](docs/REQUIREMENTS.md)
 - [Architecture](docs/ARCHITECTURE.md)
+- [API Reference](docs/API.md)
 - [Database Schema](docs/DATABASE_SCHEMA.md)
 - [Implementation Status](docs/IMPLEMENTATION_STATUS.md)
 - [UI References](docs/UI_REFERENCE.md)

@@ -72,3 +72,32 @@ Implement the following optional enhancements **only after** all mandatory requi
 - **Database Rule:** Use SQLite exclusively; do not introduce PostgreSQL, MongoDB, or other database engines.
 - **API Boundary:** All backend persistence and business logic must live in the FastAPI service rather than Next.js API routes.
 - **Timestamp Convention:** Persist all transcript and chapter timestamps as **integer milliseconds** in the database and API, converting to seconds in the browser when interacting with HTML5 media APIs.
+
+---
+
+## 5. Assignment Deliverables & Evaluation Requirements
+
+The assignment requires preserving and delivering all of the following:
+- **Public GitHub repository** containing both `frontend/` and `backend/` with clean commit history.
+- **Hosted working application** backed by persistent SQLite storage.
+- **Complete documentation** covering README setup, system architecture, relational database schema, and REST API contracts.
+- **Original implementation** written specifically for this assignment without copying existing clone repositories.
+- **Interview readiness** — clean, modular, readable code that the developer can explain in detail during technical evaluation.
+
+---
+
+## 6. Frontend Visual & Interaction Acceptance Criteria (Pending UI Phases)
+
+> **Status:** All Fireflies UI implementation, visual design research, and interaction verification remain **pending** for upcoming frontend phases.
+
+When the frontend workspace is built in later phases, it must satisfy:
+- **Reference-matched visual layout:** Navigation shell, Meetings Library, and Meeting Detail panels modeled closely after official Fireflies UI references (not a generic SaaS template).
+- **Typography and spacing:** Consistent hierarchy, readable line lengths, and balanced panel padding/gaps across desktop and responsive breakpoints.
+- **Interactive states:** Clear hover, focus-visible, and pressed states on buttons, rows, transcript segments, and filter controls.
+- **Dropdown and modal transitions:** Smooth, accessible open/close behavior for filters, menus, create/edit modals, and delete confirmation dialogs.
+- **Sidebar behavior:** Faithful left navigation rail, active route state, and profile/settings placeholders.
+- **Toast animations:** Non-intrusive notifications for create, update, delete, and error feedback.
+- **Transcript scrolling:** Automatic scroll tracking during playback with clean pause/resume behavior when manually scrolling.
+- **Playback controls:** Seek bar, play/pause, skip forward/back, speed selector, and simulated playback indicator when media is absent.
+- **Loading and empty states:** Dedicated skeletons/spinners and distinct empty states for "no meetings" vs. "no filter matches".
+- **Visual & interaction verification:** Side-by-side screenshot comparison against official Fireflies references and automated/manual reference-based interaction testing.
