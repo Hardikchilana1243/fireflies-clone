@@ -1,6 +1,15 @@
 import { expect, test } from "@playwright/test";
+import { findTextMatchRanges } from "../../src/features/notepad/utils/transcript-search";
 
 test.describe("Phase 22 — Release Audit Regression Guardrails", () => {
+  test("verifies Unicode case-folding highlight offsets cleanly without drift", () => {
+    // 10 Turkish uppercase 'İ' characters shift folded length by +10 code units
+    const input = "İİİİİİİİİİ Sprint Review";
+    const ranges = findTextMatchRanges(input, "sprint");
+    expect(ranges).toHaveLength(1);
+    expect(input.slice(ranges[0].start, ranges[0].end)).toBe("Sprint");
+  });
+
   test("verifies shared-demo import warning and strict deep-link timestamp validation", async ({
     page,
   }) => {

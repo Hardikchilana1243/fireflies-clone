@@ -45,36 +45,39 @@ export function findTextMatchRanges(
     return [];
   }
 
-  // Guard against rare Unicode case-folding length shifts where lowerHaystack.length !== text.length
-  const canMapDirectly = lowerHaystack.length === text.length;
-  const ranges: TextMatchRange[] = [];
-  let cursor = 0;
-
-  while (cursor <= lowerHaystack.length - needleLen) {
-    const foundAt = lowerHaystack.indexOf(lowerNeedle, cursor);
-    if (foundAt === -1) {
-      break;
-    }
-
-    if (canMapDirectly) {
+  // Guard against Unicode case-folding length shifts where lowerHaystack.length !== text.length
+  if (lowerHaystack.length === text.length) {
+    const ranges: TextMatchRange[] = [];
+    let cursor = 0;
+    while (cursor <= lowerHaystack.length - needleLen) {
+      const foundAt = lowerHaystack.indexOf(lowerNeedle, cursor);
+      if (foundAt === -1) break;
       ranges.push({ start: foundAt, end: foundAt + needleLen });
       cursor = foundAt + needleLen;
-    } else {
-      // Fallback scan directly against original characters to preserve exact slice indices
-      const approx = Math.min(foundAt, text.length);
-      let matched = false;
-      for (let i = Math.max(0, approx - 4); i <= text.length; i += 1) {
-        if (text.slice(i, i + normalizedQuery.length).toLowerCase() === lowerNeedle) {
-          ranges.push({ start: i, end: i + normalizedQuery.length });
-          cursor = foundAt + needleLen;
-          matched = true;
-          break;
-        }
-      }
-      if (!matched) {
-        cursor = foundAt + needleLen;
-      }
     }
+    return ranges;
+  }
+
+  // Exact index map from folded UTF-16 code units back to original `text` indices
+  const indexMap: number[] = [];
+  let foldedText = "";
+  for (let i = 0; i < text.length; i += 1) {
+    const folded = text[i].toLowerCase();
+    for (let j = 0; j < folded.length; j += 1) {
+      indexMap.push(i);
+    }
+    foldedText += folded;
+  }
+
+  const ranges: TextMatchRange[] = [];
+  let cursor = 0;
+  while (cursor <= foldedText.length - needleLen) {
+    const foundAt = foldedText.indexOf(lowerNeedle, cursor);
+    if (foundAt === -1) break;
+    const origStart = indexMap[foundAt] ?? 0;
+    const origEnd = (indexMap[foundAt + needleLen - 1] ?? origStart) + 1;
+    ranges.push({ start: origStart, end: origEnd });
+    cursor = foundAt + needleLen;
   }
 
   return ranges;

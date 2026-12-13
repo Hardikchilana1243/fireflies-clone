@@ -181,9 +181,12 @@ export function useMeetingPlayback({
     const handleLoadedMetadata = () => {
       if (Number.isFinite(el.duration) && el.duration > 0) {
         const elMs = Math.round(el.duration * 1000);
-        if (baseDurationMs <= 0) {
-          setNativeDurationMs(elMs);
-          durationMsRef.current = elMs;
+        setNativeDurationMs(elMs);
+        durationMsRef.current = elMs;
+        if (currentTimeMsRef.current > elMs) {
+          currentTimeMsRef.current = elMs;
+          floatTimeMsRef.current = elMs;
+          setCurrentTimeMs(elMs);
         }
       }
       el.playbackRate = playbackRateRef.current;
