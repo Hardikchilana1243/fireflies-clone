@@ -545,3 +545,96 @@ def test_source_filter_and_combined_queries_before_pagination(
 
     # Invalid source must fail cleanly with 422
     assert client.get("/api/v1/meetings", params={"source": "zoom"}).status_code == 422
+
+
+def test_phase13_search_wildcards_date_bounds_equal_dates_and_participant_directory(
+    seeded_api_env: tuple[TestClient, sessionmaker[Session], Engine, Path],
+) -> None:
+    client, _, _, _ = seeded_api_env
+
+    # 1. Distinct dataset-wide participant directory lookup (independent of page_size=1)
+    dir_resp = client.get("/api/v1/meetings/participants")
+    assert dir_resp.status_code == 200
+    dir_body = dir_resp.json()
+    assert dir_body["total"] >= 6
+    names = [item["name"] for item in dir_body["items"]]
+    assert len(names) == len({n.lower() for n in names})
+    assert "Alex Morgan" in names
+    alex_entry = next(item for item in dir_body["items"] if item["name"] == "Alex Morgan")
+    assert alex_entry["meeting_count"] >= 2
+
+    # Participant search by name or email substring
+    email_search = client.get(
+        "/api/v1/meetings/participants", params={"search": "northstarworks"}
+    )
+    assert email_search.status_code == 200
+    assert email_search.json()["total"] >= 1
+
+    # 2. Literal LIKE wildcard escaping & whitespace handling in title search
+    wildcard_m1 = client.post(
+        "/api/v1/meetings",
+        json={
+            "title": "100% Reliability_Check Review",
+            "meeting_date": "2026-12-13T12:00:00Z",
+            "duration_seconds": 600,
+            "participants": [{"name": "Alex Morgan"}],
+        },
+    )
+    wildcard_m2 = client.post(
+        "/api/v1/meetings",
+        json={
+            "title": "Equal Timestamp TIE-A",
+            "meeting_date": "2026-12-13T12:00:00Z",
+            "duration_seconds": 600,
+            "participants": [{"name": "Alex Morgan"}],
+        },
+    )
+    assert wildcard_m1.status_code == 201 and wildcard_m2.status_code == 201
+
+    pct_search = client.get("/api/v1/meetings", params={"search": "  100% Reliability_Check  "})
+    assert pct_search.status_code == 200
+    assert pct_search.json()["total"] == 1
+    assert pct_search.json()["items"][0]["title"] == "100% Reliability_Check Review"
+
+    # A literal '%' must NOT act as wildcard matching unrelated meetings
+    only_pct = client.get("/api/v1/meetings", params={"search": "%"})
+    assert only_pct.status_code == 200
+    assert only_pct.json()["total"] == 1
+
+    # 3. Equal-date deterministic ordering (newest vs oldest tie-breaker by id)
+    newest_resp = client.get("/api/v1/meetings", params={"sort": "newest", "page_size": 2})
+    oldest_resp = client.get("/api/v1/meetings", params={"sort": "oldest", "page_size": 2})
+    assert newest_resp.status_code == 200 and oldest_resp.status_code == 200
+    assert newest_resp.json()["items"][0]["id"] > newest_resp.json()["items"][1]["id"]
+    assert oldest_resp.json()["items"][0]["meeting_date"] <= oldest_resp.json()["items"][1]["meeting_date"]
+
+    # 4. Inclusive UTC calendar boundary (2026-12-13 includes 12:00:00Z) + invalid date rejection
+    same_day = client.get(
+        "/api/v1/meetings",
+        params={"date_from": "2026-12-13", "date_to": "2026-12-13"},
+    )
+    assert same_day.status_code == 200
+    assert same_day.json()["total"] == 2
+
+    invalid_dates = client.get(
+        "/api/v1/meetings",
+        params={"date_from": "2026-12-15", "date_to": "2026-12-01"},
+    )
+    assert invalid_dates.status_code == 422
+
+    # 5. Combined filtering + no duplicate rows
+    combined = client.get(
+        "/api/v1/meetings",
+        params={
+            "search": "Reliability",
+            "participant": "Alex Morgan",
+            "source": "manual",
+            "date_from": "2026-12-01",
+            "date_to": "2026-12-31",
+            "sort": "newest",
+        },
+    )
+    assert combined.status_code == 200
+    assert combined.json()["total"] == 1
+    ids = [item["id"] for item in combined.json()["items"]]
+    assert len(ids) == len(set(ids))

@@ -3,7 +3,7 @@
 import math
 from datetime import date, datetime, timedelta, timezone
 
-from sqlalchemy import func, select
+from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
 from app.models import ActionItem, Meeting, Participant, TranscriptSegment
@@ -14,6 +14,10 @@ from app.schemas.meeting import (
     MeetingSort,
     MeetingSource,
     MeetingUpdate,
+)
+from app.schemas.participant import (
+    ParticipantDirectoryItem,
+    ParticipantDirectoryResponse,
 )
 
 
@@ -106,6 +110,80 @@ def list_meetings(
         page_size=page_size,
         total_pages=total_pages,
     )
+
+
+def list_participants_directory(
+    db: Session,
+    *,
+    search: str | None = None,
+    limit: int = 100,
+) -> ParticipantDirectoryResponse:
+    """Return distinct normalized participants across all meetings for Filters lookup."""
+    filters = []
+    if search is not None and search.strip():
+        escaped = _escape_like(search.strip())
+        pattern = f"%{escaped}%"
+        filters.append(
+            or_(
+                Participant.name.ilike(pattern, escape="\\"),
+                Participant.email.ilike(pattern, escape="\\"),
+            )
+        )
+
+    rows = db.execute(
+        select(
+            Participant.name,
+            Participant.email,
+            Participant.role,
+            Participant.avatar_color,
+            Participant.meeting_id,
+        )
+        .where(*filters)
+        .order_by(Participant.id.asc())
+    ).all()
+
+    grouped: dict[str, dict[str, object]] = {}
+    for name, email, role, avatar_color, meeting_id in rows:
+        key = name.strip().lower()
+        if not key:
+            continue
+        entry = grouped.get(key)
+        if entry is None:
+            grouped[key] = {
+                "name": name.strip(),
+                "email": email,
+                "role": role,
+                "avatar_color": avatar_color,
+                "meeting_ids": {meeting_id},
+            }
+        else:
+            meeting_ids = entry["meeting_ids"]
+            assert isinstance(meeting_ids, set)
+            meeting_ids.add(meeting_id)
+            if entry["email"] is None and email is not None:
+                entry["email"] = email
+            if entry["role"] is None and role is not None:
+                entry["role"] = role
+            if entry["avatar_color"] is None and avatar_color is not None:
+                entry["avatar_color"] = avatar_color
+
+    sorted_items = [
+        ParticipantDirectoryItem(
+            name=str(entry["name"]),
+            email=entry["email"] if isinstance(entry["email"], str) else None,
+            role=entry["role"] if isinstance(entry["role"], str) else None,
+            avatar_color=(
+                entry["avatar_color"] if isinstance(entry["avatar_color"], str) else None
+            ),
+            meeting_count=len(entry["meeting_ids"])
+            if isinstance(entry["meeting_ids"], set)
+            else 0,
+        )
+        for entry in sorted(grouped.values(), key=lambda e: str(e["name"]).lower())
+    ]
+
+    total = len(sorted_items)
+    return ParticipantDirectoryResponse(items=sorted_items[:limit], total=total)
 
 
 def get_meeting(db: Session, meeting_id: int) -> Meeting:

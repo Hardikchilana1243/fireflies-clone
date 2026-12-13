@@ -112,3 +112,20 @@ class ParticipantResponse(BaseModel):
     avatar_color: str | None
     created_at: datetime
     updated_at: datetime
+
+
+class ParticipantDirectoryItem(BaseModel):
+    """Distinct dataset-wide participant identity summary across meetings."""
+
+    name: str
+    email: str | None = None
+    role: str | None = None
+    avatar_color: str | None = None
+    meeting_count: int
+
+
+class ParticipantDirectoryResponse(BaseModel):
+    """Response envelope for GET /api/v1/meetings/participants."""
+
+    items: list[ParticipantDirectoryItem]
+    total: int

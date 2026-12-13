@@ -15,6 +15,7 @@ from app.schemas.meeting import (
     MeetingSource,
     MeetingUpdate,
 )
+from app.schemas.participant import ParticipantDirectoryResponse
 from app.services import meeting_service
 from app.services.meeting_service import (
     MeetingConflictError,
@@ -62,6 +63,28 @@ def list_meetings_endpoint(
         raise HTTPException(
             status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
         ) from exc
+
+
+@router.get(
+    "/participants",
+    response_model=ParticipantDirectoryResponse,
+    summary="List distinct participants across all meetings",
+    description=(
+        "Return distinct participants normalized by case-insensitive display name across all "
+        "persisted meetings so library filters can display the complete participant directory "
+        "independently of pagination."
+    ),
+)
+def list_participants_directory_endpoint(
+    db: Annotated[Session, Depends(get_db)],
+    search: Annotated[str | None, Query(max_length=150)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+) -> ParticipantDirectoryResponse:
+    return meeting_service.list_participants_directory(
+        db,
+        search=search,
+        limit=limit,
+    )
 
 
 @router.get(
