@@ -58,6 +58,20 @@ function deriveTitleFromFilename(filename: string): string {
     .slice(0, 255);
 }
 
+function SharedDemoImportNotice() {
+  return (
+    <div
+      role="note"
+      className="flex items-start gap-2 rounded-ff-sm border border-ff-border bg-ff-surface px-3 py-2 text-[11px] leading-[1.45] text-ff-ink-secondary"
+    >
+      <Info className="mt-0.5 h-3.5 w-3.5 shrink-0 text-ff-brand-ink" aria-hidden="true" />
+      <span>
+        Shared public demo workspace: imported content is saved to the shared SQLite database without tenant isolation. Do not upload confidential transcripts.
+      </span>
+    </div>
+  );
+}
+
 /* ============================================================================
  * 1. Upload Transcript Dialog (.txt / .vtt -> POST /api/v1/meetings/import/file)
  * ========================================================================== */
@@ -195,6 +209,7 @@ export function UploadTranscriptDialog({
           </DialogHeader>
 
           <DialogBody className="max-h-[65vh] space-y-4 overflow-y-auto pr-1">
+            <SharedDemoImportNotice />
             {/* Drag-and-Drop File Dropzone */}
             <div
               onDragOver={(e) => {
@@ -475,6 +490,7 @@ export function PasteTranscriptDialog({
           </DialogHeader>
 
           <DialogBody className="max-h-[65vh] space-y-3.5 overflow-y-auto pr-1">
+            <SharedDemoImportNotice />
             <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
               <div>
                 <FieldLabel htmlFor="paste-meeting-title" required>

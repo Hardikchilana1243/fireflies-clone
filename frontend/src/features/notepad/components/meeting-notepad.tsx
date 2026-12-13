@@ -42,8 +42,10 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
   const initialSearchQuery = searchParams.get("q")?.trim() || null;
   const initialTimestampMs = React.useMemo(() => {
     if (!rawTimestampParam) return null;
-    const parsed = Number.parseInt(rawTimestampParam, 10);
-    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+    const trimmed = rawTimestampParam.trim();
+    if (!/^\d+$/.test(trimmed)) return null;
+    const parsed = Number.parseInt(trimmed, 10);
+    return Number.isSafeInteger(parsed) && parsed >= 0 ? parsed : null;
   }, [rawTimestampParam]);
   const appliedDeepLinkKeyRef = React.useRef<string | null>(null);
 
