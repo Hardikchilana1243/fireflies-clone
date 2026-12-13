@@ -9,3 +9,10 @@ export { ChaptersPanel } from "./components/chapters-panel";
 export { ActionItemsSection } from "./components/action-items-section";
 export { MediaPlayer } from "./components/media-player";
 export { NotepadLoadingState } from "./components/notepad-loading-state";
+export { useMeetingPlayback } from "./hooks/use-meeting-playback";
+export {
+  clampPlaybackTimeMs,
+  findActiveTranscriptSegmentId,
+  sortTranscriptSegments,
+  validateMediaSource,
+} from "./utils/transcript-sync";
