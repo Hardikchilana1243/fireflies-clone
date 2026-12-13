@@ -12,6 +12,7 @@ from app.schemas.meeting import (
     MeetingListItem,
     MeetingListResponse,
     MeetingSort,
+    MeetingSource,
     MeetingUpdate,
 )
 
@@ -38,6 +39,7 @@ def list_meetings(
     *,
     search: str | None = None,
     participant: str | None = None,
+    source: MeetingSource | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
     sort: MeetingSort = "newest",
@@ -60,6 +62,9 @@ def list_meetings(
                 Participant.name.ilike(f"%{escaped_participant}%", escape="\\")
             )
         )
+
+    if source is not None:
+        filters.append(Meeting.source == source)
 
     if date_from is not None:
         start_utc = datetime(

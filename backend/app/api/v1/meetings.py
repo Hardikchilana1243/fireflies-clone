@@ -12,6 +12,7 @@ from app.schemas.meeting import (
     MeetingDetail,
     MeetingListResponse,
     MeetingSort,
+    MeetingSource,
     MeetingUpdate,
 )
 from app.services import meeting_service
@@ -30,13 +31,15 @@ router = APIRouter(prefix="/meetings", tags=["meetings"])
     summary="List meetings",
     description=(
         "List meetings with case-insensitive title search, participant name filtering, "
-        "UTC calendar date range filtering (inclusive date_to), recency sorting, and pagination."
+        "optional source filtering (seeded/manual/uploaded), UTC calendar date range filtering "
+        "(inclusive date_to), recency sorting, and pagination."
     ),
 )
 def list_meetings_endpoint(
     db: Annotated[Session, Depends(get_db)],
     search: Annotated[str | None, Query(max_length=255)] = None,
     participant: Annotated[str | None, Query(max_length=150)] = None,
+    source: MeetingSource | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
     sort: MeetingSort = "newest",
@@ -48,6 +51,7 @@ def list_meetings_endpoint(
             db,
             search=search,
             participant=participant,
+            source=source,
             date_from=date_from,
             date_to=date_to,
             sort=sort,

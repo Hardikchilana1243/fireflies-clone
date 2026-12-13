@@ -487,3 +487,61 @@ def test_delete_meeting_cascades_preserves_others_and_respects_seed_history(
             assert session.get(Meeting, preserved_id) is not None
     finally:
         reopened_engine.dispose()
+
+
+def test_source_filter_and_combined_queries_before_pagination(
+    seeded_api_env: tuple[TestClient, sessionmaker[Session], Engine, Path],
+) -> None:
+    client, _, _, _ = seeded_api_env
+
+    # Create one manual meeting and one uploaded meeting alongside the 8 seeded meetings
+    manual_resp = client.post(
+        "/api/v1/meetings",
+        json={
+            "title": "Manual Alpha Review",
+            "meeting_date": "2026-12-12T10:00:00Z",
+            "duration_seconds": 300,
+        },
+    )
+    assert manual_resp.status_code == 201
+
+    uploaded_resp = client.post(
+        "/api/v1/meetings/import/file",
+        data={
+            "title": "Uploaded Alpha Review",
+            "meeting_date": "2026-12-12T11:00:00Z",
+        },
+        files={
+            "file": (
+                "alpha.txt",
+                b"[00:00] Alex: Uploaded test transcript line.",
+                "text/plain",
+            )
+        },
+    )
+    assert uploaded_resp.status_code == 201
+
+    # Filter by seeded -> 8 seeded items
+    seeded_only = client.get("/api/v1/meetings", params={"source": "seeded", "page_size": 5})
+    assert seeded_only.status_code == 200
+    assert seeded_only.json()["total"] == 8
+    assert seeded_only.json()["total_pages"] == 2
+    assert all(m["source"] == "seeded" for m in seeded_only.json()["items"])
+
+    # Filter by manual & uploaded combined with title search
+    manual_only = client.get(
+        "/api/v1/meetings", params={"source": "manual", "search": "Alpha"}
+    )
+    assert manual_only.status_code == 200
+    assert manual_only.json()["total"] == 1
+    assert manual_only.json()["items"][0]["title"] == "Manual Alpha Review"
+
+    uploaded_only = client.get(
+        "/api/v1/meetings", params={"source": "uploaded", "search": "Alpha"}
+    )
+    assert uploaded_only.status_code == 200
+    assert uploaded_only.json()["total"] == 1
+    assert uploaded_only.json()["items"][0]["title"] == "Uploaded Alpha Review"
+
+    # Invalid source must fail cleanly with 422
+    assert client.get("/api/v1/meetings", params={"source": "zoom"}).status_code == 422
