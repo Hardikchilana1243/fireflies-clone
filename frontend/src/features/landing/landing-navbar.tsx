@@ -172,9 +172,8 @@ export function LandingNavbar({ scrolled }: LandingNavbarProps) {
           {/* Right: Demo-ready Auth & Primary Workspace CTAs */}
           <div className="flex items-center gap-2.5 sm:gap-3">
             <Link
-              href="/meetings"
-              data-prepared-route="/login"
-              title="Opens demo workspace directly (Login screen arrives in Phase 19B)"
+              href="/login"
+              title="Open Fireflies-style demo sign in"
               className={cn(
                 "hidden sm:inline-flex rounded-md px-3 py-2 text-[14px] font-medium transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#6E3FF3]",
                 useLightHeader
@@ -198,8 +197,7 @@ export function LandingNavbar({ scrolled }: LandingNavbarProps) {
             </Link>
 
             <Link
-              href="/meetings"
-              data-prepared-route="/signup"
+              href="/signup"
               className="ff-land-cta-primary inline-flex items-center gap-1.5 rounded-[8px] px-4 py-2 text-[14px] font-semibold text-white focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
             >
               <span>Get Started</span>
@@ -339,27 +337,26 @@ export function LandingNavbar({ scrolled }: LandingNavbarProps) {
 
               <div className="grid grid-cols-2 gap-2.5 pt-3">
                 <Link
-                  href="/meetings"
-                  data-prepared-route="/login"
+                  href="/login"
                   onClick={() => setMobileOpen(false)}
                   className="inline-flex items-center justify-center rounded-[8px] border border-white/15 bg-white/[0.04] px-4 py-2.5 text-[14px] font-medium text-white"
                 >
-                  Meetings Library
+                  Login (Demo)
                 </Link>
                 <Link
-                  href="/meetings/1"
+                  href="/signup"
                   onClick={() => setMobileOpen(false)}
                   className="ff-land-cta-primary inline-flex items-center justify-center rounded-[8px] px-4 py-2.5 text-[14px] font-semibold text-white"
                 >
-                  Open Notepad
+                  Get Started
                 </Link>
               </div>
               <div className="pt-1 flex justify-between text-[13px] text-[#9494A6]">
-                <Link href="/tasks" onClick={() => setMobileOpen(false)} className="hover:text-white">
-                  Action Items →
+                <Link href="/meetings" onClick={() => setMobileOpen(false)} className="hover:text-white">
+                  Open Demo Workspace →
                 </Link>
-                <Link href="/settings" onClick={() => setMobileOpen(false)} className="hover:text-white">
-                  Settings →
+                <Link href="/tasks" onClick={() => setMobileOpen(false)} className="hover:text-white">
+                  Tasks →
                 </Link>
               </div>
             </div>

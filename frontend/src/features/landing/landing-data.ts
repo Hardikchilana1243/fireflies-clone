@@ -293,12 +293,17 @@ export const MEGA_MENUS: MegaMenuConfig[] = [
         ],
       },
       {
-        heading: "AUTHENTICATION",
+        heading: "DEMO ONBOARDING",
         items: [
           {
-            label: "Demo Access (Phase 19B Prep)",
-            description: "Auth pages follow in Phase 19B; workspace opens freely",
-            href: "/meetings",
+            label: "Demo Sign In",
+            description: "Fictional Alex Morgan preview without credential collection",
+            href: "/login",
+          },
+          {
+            label: "Demo Onboarding",
+            description: "Quick product overview and direct SQLite workspace entry",
+            href: "/signup",
           },
         ],
       },

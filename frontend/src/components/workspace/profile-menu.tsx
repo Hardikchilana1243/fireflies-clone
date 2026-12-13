@@ -4,6 +4,7 @@ import * as React from "react";
 import { useRouter } from "next/navigation";
 import {
   ChevronDown,
+  Home,
   Info,
   LogOut,
   Monitor,
@@ -31,10 +32,12 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Tooltip,
+  notify,
 } from "@/components/ui";
 import { useTheme, type ThemePreference } from "@/components/providers/theme-provider";
 import { cn } from "@/lib/cn";
 import { API_BASE_URL } from "@/lib/constants";
+import { exitDemoSession } from "@/lib/demo-session";
 import { DEFAULT_WORKSPACE_USER } from "./navigation-config";
 
 export interface ProfileMenuProps {
@@ -195,8 +198,25 @@ export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps)
           </div>
 
           <DropdownMenuSeparator />
-          <DropdownMenuItem disabled leadingIcon={<LogOut className="h-4 w-4" />}>
-            Sign out (Placeholder)
+          <DropdownMenuItem
+            leadingIcon={<Home className="h-4 w-4" />}
+            onSelect={() => {
+              onNavigate?.();
+              router.push("/");
+            }}
+          >
+            Return to Homepage
+          </DropdownMenuItem>
+          <DropdownMenuItem
+            leadingIcon={<LogOut className="h-4 w-4" />}
+            onSelect={() => {
+              exitDemoSession();
+              onNavigate?.();
+              notify.info("Exited demo view — your SQLite meetings remain saved");
+              router.push("/login");
+            }}
+          >
+            Exit Demo Session
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>
