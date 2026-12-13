@@ -1,6 +1,6 @@
-# Fireflies.ai Clone — Database-Backed Meeting Notepad & Task Manager (Phases 14–17)
+# Fireflies.ai Clone — Database-Backed Meeting Notepad & Task Manager (Phases 14–18)
 
-Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace and cross-meeting `/tasks` Task Manager built against official Fireflies references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) plus authenticated Task Manager references (`05-task-manager.webp`, `25-new-task-dialog.webp`, `26-task-grouping.webp`).
+Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace, Capture creation modals, and cross-meeting `/tasks` Task Manager built against official Fireflies references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) plus authenticated references (`05-task-manager.webp`, `17-capture-menu.webp`, `25-new-task-dialog.webp`, `26-task-grouping.webp`).
 
 ---
 
@@ -48,9 +48,21 @@ Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace and c
 
 ---
 
-## 5. Phase Boundaries & Known Differences
+## 5. Meeting Creation, Metadata Editing, Deletion & Transcript Segment CRUD (`Phase 18`)
 
-- **Reserved for Upcoming Phases:** Meeting creation/upload/paste, metadata/participant editing, transcript editing, and meeting deletion (Phase 18), landing/demo entry (Phases 19A/19B), and optional cross-meeting global transcript search.
+- **Capture Creation Workflows (`CaptureModalProvider` + `CaptureMenu` + Empty States):**
+  - **Upload Transcript (`POST /api/v1/meetings/import/file`):** Drag-and-drop and file picker accepting UTF-8 `.txt`/`.vtt` up to `2 MB` via `FormData` (browser sets multipart boundary). Rejects unsupported/binary/oversized files cleanly, preserves `source="uploaded"` (shown in `/meetings?scope=uploads`), and navigates to the new Notepad with backend-generated heuristic summary/topics/chapters/tasks.
+  - **Paste Transcript (`POST /api/v1/meetings/import/text`):** Title, local-to-UTC date/time, optional description, character counter, format helper, and example insertion using backend transcript parsing cleanly.
+  - **Create Manual Meeting (`POST /api/v1/meetings`):** Required title, UTC date/time, integer `duration_seconds`, optional safe `media_url`/`media_type`, and dynamic participant rows, opening into truthful empty Notepad states with direct `"Add first transcript turn"` and `"Write summary manually"` actions.
+- **Metadata & Participant Editing (`EditMeetingDialog` -> `PATCH /api/v1/meetings/{id}`):** Accessible from Library ellipsis menu, `MeetingDetailsDrawer`, and `NotepadHeader`. Preserves existing participant IDs, locks participants referenced in `transcript_segments` cleanly, and allows safe removal of unused or task-only participants (which unassign tasks automatically per SQLite rules).
+- **Confirmed Cascade Deletion (`DeleteMeetingDialog` -> `DELETE /api/v1/meetings/{id}`):** Accessible from Library ellipsis menu and `NotepadHeader`, displaying exact meeting title and cascade impact, removing cached detail, invalidating library/participant/task feeds, and redirecting to the saved `/meetings` URL from Notepad.
+- **Persistent Transcript Management (`TranscriptPanel` -> `POST/PATCH/DELETE /meetings/{id}/transcript`):** Pauses playback when editing, supports adding turns, editing speaker/timestamps/dialogue (`MM:SS` / `HH:MM:SS` / `.mmm` / seconds), confirmed deletion, unsaved-change `ConfirmDialog` guard, regeneration reminder banner, and immediate playback/search state recalculation.
+
+---
+
+## 6. Phase Boundaries & Known Differences
+
+- **Reserved for Upcoming Phases:** Landing page and demo entry (Phases 19A/19B), hosted deployment & persistent SQLite volume verification (Phase 23), and optional bonus enhancements (global transcript-content search, Markdown/TXT export, tags, comments) after mandatory work.
 - **Visual Adaptation:** Authenticated populated Notepad screenshots were unavailable; layout/typography follow Phase 10A KB references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) adapted cleanly to both the authenticated dark theme and crisp light theme.
 - **Segment-Level Sync & Search:** Database transcripts store segment-level `start_ms`/`end_ms` timestamps (not word-level timestamps).
 - **Phase 22 Verification Note:** If a future attached native recording's HTML5 `el.duration` differs from persisted positive `duration_seconds`, explicit metadata duration alignment should be verified during the Phase 22 end-to-end regression pass.
