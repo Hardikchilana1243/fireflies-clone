@@ -160,12 +160,13 @@ export interface ApiErrorResponse {
 ## 3. API Integration Examples (`fetch` against `API_BASE_URL`)
 
 ### Meeting Listing, Search, Filters & Pagination
-`GET /api/v1/meetings?search=...&participant=...&date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&sort=newest|oldest&page=1&page_size=20`
+`GET /api/v1/meetings?search=...&participant=...&source=seeded|manual|uploaded&date_from=YYYY-MM-DD&date_to=YYYY-MM-DD&sort=newest|oldest&page=1&page_size=20`
 
 ```ts
 const params = new URLSearchParams({
   search: "Roadmap",
   participant: "Alex",
+  source: "uploaded", // Optional MeetingSource filter ("seeded" | "manual" | "uploaded")
   date_from: "2026-12-01",
   date_to: "2026-12-12", // Inclusive UTC calendar day
   sort: "newest",
