@@ -6,7 +6,7 @@ export default function MeetingsPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="px-4 py-5 lg:px-6">
+        <div className="flex-1 px-4 py-5 lg:px-6">
           <MeetingsLoadingState />
         </div>
       }

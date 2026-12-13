@@ -54,7 +54,7 @@ export function MeetingRow({
         "ff-motion-control group relative flex min-h-[var(--ff-meeting-row-min-height)] cursor-pointer items-center justify-between gap-3 rounded-ff-md border px-4 py-3",
         selected
           ? "border-ff-border-active bg-ff-brand-tint/45"
-          : "border-ff-border bg-ff-surface hover:border-ff-border-strong hover:bg-ff-hover"
+          : "border-ff-border bg-ff-subcard hover:border-ff-border-strong hover:bg-ff-hover"
       )}
     >
       <div className="flex min-w-0 flex-1 items-center gap-3.5">
@@ -99,7 +99,7 @@ export function MeetingRow({
               href={rowHref}
               title={meeting.title}
               onClick={(e) => e.stopPropagation()}
-              className="truncate ff-row-title text-ff-heading hover:text-ff-brand-hover focus-visible:outline-none focus-visible:underline"
+              className="truncate ff-row-title text-ff-heading hover:text-ff-brand-ink focus-visible:outline-none focus-visible:underline"
             >
               {meeting.title}
             </Link>

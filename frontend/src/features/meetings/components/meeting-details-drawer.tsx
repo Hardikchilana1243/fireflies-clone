@@ -72,7 +72,7 @@ export function MeetingDetailsDrawer({
       {active ? (
         <div className="space-y-5">
           {/* Quick Metadata Grid */}
-          <div className="grid grid-cols-2 gap-2.5 rounded-ff-sm border border-ff-border-subtle bg-ff-rail p-3">
+          <div className="grid grid-cols-2 gap-2.5 rounded-ff-sm border border-ff-border-subtle bg-ff-subcard p-3">
             <div className="space-y-0.5">
               <div className="flex items-center gap-1.5 ff-meta">
                 <Calendar className="h-3.5 w-3.5" aria-hidden="true" />

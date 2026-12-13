@@ -47,7 +47,7 @@ export function MeetingRowActions({
               variant="outline"
               size="md"
               className={cn(
-                menuOpen && "border-ff-border-active bg-ff-brand-tint text-ff-brand-hover"
+                menuOpen && "border-ff-border-active bg-ff-brand-tint text-ff-brand-ink"
               )}
             >
               <MoreHorizontal className="h-4 w-4" aria-hidden="true" />
