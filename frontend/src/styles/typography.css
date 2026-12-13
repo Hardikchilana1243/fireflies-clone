@@ -5,6 +5,7 @@
  * Values remain compact and dense rather than oversized marketing headings.
  */
 
+@layer components {
 .ff-heading-page {
   font-size: var(--ff-text-page);
   line-height: var(--ff-leading-page);
@@ -105,4 +106,5 @@
   line-height: 1.25;
   font-weight: 500;
   color: var(--ff-tooltip-ink);
+}
 }

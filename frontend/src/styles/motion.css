@@ -1,0 +1,235 @@
+/*
+ * Fireflies.ai Clone — Reference-Based Motion System (Phase 10C)
+ *
+ * Rules:
+ * - Transition ONLY the specific CSS properties each interaction uses (never `transition: all`).
+ * - Support `data-state="open" | "closed"` (and `expanded | collapsed`) so overlays can animate
+ *   exit states before unmounting in Phase 10D+.
+ * - Keep active playback progress bars un-transitioned to avoid media sync lag.
+ */
+
+/* Buttons & interactive controls */
+.ff-motion-control {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+/* Menus & dropdowns */
+.ff-motion-menu {
+  transform-origin: top right;
+  transition-property: opacity, transform;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-enter);
+}
+
+.ff-motion-menu[data-state="open"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ff-motion-menu[data-state="closed"] {
+  opacity: 0;
+  transform: translateY(-4px);
+  pointer-events: none;
+  visibility: hidden;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-exit);
+}
+
+/* Tooltips */
+.ff-motion-tooltip {
+  transition-property: opacity, transform;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-motion-tooltip[data-state="open"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: var(--ff-tooltip-delay);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ff-motion-tooltip[data-state="closed"] {
+  opacity: 0;
+  transform: translateY(3px);
+  transition-delay: var(--ff-duration-instant);
+  pointer-events: none;
+  visibility: hidden;
+}
+
+/* Modal backdrop & dialog */
+.ff-motion-backdrop {
+  transition-property: opacity;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-motion-backdrop[data-state="open"] {
+  opacity: 1;
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ff-motion-backdrop[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none;
+  visibility: hidden;
+  transition-duration: var(--ff-duration-fast);
+}
+
+.ff-motion-dialog {
+  transition-property: opacity, transform;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-enter);
+}
+
+.ff-motion-dialog[data-state="open"] {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+}
+
+.ff-motion-dialog[data-state="closed"] {
+  opacity: 0;
+  transform: translateY(6px) scale(0.985);
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-exit);
+}
+
+/* Right details & tool drawers */
+.ff-motion-drawer {
+  transition-property: opacity, transform;
+  transition-duration: var(--ff-duration-medium);
+  transition-timing-function: var(--ff-ease-enter);
+}
+
+.ff-motion-drawer[data-state="open"] {
+  opacity: 1;
+  transform: translateX(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ff-motion-drawer[data-state="closed"] {
+  opacity: 0;
+  transform: translateX(16px);
+  pointer-events: none;
+  visibility: hidden;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-exit);
+}
+
+/* Collapsible workspace sidebar */
+.ff-motion-sidebar {
+  overflow: hidden;
+  transition-property: width;
+  transition-duration: var(--ff-duration-medium);
+  transition-timing-function: var(--ff-ease-panel);
+}
+
+.ff-motion-sidebar-label {
+  white-space: nowrap;
+  transition-property: opacity;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-motion-sidebar[data-state="collapsed"] .ff-motion-sidebar-label {
+  opacity: 0;
+}
+
+.ff-motion-sidebar[data-state="expanded"] .ff-motion-sidebar-label {
+  opacity: 1;
+}
+
+/* Search expansion & clear icon */
+.ff-motion-search {
+  transition-property: width, border-color, background-color, box-shadow;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-motion-search-clear {
+  transition-property: opacity;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-motion-search-clear[data-state="open"] {
+  opacity: 1;
+  pointer-events: auto;
+}
+
+.ff-motion-search-clear[data-state="closed"] {
+  opacity: 0;
+  pointer-events: none;
+}
+
+/* Checkbox completion */
+.ff-motion-checkbox {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+/* Transcript active segment highlighting (never delay progress seek bars) */
+.ff-motion-transcript-row {
+  transition-property: background-color, border-color, color;
+  transition-duration: var(--ff-duration-normal);
+  transition-timing-function: var(--ff-ease-standard);
+}
+
+.ff-scroll-smooth {
+  scroll-behavior: smooth;
+}
+
+/* Toast notifications */
+.ff-motion-toast {
+  transition-property: opacity, transform;
+  transition-duration: var(--ff-duration-medium);
+  transition-timing-function: var(--ff-ease-enter);
+}
+
+.ff-motion-toast[data-state="open"] {
+  opacity: 1;
+  transform: translateY(0);
+  pointer-events: auto;
+  visibility: visible;
+}
+
+.ff-motion-toast[data-state="closed"] {
+  opacity: 0;
+  transform: translateY(8px);
+  pointer-events: none;
+  visibility: hidden;
+  transition-duration: var(--ff-duration-fast);
+  transition-timing-function: var(--ff-ease-exit);
+}
+
+/* Reduced motion preference support */
+@media (prefers-reduced-motion: reduce) {
+  .ff-motion-control,
+  .ff-motion-menu,
+  .ff-motion-tooltip,
+  .ff-motion-backdrop,
+  .ff-motion-dialog,
+  .ff-motion-drawer,
+  .ff-motion-sidebar,
+  .ff-motion-sidebar-label,
+  .ff-motion-search,
+  .ff-motion-search-clear,
+  .ff-motion-checkbox,
+  .ff-motion-transcript-row,
+  .ff-motion-toast {
+    transition-duration: 0.01ms !important;
+    transition-delay: 0ms !important;
+  }
+
+  .ff-scroll-smooth {
+    scroll-behavior: auto;
+  }
+}
