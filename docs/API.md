@@ -56,6 +56,7 @@ Returns `{"status": "ok"}`.
 | --- | --- | --- | --- |
 | `search` | `string` | `null` | Case-insensitive partial match against `meetings.title` (SQL LIKE wildcards `%`, `_`, `\` are escaped and matched literally). |
 | `participant` | `string` | `null` | Case-insensitive partial match against `participants.name` via an `EXISTS` subquery (no duplicate rows). |
+| `source` | `seeded \| manual \| uploaded` | `null` | Optional exact filter on meeting creation source (`seeded`, `manual`, or `uploaded`). |
 | `date_from` | `date` (`YYYY-MM-DD`) | `null` | Inclusive lower bound at `00:00:00Z` on the selected UTC calendar date. |
 | `date_to` | `date` (`YYYY-MM-DD`) | `null` | Inclusive of the entire UTC calendar day via exclusive upper bound `< (date_to + 1 day) 00:00:00Z`. Rejects `date_from > date_to` (`422`). |
 | `sort` | `newest \| oldest` | `newest` | Sorts by `meeting_date` with deterministic `id` tie-breaker (`desc` for `newest`, `asc` for `oldest`). |
@@ -98,6 +99,18 @@ Returns `{"status": "ok"}`.
 }
 ```
 Library items intentionally omit `transcript_segments` to keep list payloads lightweight. When `total == 0`, `items` is `[]` and `total_pages` is `0`.
+
+### `GET /api/v1/meetings/participants`
+
+Returns distinct participants aggregated across all persisted meetings so library Filters display the full participant directory regardless of pagination slice.
+
+#### Query Parameters
+| Parameter | Type | Default | Constraints / Semantics |
+| --- | --- | --- | --- |
+| `search` | `string` | `null` | Case-insensitive partial match against `participants.name` or `participants.email` (`%`, `_`, `\` escaped). |
+| `limit` | `integer` | `100` | Must be between `1` and `200`. |
+
+Returns `ParticipantDirectoryResponse`: `{ "items": [{ "name", "email", "role", "avatar_color", "meeting_count" }], "total": <int> }`, deduplicated by normalized lowercase display name.
 
 ---
 

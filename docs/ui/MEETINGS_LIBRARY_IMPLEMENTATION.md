@@ -50,6 +50,17 @@ Documents the typed API client, TanStack Query integration, backward-compatible 
 
 ---
 
-## 5. Pending Phase 13 Integration
+## 5. Phase 13 Complete Search, Filters, Sorting & URL Synchronization
 
-- Wire interactive toolbar `Search` expansion, two-pane `Filters` popover (`participant`, `date_from`, `date_to`, presets, `Clear All Filters`), URL-synchronized `sort=newest|oldest`, and full query synchronization across `TopNavigation` and `MeetingsLibrary`.
+- **Backend Query Contract & Participant Directory (`GET /api/v1/meetings`, `GET /api/v1/meetings/participants`):**
+  - Supports `search`, `participant`, `source`, `date_from`, `date_to`, `sort`, `page`, and `page_size` evaluated before `COUNT(*)` and `OFFSET`/`LIMIT` pagination.
+  - Dedicated `GET /api/v1/meetings/participants?search=&limit=100` endpoint returns all distinct speakers normalized by `name.strip().lower()` across the entire SQLite dataset (`meeting_count`, optional `email`, `avatar_color`, `role`) so filter options are independent of current page slices.
+- **Global Search Overlay & Debounced Local Search:**
+  - `GlobalSearchTriggerAndOverlay` (`frontend/src/components/workspace/global-search-overlay.tsx`) works across every workspace route via topbar click or `Ctrl+K`/`Cmd+K`, fetches live debounced title matches, supports keyboard `ArrowDown`/`ArrowUp`/`Enter` direct navigation to `/meetings/[id]`, `Escape`/backdrop dismissal, focus restoration, and clear loading/error/empty states while truthfully scoping results to meeting titles.
+  - Local toolbar search debounces typing (`300ms` via `router.replace`) and supports `Enter` / clear while preserving unrelated filters and resetting pagination.
+- **Two-Pane Filters Popover & UTC Date Semantics:**
+  - **Participants:** Truthful single-select radio indicator querying `?participant=<name>` against the database.
+  - **Date Range:** `Any Time`, `Today`, `Last 7 Days`, `Last 14 Days`, `Last 30 Days`, and `Custom Date Range` computed cleanly in **UTC calendar dates** (`YYYY-MM-DD`, aligning with `format-meeting.ts`), rejecting `date_from > date_to` inline and recovering cleanly if entered directly in the URL.
+  - **Captured From & Unavailable Filters:** Supports persisted `?source=` (`uploaded`, `manual`, `seeded`), preserves contextual `scope=uploads` across `Clear All Filters`, and marks `Hosted by`, `Duration`, and `Privacy` explicitly `Unavailable` without affecting query results.
+- **URL Synchronization & Safeguards:**
+  - Syncs `search`, `participant`, `source`, `scope`, `tab`, `date_from`, `date_to`, `sort=newest|oldest`, and `page` safely via Next.js `useSearchParams`; handles invalid params cleanly and provides instant `"Return to Page 1"` recovery if an out-of-range page is requested.

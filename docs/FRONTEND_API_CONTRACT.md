@@ -144,6 +144,30 @@ export interface MeetingDetail {
   updated_at: string;
 }
 
+export interface ParticipantDirectoryItem {
+  name: string;
+  email: string | null;
+  role: string | null;
+  avatar_color: string | null;
+  meeting_count: number;
+}
+
+export interface ParticipantDirectoryResponse {
+  items: ParticipantDirectoryItem[];
+  total: number;
+}
+
+export interface MeetingsListParams {
+  search?: string;
+  participant?: string;
+  source?: MeetingSource;
+  date_from?: string;
+  date_to?: string;
+  sort?: MeetingSort;
+  page?: number;
+  page_size?: number;
+}
+
 export interface ApiValidationIssue {
   type?: string;
   loc: Array<string | number>;
@@ -153,6 +177,15 @@ export interface ApiValidationIssue {
 export interface ApiErrorResponse {
   detail: string | ApiValidationIssue[];
 }
+```
+
+### Phase 13 Discovery & Query Semantics
+
+- **`GET /api/v1/meetings/participants?search=&limit=100`:** Returns `ParticipantDirectoryResponse` deduplicated across the entire SQLite `participants` table by normalized lowercase display name (`name.strip().lower()`), ordered alphabetically. Used by `FiltersPopover` so participant filter choices are independent of paginated meeting pages.
+- **Title Search Scope:** Both the Global Search Overlay (`Ctrl+K`) and Local Library Search match `meetings.title` (`ilike` with literal SQL wildcard escaping `\`, `%`, `_`). Transcript-content global search is an optional post-mandatory bonus (within-meeting transcript search arrives in Phase 16).
+- **Date Range & Timezone Semantics:** `date_from` and `date_to` use inclusive **UTC calendar days** (`YYYY-MM-DD`, matching `format-meeting.ts` UTC date-group headings). `date_from > date_to` is rejected before API dispatch in UI and returns `422 Unprocessable Content` on the API.
+- **Unsupported Filters:** `Hosted by`, `Duration`, and `Privacy` remain explicitly marked `Unavailable` in the single-user workspace schema and never alter query results.
+- **URL Synchronization:** `/meetings` reads/writes `search`, `participant`, `source`, `scope`, `tab`, `date_from`, `date_to`, `sort`, and `page` via URL search params (`router.replace` for debounced typing, `router.push` for filter/sort/page transitions), resetting `page` to `1` whenever filters or sort change.
 ```
 
 ---
