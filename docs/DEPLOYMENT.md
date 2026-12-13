@@ -1,6 +1,6 @@
 # Deployment Architecture & Readiness Guide
 
-This document describes the planned single-instance production deployment architecture and operational checklist for the **Fireflies.ai Clone**. Actual cloud deployment verification happens in a dedicated deployment phase (Phase 23).
+This document describes the verified single-instance production deployment architecture and operational checklist for the **Fireflies.ai Clone**. Actual cloud deployment verification happens in Phase 23.
 
 ---
 
@@ -71,12 +71,21 @@ uvicorn app.main:app --host 0.0.0.0 --port "${PORT:-8000}"
 
 ## 5. Frontend Configuration
 
-- Set `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-host>/api/v1` during frontend build/runtime so all API calls point to the deployed FastAPI backend.
+- **Frontend build & start commands:**
+  ```bash
+  cd frontend
+  npm ci
+  NEXT_PUBLIC_API_BASE_URL=https://<your-backend-host>/api/v1 npm run build
+  npm run start -- --port "${PORT:-3000}"
+  ```
+- Set `NEXT_PUBLIC_API_BASE_URL=https://<your-backend-host>/api/v1` during frontend build/runtime so production builds never depend on `localhost:8000`.
 - Add the exact deployed frontend origin (`https://<your-frontend-host>`) to backend `CORS_ORIGINS`.
+- Internal `/dev/design-system`, `/dev/motion`, and `/dev/components` preview routes call `notFound()` when `NODE_ENV=production` (verified HTTP `404` under `next start`).
 
 ---
 
-## 6. Security Scope Disclosure
+## 6. Security & Known Limitations Disclosure
 
-- Per the assignment contract, authentication, multi-user isolation, and confidential tenant encryption are outside scope (`default logged-in user` assumption).
-- CORS protects browser cross-origin reads but is **not authentication**; the hosted deployment operates as a public demonstration environment with fictional sample meetings rather than confidential customer recordings.
+- Per the assignment contract, authentication, multi-user isolation, and confidential tenant encryption are outside scope (`default logged-in user` assumption). `/login` and `/signup` provide mocked demo onboarding (`Alex Morgan`) with disabled OAuth buttons and zero password/credential collection.
+- CORS protects browser cross-origin reads but is **not authentication**; the hosted deployment operates as a public shared demonstration environment (`SharedDemoImportNotice` warns against uploading confidential transcripts).
+- Seeded calls without audio (`media_url=null`) run simulated `requestAnimationFrame` playback; meeting summaries, topics, and chapters use local deterministic heuristics; PDF export and external live integrations are deferred/placeholders.

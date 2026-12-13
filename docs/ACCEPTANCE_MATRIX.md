@@ -33,7 +33,7 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 | Delete meetings | **Implemented and tested** | **Implemented and tested** (destructive confirmation modal from Library & Notepad menus, cascade delete, cache removal & redirect) | `DELETE /meetings/{id}` | All 7 tables (`CASCADE`) | `test_meetings_api.py`, `test_meeting_lifecycle.py`, `meeting-crud.spec.ts` | Complete |
 | Persistent SQLite storage across restarts | **Implemented and tested** | N/A | All | SQLite file + Alembic + `seed_history` | `test_meeting_lifecycle.py`, `test_seeds.py`, `test_migrations.py` | Mounted volume verification in Phase 23 |
 | Public GitHub repository (`frontend/` + `backend/`) | **Implemented and tested** | **Implemented and tested** (initialized) | N/A | N/A | Git push verified | Final release audit in Phase 24 |
-| Complete README, schema, architecture & API docs | **Implemented and tested** | **Partially implemented** (contract ready) | `/docs` | Documented in `docs/DATABASE_SCHEMA.md` | Verified against codebase | Final deployment/UI updates in later phases |
+| Complete README, schema, architecture & API docs | **Implemented and tested** | **Implemented and tested** (contract, UI & deploy docs synced) | `/docs` | Documented in `docs/DATABASE_SCHEMA.md` | Verified against codebase (`pip check`, `alembic check`, `lint`/`typecheck`/`build`) | Final release check post-deploy in Phase 24 |
 | Hosted working application | **Pending** (deployment readiness documented) | **Pending** | `/api/v1/health` | Persistent SQLite | Ready for Phase 23 | Deploy & verify live URLs in Phase 23 |
 
 ---
