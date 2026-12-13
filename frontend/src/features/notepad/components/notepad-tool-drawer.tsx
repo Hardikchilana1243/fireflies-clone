@@ -172,8 +172,9 @@ export function NotepadToolDrawer({
                 <Badge variant="neutral">Placeholder</Badge>
               </div>
               <p className="mt-1.5 text-[11px] leading-[1.45] text-ff-ink-muted">
-                Sentiment scoring, talktime analytics, and keyword match filters are not
-                computed by the current backend. Transcript search arrives in Phase 16.
+                Sentiment scoring and talktime analytics are not computed by the local
+                heuristic backend. Use the inline transcript search icon or Ctrl+K
+                global search to match keywords.
               </p>
             </div>
           </div>

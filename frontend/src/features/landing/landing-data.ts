@@ -32,7 +32,7 @@ export const MEGA_MENUS: MegaMenuConfig[] = [
           {
             label: "Transcript Import",
             description: "Upload TXT/VTT transcripts or paste meeting notes",
-            href: "/meetings?source=upload",
+            href: "/meetings?scope=uploads",
           },
           {
             label: "Meeting Notepad",
@@ -635,13 +635,13 @@ export const SECURITY_PILLARS = [
 export const CAPABILITY_HIGHLIGHTS = [
   {
     title: "Interactive Media Sync",
-    subtitle: "Frontend · Phase 15",
+    subtitle: "Playback & Timeline",
     quote:
       "Single authoritative playback state drives simulated 1x–2x progression, click-to-seek segments, and chapter cues without timer drift.",
   },
   {
     title: "In-Transcript Search",
-    subtitle: "Frontend · Phase 16",
+    subtitle: "Transcript Navigation",
     quote:
       "Case-insensitive literal matching highlights every term inside segments with previous/next navigation and match counters.",
   },

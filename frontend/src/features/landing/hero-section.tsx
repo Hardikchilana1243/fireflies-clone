@@ -233,7 +233,7 @@ export function ProductShowcase() {
                   <span>Overview &amp; Notes</span>
                 </div>
                 <p className="mt-2 text-[13px] leading-relaxed text-white/80">
-                  Reviewed Phase 15 playback synchronization, verified SQLite foreign-key cascades, and prioritized dark/light theme parity.
+                  Reviewed playback synchronization, verified SQLite foreign-key cascades, and prioritized dark/light theme parity.
                 </p>
               </div>
               <div className="rounded-xl border border-white/10 bg-white/[0.03] p-4">

@@ -35,7 +35,7 @@ const DEMO_NOTIFICATIONS = [
     category: "Updates",
     title: "Dark, Light & System themes available",
     description: "Switch theme anytime from Settings → Language & Appearance or Profile Menu.",
-    time: "Phase 12B",
+    time: "Available",
     icon: Palette,
   },
   {

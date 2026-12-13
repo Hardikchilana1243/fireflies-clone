@@ -84,7 +84,7 @@ export default function HomePlaceholderPage() {
         </Link>
 
         <Link
-          href="/meetings?source=uploaded"
+          href="/meetings?scope=uploads"
           className="ff-motion-control rounded-ff-md border border-ff-border bg-ff-subcard p-3.5 hover:border-ff-border-strong hover:bg-ff-hover"
         >
           <Upload className="h-4 w-4 text-ff-success" aria-hidden="true" />
