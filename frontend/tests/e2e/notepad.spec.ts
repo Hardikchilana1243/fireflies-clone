@@ -42,7 +42,9 @@ test.describe("Phase 14 Database-Backed Fireflies Meeting Notepad", () => {
     await expect(page.getByRole("tab", { name: /Chapters · 4/ })).toBeVisible();
     await expect(page.getByText("0 of 5 completed").or(page.getByText(/of 5 completed/))).toBeVisible();
     await expect(page.getByRole("contentinfo", { name: "Meeting media player" })).toBeVisible();
-    await expect(page.getByText("No recording attached · Phase 15")).toBeVisible();
+    await expect(
+      page.getByText("Simulated playback — no recording attached")
+    ).toBeVisible();
     await expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth
