@@ -68,3 +68,50 @@ export function readLastMeetingsUrl(): string {
     return "/meetings";
   }
 }
+
+/** Format integer ms into editable `MM:SS` or `MM:SS.mmm` (or `HH:MM:SS(.mmm)`). */
+export function formatTimestampInputMs(ms: number): string {
+  const safe = Math.max(0, Math.floor(ms));
+  const millis = safe % 1000;
+  const base = formatTimestampMs(safe);
+  return millis > 0 ? `${base}.${String(millis).padStart(3, "0")}` : base;
+}
+
+/**
+ * Parse `MM:SS`, `HH:MM:SS`, optional `.mmm`, or raw seconds (e.g. `12.5`) into integer ms.
+ * Returns `null` if input cannot be parsed cleanly.
+ */
+export function parseTimestampInputToMs(raw: string): number | null {
+  const trimmed = raw.trim();
+  if (!trimmed) return null;
+
+  // Raw non-negative seconds (e.g. "45" or "45.5")
+  if (/^\d+(?:\.\d{1,3})?$/.test(trimmed)) {
+    const sec = Number(trimmed);
+    if (!Number.isFinite(sec) || sec < 0) return null;
+    return Math.round(sec * 1000);
+  }
+
+  // MM:SS(.mmm) or HH:MM:SS(.mmm)
+  const parts = trimmed.split(":");
+  if (parts.length !== 2 && parts.length !== 3) return null;
+
+  const secPart = parts[parts.length - 1];
+  if (!/^\d{1,2}(?:\.\d{1,3})?$/.test(secPart)) return null;
+  const secFloat = Number(secPart);
+  if (!Number.isFinite(secFloat) || secFloat >= 60) return null;
+
+  const minPart = parts[parts.length - 2];
+  if (!/^\d+$/.test(minPart)) return null;
+  const mins = Number.parseInt(minPart, 10);
+
+  let hours = 0;
+  if (parts.length === 3) {
+    if (!/^\d+$/.test(parts[0])) return null;
+    hours = Number.parseInt(parts[0], 10);
+  } else if (mins >= 60 && parts.length === 2) {
+    // Allow e.g. 90:00 if someone enters total minutes cleanly
+  }
+
+  return Math.round((hours * 3600 + mins * 60 + secFloat) * 1000);
+}
