@@ -3,6 +3,7 @@ import type {
   MeetingDetail,
   MeetingListResponse,
   MeetingsListParams,
+  ParticipantDirectoryResponse,
 } from "./types";
 
 function normalizeMeetingFilters(filters: MeetingsListParams = {}): MeetingsListParams {
@@ -26,6 +27,8 @@ export const meetingQueryKeys = {
     [...meetingQueryKeys.lists(), normalizeMeetingFilters(filters)] as const,
   details: () => [...meetingQueryKeys.all, "detail"] as const,
   detail: (meetingId: number) => [...meetingQueryKeys.details(), meetingId] as const,
+  participants: (search?: string) =>
+    [...meetingQueryKeys.all, "participants", search?.trim().toLowerCase() ?? ""] as const,
 };
 
 /** Fetch paginated, sorted, filtered meetings from `GET /api/v1/meetings`. */
@@ -55,4 +58,19 @@ export function getMeetingDetail(
   signal?: AbortSignal
 ): Promise<MeetingDetail> {
   return apiRequest<MeetingDetail>(`/meetings/${meetingId}`, { signal });
+}
+
+/** Fetch distinct dataset-wide participants (`GET /api/v1/meetings/participants`) independent of page slice. */
+export function listParticipantsDirectory(
+  search?: string,
+  limit = 100,
+  signal?: AbortSignal
+): Promise<ParticipantDirectoryResponse> {
+  return apiRequest<ParticipantDirectoryResponse>("/meetings/participants", {
+    params: {
+      search: search?.trim() || undefined,
+      limit,
+    },
+    signal,
+  });
 }

@@ -3,6 +3,7 @@
 import * as React from "react";
 import {
   Calendar,
+  Check,
   Clock,
   Eye,
   ListFilter,
@@ -10,18 +11,22 @@ import {
   User,
   Users,
 } from "lucide-react";
-import type { MeetingSource, Participant } from "@/lib/api";
+import { getUserFriendlyErrorMessage, type MeetingSource } from "@/lib/api";
 import {
   Avatar,
   Badge,
   Button,
+  ErrorState,
+  FieldError,
   Input,
   Popover,
   PopoverContent,
   PopoverTrigger,
   SearchInput,
+  Skeleton,
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
+import { useDebouncedValue, useParticipantsDirectory } from "../hooks/use-meetings";
 
 type FilterCategory =
   | "hosted-by"
@@ -47,9 +52,9 @@ const CATEGORIES: Array<{
 export type DatePresetKey = "any" | "today" | "7d" | "14d" | "30d" | "custom";
 
 export interface FiltersPopoverProps {
-  availableParticipants: Participant[];
   activeParticipant?: string;
   activeSource?: MeetingSource;
+  showCapturedFromSourceFilter?: boolean;
   activeDateFrom?: string;
   activeDateTo?: string;
   onSelectParticipant: (participantName: string | null) => void;
@@ -58,21 +63,22 @@ export interface FiltersPopoverProps {
   onClearAll: () => void;
 }
 
-function isoDaysAgo(days: number): string {
-  const date = new Date();
-  date.setUTCDate(date.getUTCDate() - days);
-  return date.toISOString().slice(0, 10);
-}
-
-function todayIso(): string {
-  return new Date().toISOString().slice(0, 10);
+/** Compute UTC calendar day string `YYYY-MM-DD` without local midnight timezone shift. */
+export function utcDaysAgoIso(daysAgo: number): string {
+  const now = new Date();
+  const utcDay = Date.UTC(
+    now.getUTCFullYear(),
+    now.getUTCMonth(),
+    now.getUTCDate() - daysAgo
+  );
+  return new Date(utcDay).toISOString().slice(0, 10);
 }
 
 /** Reference-matched two-pane Filters popover (`13-filters-host.webp`, `14-filters-date-range.webp`, `15-filters-participants.webp`). */
 export function FiltersPopover({
-  availableParticipants,
   activeParticipant,
   activeSource,
+  showCapturedFromSourceFilter = true,
   activeDateFrom,
   activeDateTo,
   onSelectParticipant,
@@ -87,44 +93,69 @@ export function FiltersPopover({
   const [customFrom, setCustomFrom] = React.useState(activeDateFrom ?? "");
   const [customTo, setCustomTo] = React.useState(activeDateTo ?? "");
   const [customExpanded, setCustomExpanded] = React.useState(false);
+  const [dateValidationError, setDateValidationError] = React.useState<string | null>(
+    null
+  );
 
-  const uniqueParticipants = React.useMemo(() => {
-    const byName = new Map<string, Participant>();
-    for (const participant of availableParticipants) {
-      const key = participant.name.trim().toLowerCase();
-      if (!byName.has(key)) {
-        byName.set(key, participant);
-      }
-    }
-    return Array.from(byName.values()).sort((a, b) => a.name.localeCompare(b.name));
-  }, [availableParticipants]);
+  const debouncedParticipantSearch = useDebouncedValue(participantSearch, 240);
+  const {
+    data: directoryData,
+    isPending: isParticipantsPending,
+    isFetching: isParticipantsFetching,
+    isError: isParticipantsError,
+    error: participantsError,
+    refetch: refetchParticipants,
+  } = useParticipantsDirectory(
+    debouncedParticipantSearch,
+    open && activeCategory === "participants"
+  );
 
-  const filteredParticipants = uniqueParticipants.filter((p) => {
-    const q = participantSearch.trim().toLowerCase();
-    if (!q) return true;
-    return (
-      p.name.toLowerCase().includes(q) ||
-      (p.email?.toLowerCase().includes(q) ?? false)
-    );
-  });
+  const directoryItems = directoryData?.items ?? [];
 
   const activeCount =
     (activeParticipant ? 1 : 0) +
-    (activeSource ? 1 : 0) +
+    (showCapturedFromSourceFilter && activeSource ? 1 : 0) +
     (activeDateFrom || activeDateTo ? 1 : 0);
 
   const activePreset: DatePresetKey = React.useMemo(() => {
     if (!activeDateFrom && !activeDateTo) return "any";
-    const today = todayIso();
+    const today = utcDaysAgoIso(0);
     if (activeDateFrom === today && activeDateTo === today) return "today";
-    if (activeDateFrom === isoDaysAgo(7) && !activeDateTo) return "7d";
-    if (activeDateFrom === isoDaysAgo(14) && !activeDateTo) return "14d";
-    if (activeDateFrom === isoDaysAgo(30) && !activeDateTo) return "30d";
+    if (activeDateFrom === utcDaysAgoIso(6) && activeDateTo === today) return "7d";
+    if (activeDateFrom === utcDaysAgoIso(13) && activeDateTo === today) return "14d";
+    if (activeDateFrom === utcDaysAgoIso(29) && activeDateTo === today) return "30d";
     return "custom";
   }, [activeDateFrom, activeDateTo]);
 
+  const handleOpenChange = (nextOpen: boolean) => {
+    if (nextOpen) {
+      setCustomFrom(activeDateFrom ?? "");
+      setCustomTo(activeDateTo ?? "");
+      setDateValidationError(null);
+      if (activePreset === "custom") {
+        setCustomExpanded(true);
+      }
+    }
+    setOpen(nextOpen);
+  };
+
+  const handleApplyCustomDateRange = () => {
+    const fromTrimmed = customFrom.trim();
+    const toTrimmed = customTo.trim();
+    if (!fromTrimmed && !toTrimmed) {
+      setDateValidationError("Select at least a start date or an end date.");
+      return;
+    }
+    if (fromTrimmed && toTrimmed && fromTrimmed > toTrimmed) {
+      setDateValidationError("Start date cannot be later than end date.");
+      return;
+    }
+    setDateValidationError(null);
+    onSelectDateRange(fromTrimmed || null, toTrimmed || null);
+  };
+
   return (
-    <Popover open={open} onOpenChange={setOpen}>
+    <Popover open={open} onOpenChange={handleOpenChange}>
       <PopoverTrigger asChild>
         <Button
           variant="secondary"
@@ -150,7 +181,7 @@ export function FiltersPopover({
         align="start"
         className="w-[min(94vw,520px)] overflow-hidden p-0"
       >
-        <div className="flex min-h-[304px] flex-col sm:flex-row">
+        <div className="flex min-h-[324px] flex-col sm:flex-row">
           {/* Left Filter Category Rail (`13-filters-host.webp` / `15-filters-participants.webp`) */}
           <div className="flex w-full shrink-0 flex-col justify-between border-b border-ff-border bg-ff-surface p-2 sm:w-[172px] sm:border-b-0 sm:border-r">
             <div className="space-y-0.5" role="tablist" aria-label="Filter categories">
@@ -187,6 +218,10 @@ export function FiltersPopover({
                 onClick={() => {
                   onClearAll();
                   setParticipantSearch("");
+                  setCustomFrom("");
+                  setCustomTo("");
+                  setCustomExpanded(false);
+                  setDateValidationError(null);
                 }}
               >
                 Clear All Filters
@@ -217,26 +252,45 @@ export function FiltersPopover({
                   </button>
                 </div>
 
-                <div className="ff-scroll-region mt-2.5 max-h-[212px] space-y-1 pr-0.5">
-                  {filteredParticipants.length === 0 ? (
+                <div
+                  role="radiogroup"
+                  aria-label="Select participant filter"
+                  className="ff-scroll-region mt-2.5 max-h-[224px] flex-1 space-y-1 pr-0.5"
+                >
+                  {isParticipantsPending ? (
+                    <div className="space-y-2 py-2" aria-label="Loading participants">
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                    </div>
+                  ) : isParticipantsError ? (
+                    <ErrorState
+                      title="Unable to load participants"
+                      message={getUserFriendlyErrorMessage(participantsError)}
+                      retrying={isParticipantsFetching}
+                      onRetry={() => refetchParticipants()}
+                    />
+                  ) : directoryItems.length === 0 ? (
                     <p className="py-6 text-center text-[12px] text-ff-ink-muted">
-                      No matching participants on this page
+                      No participants match your search
                     </p>
                   ) : (
-                    filteredParticipants.map((participant) => {
-                      const isChecked =
+                    directoryItems.map((participant) => {
+                      const isSelected =
                         activeParticipant?.toLowerCase() ===
                         participant.name.toLowerCase();
                       return (
                         <button
-                          key={participant.id}
+                          key={participant.name}
                           type="button"
+                          role="radio"
+                          aria-checked={isSelected}
                           onClick={() => {
-                            onSelectParticipant(isChecked ? null : participant.name);
+                            onSelectParticipant(isSelected ? null : participant.name);
                           }}
                           className={cn(
                             "ff-motion-control flex w-full items-center justify-between gap-2 rounded-ff-sm px-2 py-1.5 text-left",
-                            isChecked
+                            isSelected
                               ? "bg-ff-brand-tint/70 text-ff-heading"
                               : "hover:bg-ff-hover"
                           )}
@@ -249,9 +303,14 @@ export function FiltersPopover({
                               size="sm"
                             />
                             <div className="min-w-0">
-                              <p className="truncate text-[12px] font-medium text-ff-heading">
-                                {participant.name}
-                              </p>
+                              <div className="flex items-center gap-1.5">
+                                <p className="truncate text-[12px] font-medium text-ff-heading">
+                                  {participant.name}
+                                </p>
+                                <span className="shrink-0 text-[10px] text-ff-ink-muted ff-tabular-time">
+                                  ({participant.meeting_count})
+                                </span>
+                              </div>
                               {participant.email ? (
                                 <p className="truncate text-[11px] text-ff-ink-muted">
                                   {participant.email}
@@ -262,32 +321,57 @@ export function FiltersPopover({
                           <span
                             aria-hidden="true"
                             className={cn(
-                              "h-3.5 w-3.5 shrink-0 rounded-[3px] border",
-                              isChecked
-                                ? "border-ff-brand bg-ff-brand"
+                              "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+                              isSelected
+                                ? "border-ff-brand bg-ff-brand text-white"
                                 : "border-ff-border-strong bg-ff-input"
                             )}
-                          />
+                          >
+                            {isSelected ? <Check className="h-2.5 w-2.5" /> : null}
+                          </span>
                         </button>
                       );
                     })
                   )}
                 </div>
                 <p className="mt-2 border-t border-ff-border-subtle pt-2 text-[11px] text-ff-ink-muted">
-                  Filters full backend database by single selected participant; Phase 13 adds full participant directory search.
+                  Single-participant SQLite lookup ({directoryData?.total ?? 0} unique speakers).
                 </p>
               </div>
             ) : null}
 
             {activeCategory === "date-range" ? (
               <div className="space-y-1">
+                <p className="mb-1.5 px-1 text-[11px] text-ff-ink-muted">
+                  Inclusive UTC calendar dates
+                </p>
                 {(
                   [
                     { key: "any", label: "Any Time", from: null, to: null },
-                    { key: "today", label: "Today", from: todayIso(), to: todayIso() },
-                    { key: "7d", label: "Last 7 Days", from: isoDaysAgo(7), to: null },
-                    { key: "14d", label: "Last 14 Days", from: isoDaysAgo(14), to: null },
-                    { key: "30d", label: "Last 30 Days", from: isoDaysAgo(30), to: null },
+                    {
+                      key: "today",
+                      label: "Today",
+                      from: utcDaysAgoIso(0),
+                      to: utcDaysAgoIso(0),
+                    },
+                    {
+                      key: "7d",
+                      label: "Last 7 Days",
+                      from: utcDaysAgoIso(6),
+                      to: utcDaysAgoIso(0),
+                    },
+                    {
+                      key: "14d",
+                      label: "Last 14 Days",
+                      from: utcDaysAgoIso(13),
+                      to: utcDaysAgoIso(0),
+                    },
+                    {
+                      key: "30d",
+                      label: "Last 30 Days",
+                      from: utcDaysAgoIso(29),
+                      to: utcDaysAgoIso(0),
+                    },
                   ] as const
                 ).map((preset) => {
                   const selected = !customExpanded && activePreset === preset.key;
@@ -295,8 +379,11 @@ export function FiltersPopover({
                     <button
                       key={preset.key}
                       type="button"
+                      role="radio"
+                      aria-checked={selected}
                       onClick={() => {
                         setCustomExpanded(false);
+                        setDateValidationError(null);
                         onSelectDateRange(preset.from, preset.to);
                       }}
                       className="ff-motion-control flex w-full items-center justify-between rounded-ff-sm px-2.5 py-2 text-left text-[12px] text-ff-ink hover:bg-ff-hover hover:text-ff-heading"
@@ -318,7 +405,11 @@ export function FiltersPopover({
                 <div className="mt-2 border-t border-ff-border-subtle pt-2">
                   <button
                     type="button"
-                    onClick={() => setCustomExpanded((prev) => !prev)}
+                    aria-expanded={customExpanded}
+                    onClick={() => {
+                      setDateValidationError(null);
+                      setCustomExpanded((prev) => !prev);
+                    }}
                     className="ff-motion-control flex w-full items-center justify-between rounded-ff-sm px-2.5 py-2 text-left text-[12px] font-medium text-ff-ink hover:bg-ff-hover hover:text-ff-heading"
                   >
                     <span>Custom Date Range</span>
@@ -326,43 +417,65 @@ export function FiltersPopover({
                   </button>
 
                   {customExpanded ? (
-                    <div className="mt-2 space-y-2 rounded-ff-sm border border-ff-border bg-ff-surface p-2.5">
+                    <div className="mt-2 space-y-2.5 rounded-ff-sm border border-ff-border bg-ff-surface p-2.5">
                       <div className="grid grid-cols-2 gap-2">
                         <div>
-                          <label htmlFor="filter-date-from" className="ff-meta block mb-1">
-                            From
+                          <label htmlFor="filter-date-from" className="ff-meta mb-1 block">
+                            From (UTC)
                           </label>
                           <Input
                             id="filter-date-from"
                             type="date"
                             value={customFrom}
-                            onChange={(e) => setCustomFrom(e.target.value)}
+                            error={Boolean(dateValidationError)}
+                            onChange={(e) => {
+                              setCustomFrom(e.target.value);
+                              setDateValidationError(null);
+                            }}
                             className="h-8 px-2 text-[11px]"
                           />
                         </div>
                         <div>
-                          <label htmlFor="filter-date-to" className="ff-meta block mb-1">
-                            To
+                          <label htmlFor="filter-date-to" className="ff-meta mb-1 block">
+                            To (UTC)
                           </label>
                           <Input
                             id="filter-date-to"
                             type="date"
                             value={customTo}
-                            onChange={(e) => setCustomTo(e.target.value)}
+                            error={Boolean(dateValidationError)}
+                            onChange={(e) => {
+                              setCustomTo(e.target.value);
+                              setDateValidationError(null);
+                            }}
                             className="h-8 px-2 text-[11px]"
                           />
                         </div>
                       </div>
-                      <Button
-                        variant="primary"
-                        size="sm"
-                        className="w-full"
-                        onClick={() => {
-                          onSelectDateRange(customFrom || null, customTo || null);
-                        }}
-                      >
-                        Apply Date Range
-                      </Button>
+                      <FieldError message={dateValidationError} />
+                      <div className="flex items-center gap-2">
+                        <Button
+                          variant="secondary"
+                          size="sm"
+                          className="flex-1"
+                          onClick={() => {
+                            setCustomFrom("");
+                            setCustomTo("");
+                            setDateValidationError(null);
+                            onSelectDateRange(null, null);
+                          }}
+                        >
+                          Clear range
+                        </Button>
+                        <Button
+                          variant="primary"
+                          size="sm"
+                          className="flex-1"
+                          onClick={handleApplyCustomDateRange}
+                        >
+                          Apply Date Range
+                        </Button>
+                      </div>
                     </div>
                   ) : null}
                 </div>
@@ -372,40 +485,51 @@ export function FiltersPopover({
             {activeCategory === "captured-from" ? (
               <div className="space-y-1.5">
                 <p className="mb-2 text-[11px] font-medium text-ff-ink-muted">
-                  Filter by persisted SQLite meeting source
+                  Filter by persisted SQLite source (live bots/calendar omitted)
                 </p>
-                {(
-                  [
-                    { value: null, label: "All Sources" },
-                    { value: "uploaded" as const, label: "Uploaded Transcripts (.txt / .vtt)" },
-                    { value: "manual" as const, label: "Manual Notes" },
-                    { value: "seeded" as const, label: "Seeded Workspace Samples" },
-                  ]
-                ).map((item) => {
-                  const selected = (activeSource ?? null) === item.value;
-                  return (
-                    <button
-                      key={item.label}
-                      type="button"
-                      onClick={() => onSelectSource(item.value)}
-                      className={cn(
-                        "ff-motion-control flex w-full items-center justify-between rounded-ff-sm px-2.5 py-2 text-left text-[12px]",
-                        selected
-                          ? "bg-ff-brand-tint text-ff-brand-ink font-medium"
-                          : "text-ff-ink hover:bg-ff-hover hover:text-ff-heading"
-                      )}
-                    >
-                      <span>{item.label}</span>
-                      <span
-                        aria-hidden="true"
+                {!showCapturedFromSourceFilter ? (
+                  <div className="rounded-ff-sm border border-ff-border bg-ff-surface p-3 text-[12px] text-ff-ink-secondary">
+                    Already viewing <span className="font-medium text-ff-heading">Uploads</span>. Switch to{" "}
+                    <span className="font-medium text-ff-heading">All Meetings</span> to compare Manual Notes and Seeded samples.
+                  </div>
+                ) : (
+                  (
+                    [
+                      { value: null, label: "All Sources" },
+                      { value: "uploaded" as const, label: "Uploaded Transcripts (.txt / .vtt)" },
+                      { value: "manual" as const, label: "Manual Notes" },
+                      { value: "seeded" as const, label: "Seeded Workspace Samples" },
+                    ]
+                  ).map((item) => {
+                    const selected = (activeSource ?? null) === item.value;
+                    return (
+                      <button
+                        key={item.label}
+                        type="button"
+                        role="radio"
+                        aria-checked={selected}
+                        onClick={() => onSelectSource(item.value)}
                         className={cn(
-                          "h-3.5 w-3.5 rounded-full border-2",
-                          selected ? "border-ff-brand bg-ff-brand" : "border-ff-border-strong"
+                          "ff-motion-control flex w-full items-center justify-between rounded-ff-sm px-2.5 py-2 text-left text-[12px]",
+                          selected
+                            ? "bg-ff-brand-tint text-ff-brand-ink font-medium"
+                            : "text-ff-ink hover:bg-ff-hover hover:text-ff-heading"
                         )}
-                      />
-                    </button>
-                  );
-                })}
+                      >
+                        <span>{item.label}</span>
+                        <span
+                          aria-hidden="true"
+                          className={cn(
+                            "h-3.5 w-3.5 rounded-full border-2",
+                            selected
+                              ? "border-ff-brand bg-ff-brand"
+                              : "border-ff-border-strong"
+                          )}
+                        />
+                      </button>
+                    );
+                  })
+                )}
               </div>
             ) : null}
 
@@ -425,11 +549,11 @@ export function FiltersPopover({
                       ? "Host ownership filtering is unavailable because this single-user demo workspace does not track multi-user host accounts."
                       : activeCategory === "privacy"
                         ? "Visibility and team sharing ACLs are unavailable in the single-workspace assignment schema."
-                        : "Duration range filtering is not exposed on the backend list endpoint and is postponed cleanly."}
+                        : "Duration range filtering is not exposed on the backend list endpoint and remains unavailable."}
                   </p>
                 </div>
                 <p className="mt-4 text-[11px] text-ff-ink-muted">
-                  Use Participants, Date Range, or Captured From for backend-verified queries.
+                  Use Participants, Date Range, or Captured From for database-backed queries.
                 </p>
               </div>
             ) : null}

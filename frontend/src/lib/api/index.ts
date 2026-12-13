@@ -11,6 +11,7 @@ export {
 export {
   getMeetingDetail,
   listMeetings,
+  listParticipantsDirectory,
   meetingQueryKeys,
 } from "./meetings";
 

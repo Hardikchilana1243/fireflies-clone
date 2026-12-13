@@ -130,6 +130,19 @@ export interface MeetingsListParams {
   page_size?: number;
 }
 
+export interface ParticipantDirectoryItem {
+  name: string;
+  email: string | null;
+  role: string | null;
+  avatar_color: string | null;
+  meeting_count: number;
+}
+
+export interface ParticipantDirectoryResponse {
+  items: ParticipantDirectoryItem[];
+  total: number;
+}
+
 export interface ApiValidationIssue {
   type?: string;
   loc: Array<string | number>;

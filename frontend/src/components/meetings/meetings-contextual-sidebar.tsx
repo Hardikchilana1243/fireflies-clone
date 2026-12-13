@@ -45,8 +45,8 @@ const LIBRARY_SCOPE_ITEMS: LibraryScopeItem[] = [
   {
     id: "uploaded",
     label: "Uploads",
-    href: "/meetings?source=uploaded",
-    scopeMatch: null,
+    href: "/meetings?scope=uploads",
+    scopeMatch: "uploads",
     sourceMatch: "uploaded",
     badge: "NEW",
     icon: "uploaded",
@@ -101,11 +101,11 @@ function ContextualSidebarInner() {
         <div className="space-y-1">
           {visibleScopes.map((item) => {
             const isActive =
-              item.scopeMatch !== null
-                ? activeScope === item.scopeMatch
-                : item.sourceMatch !== null
-                  ? activeSource === item.sourceMatch && !activeScope
-                  : !activeSource && !activeScope;
+              item.id === "uploaded"
+                ? activeScope === "uploads" || (activeSource === "uploaded" && !activeScope)
+                : item.scopeMatch !== null
+                  ? activeScope === item.scopeMatch
+                  : !activeScope && activeSource !== "uploaded";
 
             return (
               <Link

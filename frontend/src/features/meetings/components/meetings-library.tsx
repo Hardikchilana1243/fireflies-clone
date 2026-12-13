@@ -4,6 +4,7 @@ import * as React from "react";
 import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import {
+  AlertCircle,
   Bot,
   ChevronLeft,
   ChevronRight,
@@ -33,7 +34,7 @@ import {
   TabsTrigger,
   Tooltip,
 } from "@/components/ui";
-import { useMeetingsList } from "../hooks/use-meetings";
+import { useDebouncedValue, useMeetingsList } from "../hooks/use-meetings";
 import { formatSourceLabel, groupMeetingsByDate } from "../utils/format-meeting";
 import { AskFredPanel } from "./ask-fred-panel";
 import { FiltersPopover } from "./filters-popover";
@@ -43,10 +44,22 @@ import { MeetingsLoadingState } from "./meetings-loading-state";
 
 const ALLOWED_SOURCES = new Set<MeetingSource>(["seeded", "manual", "uploaded"]);
 const DEFAULT_PAGE_SIZE = 20;
+const ISO_DATE_RE = /^\d{4}-\d{2}-\d{2}$/;
+
+function isValidIsoCalendarDate(value: string | null): value is string {
+  if (!value || !ISO_DATE_RE.test(value)) return false;
+  const [y, m, d] = value.split("-").map(Number);
+  const parsed = new Date(Date.UTC(y, m - 1, d));
+  return (
+    parsed.getUTCFullYear() === y &&
+    parsed.getUTCMonth() === m - 1 &&
+    parsed.getUTCDate() === d
+  );
+}
 
 interface LocalLibrarySearchProps {
   initialQuery: string;
-  onApplySearch: (nextQuery: string | null) => void;
+  onApplySearch: (nextQuery: string | null, historyMode: "push" | "replace") => void;
 }
 
 function LocalLibrarySearchControl({
@@ -56,6 +69,17 @@ function LocalLibrarySearchControl({
   const [open, setOpen] = React.useState(Boolean(initialQuery));
   const [value, setValue] = React.useState(initialQuery);
   const inputRef = React.useRef<HTMLInputElement>(null);
+  const debouncedValue = useDebouncedValue(value, 300);
+
+  // Sync debounced typing cleanly via router.replace without creating excessive browser history
+  React.useEffect(() => {
+    if (!open) return;
+    const normalizedInput = debouncedValue.trim();
+    const normalizedInitial = initialQuery.trim();
+    if (normalizedInput !== normalizedInitial) {
+      onApplySearch(normalizedInput || null, "replace");
+    }
+  }, [debouncedValue, initialQuery, onApplySearch, open]);
 
   if (!open) {
     return (
@@ -80,7 +104,7 @@ function LocalLibrarySearchControl({
       aria-label="Filter library by meeting title"
       onSubmit={(event) => {
         event.preventDefault();
-        onApplySearch(value.trim() || null);
+        onApplySearch(value.trim() || null, "push");
       }}
       className="flex items-center gap-1"
     >
@@ -89,7 +113,7 @@ function LocalLibrarySearchControl({
         aria-label="Filter meetings by title"
         value={value}
         onValueChange={setValue}
-        onClear={() => onApplySearch(null)}
+        onClear={() => onApplySearch(null, "push")}
         placeholder="Filter by title..."
         className="h-[32px] w-[200px] text-[12px]"
       />
@@ -100,7 +124,7 @@ function LocalLibrarySearchControl({
         onClick={() => {
           setOpen(false);
           if (initialQuery) {
-            onApplySearch(null);
+            onApplySearch(null, "push");
           }
         }}
       >
@@ -110,61 +134,83 @@ function LocalLibrarySearchControl({
   );
 }
 
-/** Database-backed four-region Fireflies Meetings Library connecting to `GET /api/v1/meetings`. */
+/** Database-backed four-region Fireflies Meetings Library synchronized cleanly with URL search parameters. */
 export function MeetingsLibrary() {
   const router = useRouter();
   const searchParams = useSearchParams();
 
+  // Safely normalize & parse all URL query parameters
+  const rawScope = searchParams.get("scope");
+  const activeScope =
+    rawScope === "mine" || rawScope === "voice-agents" || rawScope === "uploads"
+      ? rawScope
+      : undefined;
+
   const rawSource = searchParams.get("source");
-  const activeSource: MeetingSource | undefined =
+  const urlSource: MeetingSource | undefined =
     rawSource && ALLOWED_SOURCES.has(rawSource as MeetingSource)
       ? (rawSource as MeetingSource)
       : undefined;
+  const effectiveSource: MeetingSource | undefined =
+    activeScope === "uploads" ? "uploaded" : urlSource;
 
-  const activeScope = searchParams.get("scope");
+  const rawTab = searchParams.get("tab");
+  const mineTab: "hosted" | "shared" = rawTab === "shared" ? "shared" : "hosted";
+
   const activeSearch = searchParams.get("search")?.trim() || undefined;
   const activeParticipant = searchParams.get("participant")?.trim() || undefined;
-  const activeDateFrom = searchParams.get("date_from")?.trim() || undefined;
-  const activeDateTo = searchParams.get("date_to")?.trim() || undefined;
+
+  const rawDateFrom = searchParams.get("date_from");
+  const rawDateTo = searchParams.get("date_to");
+  const validDateFrom = isValidIsoCalendarDate(rawDateFrom) ? rawDateFrom : undefined;
+  const validDateTo = isValidIsoCalendarDate(rawDateTo) ? rawDateTo : undefined;
+  const hasInvalidDateOrder = Boolean(
+    validDateFrom && validDateTo && validDateFrom > validDateTo
+  );
+
+  const rawSort = searchParams.get("sort");
+  const sortOrder: MeetingSort = rawSort === "oldest" ? "oldest" : "newest";
 
   const rawPage = Number.parseInt(searchParams.get("page") ?? "1", 10);
   const currentPage = Number.isFinite(rawPage) && rawPage >= 1 ? rawPage : 1;
 
-  const [sortOrder, setSortOrder] = React.useState<MeetingSort>("newest");
-  const [mineTab, setMineTab] = React.useState<"hosted" | "shared">("hosted");
   const [selectedIds, setSelectedIds] = React.useState<Set<number>>(() => new Set());
   const [detailsMeeting, setDetailsMeeting] = React.useState<MeetingListItem | null>(null);
   const [askFredOpen, setAskFredOpen] = React.useState(true);
 
+  const isVoiceAgentScope = activeScope === "voice-agents";
+  const isSharedDemoEmpty = activeScope === "mine" && mineTab === "shared";
+
   const queryFilters: MeetingsListParams = {
     search: activeSearch,
     participant: activeParticipant,
-    source: activeSource,
-    date_from: activeDateFrom,
-    date_to: activeDateTo,
+    source: effectiveSource,
+    date_from: hasInvalidDateOrder ? undefined : validDateFrom,
+    date_to: hasInvalidDateOrder ? undefined : validDateTo,
     sort: sortOrder,
     page: currentPage,
     page_size: DEFAULT_PAGE_SIZE,
   };
 
-  const isVoiceAgentScope = activeScope === "voice-agents";
-  const isSharedDemoEmpty = activeScope === "mine" && mineTab === "shared";
-
-  const { data, isPending, isFetching, isError, error, refetch } =
-    useMeetingsList(queryFilters);
+  const { data, isPending, isFetching, isError, error, refetch } = useMeetingsList(
+    queryFilters,
+    { enabled: !isVoiceAgentScope && !isSharedDemoEmpty && !hasInvalidDateOrder }
+  );
 
   const items = React.useMemo(() => data?.items ?? [], [data?.items]);
   const total = data?.total ?? 0;
   const totalPages = data?.total_pages ?? 0;
+  const isPageOutOfRange = total > 0 && totalPages > 0 && currentPage > totalPages;
+
   const hasFilters = Boolean(
-    activeSource || activeSearch || activeParticipant || activeDateFrom || activeDateTo
+    urlSource ||
+      activeSearch ||
+      activeParticipant ||
+      validDateFrom ||
+      validDateTo
   );
 
   const groups = React.useMemo(() => groupMeetingsByDate(items), [items]);
-  const availableParticipants = React.useMemo(
-    () => items.flatMap((meeting) => meeting.participants),
-    [items]
-  );
 
   const handleToggleSelected = (meetingId: number, isChecked: boolean) => {
     setSelectedIds((prev) => {
@@ -178,20 +224,31 @@ export function MeetingsLibrary() {
     });
   };
 
-  const updateQueryParam = (updates: Record<string, string | null>) => {
-    const params = new URLSearchParams(searchParams.toString());
-    for (const [key, value] of Object.entries(updates)) {
-      if (value === null || value === "") {
-        params.delete(key);
-      } else {
-        params.set(key, value);
+  const updateQueryParam = React.useCallback(
+    (
+      updates: Record<string, string | null>,
+      mode: "push" | "replace" = "push"
+    ) => {
+      const params = new URLSearchParams(searchParams.toString());
+      for (const [key, value] of Object.entries(updates)) {
+        if (value === null || value === "") {
+          params.delete(key);
+        } else {
+          params.set(key, value);
+        }
       }
-    }
-    const qs = params.toString();
-    router.push(qs ? `/meetings?${qs}` : "/meetings");
-  };
+      const qs = params.toString();
+      const target = qs ? `/meetings?${qs}` : "/meetings";
+      if (mode === "replace") {
+        router.replace(target);
+      } else {
+        router.push(target);
+      }
+    },
+    [router, searchParams]
+  );
 
-  const clearAllBackendFilters = () => {
+  const clearAllFiltersPreservingSection = () => {
     updateQueryParam({
       source: null,
       search: null,
@@ -209,12 +266,12 @@ export function MeetingsLibrary() {
         : "Hosted by me"
       : activeScope === "voice-agents"
         ? "Voice Agent Meetings"
-        : activeSource === "uploaded"
+        : activeScope === "uploads" || effectiveSource === "uploaded"
           ? "Uploads"
           : "All Meetings";
 
-  const rangeStart = total === 0 ? 0 : (currentPage - 1) * DEFAULT_PAGE_SIZE + 1;
-  const rangeEnd = Math.min(total, currentPage * DEFAULT_PAGE_SIZE);
+  const rangeStart = total === 0 || isPageOutOfRange ? 0 : (currentPage - 1) * DEFAULT_PAGE_SIZE + 1;
+  const rangeEnd = isPageOutOfRange ? 0 : Math.min(total, currentPage * DEFAULT_PAGE_SIZE);
 
   return (
     <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -229,7 +286,12 @@ export function MeetingsLibrary() {
             {activeScope === "mine" ? (
               <Tabs
                 value={mineTab}
-                onValueChange={(value) => setMineTab(value as "hosted" | "shared")}
+                onValueChange={(value) =>
+                  updateQueryParam({
+                    tab: value === "shared" ? "shared" : null,
+                    page: null,
+                  })
+                }
               >
                 <TabsList variant="segmented" aria-label="My Meetings ownership view">
                   <TabsTrigger value="hosted" variant="segmented">
@@ -245,10 +307,10 @@ export function MeetingsLibrary() {
             <Tabs
               value={sortOrder}
               onValueChange={(value) => {
-                setSortOrder(value as MeetingSort);
-                if (currentPage !== 1) {
-                  updateQueryParam({ page: null });
-                }
+                updateQueryParam({
+                  sort: value === "oldest" ? "oldest" : null,
+                  page: null,
+                });
               }}
             >
               <TabsList variant="segmented" aria-label="Sort meetings by recency">
@@ -262,27 +324,27 @@ export function MeetingsLibrary() {
             </Tabs>
 
             <FiltersPopover
-              availableParticipants={availableParticipants}
               activeParticipant={activeParticipant}
-              activeSource={activeSource}
-              activeDateFrom={activeDateFrom}
-              activeDateTo={activeDateTo}
+              activeSource={urlSource}
+              showCapturedFromSourceFilter={activeScope !== "uploads"}
+              activeDateFrom={validDateFrom}
+              activeDateTo={validDateTo}
               onSelectParticipant={(name) =>
                 updateQueryParam({ participant: name, page: null })
               }
               onSelectSource={(source) =>
-                updateQueryParam({ source, scope: null, page: null })
+                updateQueryParam({ source, page: null })
               }
               onSelectDateRange={(from, to) =>
                 updateQueryParam({ date_from: from, date_to: to, page: null })
               }
-              onClearAll={clearAllBackendFilters}
+              onClearAll={clearAllFiltersPreservingSection}
             />
 
-            {activeSource ? (
+            {urlSource && activeScope !== "uploads" ? (
               <FilterChip
                 prefix="Source"
-                label={formatSourceLabel(activeSource)}
+                label={formatSourceLabel(urlSource)}
                 onRemove={() => updateQueryParam({ source: null, page: null })}
               />
             ) : null}
@@ -303,10 +365,10 @@ export function MeetingsLibrary() {
               />
             ) : null}
 
-            {activeDateFrom || activeDateTo ? (
+            {validDateFrom || validDateTo ? (
               <FilterChip
                 prefix="Date"
-                label={`${activeDateFrom ?? "Start"} → ${activeDateTo ?? "Today"}`}
+                label={`${validDateFrom ?? "Start"} → ${validDateTo ?? "Today"}`}
                 onRemove={() =>
                   updateQueryParam({ date_from: null, date_to: null, page: null })
                 }
@@ -324,8 +386,8 @@ export function MeetingsLibrary() {
             <LocalLibrarySearchControl
               key={activeSearch ?? "__empty__"}
               initialQuery={activeSearch ?? ""}
-              onApplySearch={(nextSearch) =>
-                updateQueryParam({ search: nextSearch, page: null })
+              onApplySearch={(nextSearch, mode) =>
+                updateQueryParam({ search: nextSearch, page: null }, mode)
               }
             />
 
@@ -363,6 +425,28 @@ export function MeetingsLibrary() {
           </div>
         ) : null}
 
+        {/* Safe Validation Recovery if URL contains inverted date_from > date_to */}
+        {hasInvalidDateOrder ? (
+          <div
+            role="alert"
+            className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-ff-md border border-ff-danger/40 bg-ff-danger-tint px-4 py-3 text-[13px] text-ff-heading"
+          >
+            <div className="flex items-center gap-2">
+              <AlertCircle className="h-4 w-4 shrink-0 text-ff-danger" aria-hidden="true" />
+              <span>
+                Start date ({validDateFrom}) cannot be later than end date ({validDateTo}).
+              </span>
+            </div>
+            <Button
+              variant="secondary"
+              size="sm"
+              onClick={() => updateQueryParam({ date_from: null, date_to: null, page: null })}
+            >
+              Reset date range
+            </Button>
+          </div>
+        ) : null}
+
         {/* Main Content Body */}
         <div className="mt-4">
           {isVoiceAgentScope ? (
@@ -387,13 +471,13 @@ export function MeetingsLibrary() {
                 <Button
                   variant="secondary"
                   size="sm"
-                  onClick={() => setMineTab("hosted")}
+                  onClick={() => updateQueryParam({ tab: null })}
                 >
                   View Hosted by me
                 </Button>
               }
             />
-          ) : isPending ? (
+          ) : hasInvalidDateOrder ? null : isPending ? (
             <MeetingsLoadingState />
           ) : isError ? (
             <ErrorState
@@ -402,18 +486,35 @@ export function MeetingsLibrary() {
               retrying={isFetching}
               onRetry={() => refetch()}
             />
+          ) : isPageOutOfRange ? (
+            <EmptyState
+              icon={<FolderOpen className="h-5 w-5" />}
+              title={`Page ${currentPage} has no results`}
+              description={`There are ${total} matching meetings across ${totalPages} ${totalPages === 1 ? "page" : "pages"}.`}
+              action={
+                <Button
+                  variant="primary"
+                  size="sm"
+                  onClick={() => updateQueryParam({ page: null })}
+                >
+                  Return to Page 1
+                </Button>
+              }
+            />
           ) : items.length === 0 ? (
-            hasFilters ? (
+            hasFilters || activeScope === "uploads" ? (
               <EmptyState
                 icon={<FolderOpen className="h-5 w-5" />}
                 title="No meetings match these filters"
                 description="Try clearing active source, participant, date, or title search filters to view all meetings."
                 action={
-                  <Link href="/meetings">
-                    <Button variant="secondary" size="sm">
-                      Clear all filters
-                    </Button>
-                  </Link>
+                  <Button
+                    variant="secondary"
+                    size="sm"
+                    onClick={clearAllFiltersPreservingSection}
+                  >
+                    Clear all filters
+                  </Button>
                 }
               />
             ) : (
