@@ -68,7 +68,7 @@ test.describe("Phase 12 Real Database-Backed Meetings Library", () => {
     await expect(page.getByRole("tab", { name: "Date Range" })).toBeVisible();
     await saveLibraryScreenshot(page, "library-filters-participants.png");
     await page.getByRole("tab", { name: "Date Range" }).click();
-    await expect(page.getByRole("button", { name: "Last 7 Days" })).toBeVisible();
+    await expect(page.getByRole("radio", { name: "Last 7 Days" })).toBeVisible();
     await saveLibraryScreenshot(page, "library-filters-daterange.png");
     await page.getByRole("tab", { name: "Hosted by" }).click();
     await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
