@@ -1,6 +1,6 @@
 # Fireflies.ai Interaction, Animation & Micro-Interaction Reference
 
-> **Measurement Note:** Fireflies KB screen-recording GIFs play at `50ms/frame` (`20 fps`), capturing full user flows (`9s–50s`), which shows state transitions and spatial motion clearly while individual CSS `transition-duration` and `cubic-bezier(...)` curves cannot be read from static images without authenticated DevTools access. Accordingly, movement/opacity/layout observations are marked `[Verified visual]`/`[Confirmed doc text]`, and exact CSS timing values are marked `[Provisional for Phase 10B/10C]`—calibrated to crisp, restrained SaaS timings (no bounce springs, no heavy gradients, no exaggerated page wipes).
+> **Measurement Note (Updated Phase 10C):** WebCodecs `ImageDecoder` analysis on the 8 official Fireflies KB screen-recording GIFs (`notebook_03.gif`, `07`, `16`, `22`, `23`, `notepad_02.gif`, `summaries_16.gif`, `17`) confirmed a uniform **20 FPS (`50ms/frame`)** frame rate with UI transitions settling in **1–5 frames (`50ms–250ms`)**. Individual CSS `transition-duration` and `cubic-bezier(...)` curves cannot be extracted from recordings without authenticated DevTools access, so movement/opacity/layout behaviors remain `[Verified visual]`/`[Confirmed doc text]`, while Section 6 CSS tokens (`--ff-duration-fast: 120ms`, `--ff-duration-normal: 150ms`, `--ff-duration-medium: 200ms`, `--ff-duration-slow: 250ms`, `--ff-ease-*`) are implemented in `tokens.css` and `motion.css` (see [MOTION_SYSTEM.md](MOTION_SYSTEM.md)).
 
 ---
 

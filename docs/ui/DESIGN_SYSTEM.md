@@ -13,7 +13,8 @@ This specification defines the centralized visual tokens, typography hierarchy, 
 - **Sampled:** Exact hex colors pixel-sampled directly from official 2026 (`notebook_02.png`, `notebook_15.png`, `notebook_17.png`, `notepad_03.png`, `notepad_04.png`) and 2025 supplement (`search_07.png`) Fireflies PNG screenshots.
 - **Estimated:** Layout dimensions, spacing rhythm, and typography sizes visually estimated from `1920px` reference screenshots.
 - **Proposed:** Accessible supporting hover, disabled, warning/success, and keyword-search highlight tokens where static images did not expose those states.
-- **Font Loading:** Targets `"Inter"` with offline-safe system UI fallbacks (`ui-sans-serif, system-ui, -apple-system, ...`) and zero build-time Google Fonts network requests.
+- **Font Loading:** Bundles `@fontsource-variable/inter` (`"Inter Variable"`, SIL Open Font License 1.1) locally via `frontend/src/app/layout.tsx` with system UI fallbacks (`ui-sans-serif, system-ui, -apple-system, ...`) and zero runtime/build-time Google Fonts network requests. Verified in Chromium via `document.fonts.check()` (Phase 10C).
+- **Motion Tokens & Presets:** Section 6 of `tokens.css` plus `frontend/src/styles/motion.css` are specified in [MOTION_SYSTEM.md](MOTION_SYSTEM.md).
 
 ---
 
@@ -111,3 +112,4 @@ Base scale (`[Estimated]`): `2px`, `4px`, `6px`, `8px`, `12px`, `16px`, `20px`, 
 
 - **Internal Route:** `/dev/design-system` (`frontend/src/app/dev/design-system/page.tsx`)
 - **Production Guard:** Calls Next.js `notFound()` when `process.env.NODE_ENV === "production"`, remaining strictly a development inspection tool.
+- **Typography Layering (Phase 10C):** `typography.css` rules sit inside `@layer components` so Tailwind color utilities (e.g., `text-ff-active-line`) cleanly override default text colors.

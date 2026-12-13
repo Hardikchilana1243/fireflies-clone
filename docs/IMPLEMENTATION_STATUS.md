@@ -18,7 +18,8 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 | Phase 9 | Final Backend Audit, Hardening & Frontend Readiness | Completed | ASGI `RequestBodyLimitMiddleware` (3 MB cap + CORS on `413`), participant removal policy & `docs/API.md` alignment, intelligence single-word decision safeguard, fresh-venv install + migration/seed verification, `docs/FRONTEND_API_CONTRACT.md`, `docs/DEPLOYMENT.md`, `docs/ACCEPTANCE_MATRIX.md`, E2E lifecycle & regression suites verified (113 backend tests + frontend lint/typecheck/build passing). |
 | Phase 10A | Fireflies.ai Visual Research & Interaction Analysis | Completed | Inspected 6 official Fireflies KB/demo pages + 31 PNG/GIF assets (`2026` baseline), sampled pixel hex palette, analyzed layout proportions, animations, route plan, and API-to-UI mapping across `docs/ui/*` and `docs/UI_REFERENCE.md`. |
 | Phase 10B | Fireflies Design System & Frontend Foundations | Completed | Centralized CSS tokens (`tokens.css`), compact typography (`typography.css`), accessibility & responsive base (`base.css`), Tailwind v4 `@theme inline` bridge (`globals.css`), offline-safe `Inter` fallback, internal `/dev/design-system` preview (disabled in prod), [docs/ui/DESIGN_SYSTEM.md](ui/DESIGN_SYSTEM.md), and frontend checks verified. |
-| Phases 10C–24 | Motion System, Reusable Components, Fireflies UI & Deployment | Pending | Phase 10C motion system & transitions next. |
+| Phase 10C | Fireflies Motion System, Font Fidelity & Visual Verification | Completed | Bundled local `@fontsource-variable/inter` (SIL OFL 1.1) verified via `document.fonts.check()`, installed `@playwright/test` + Chromium (`headless_shell`), calibrated 20 FPS (`50ms/frame`) GIF burst windows (`50–250ms`), added Section 6 motion tokens (`tokens.css`) and `.ff-motion-*` presets (`motion.css`) with `data-state` & `prefers-reduced-motion`, built `/dev/motion` preview (`404` in prod), fixed `@layer components` typography override, documented [docs/ui/MOTION_SYSTEM.md](ui/MOTION_SYSTEM.md) + Permanent Visual Acceptance Gate, and verified 3/3 Playwright tests + visual screenshots cleanly. |
+| Phases 10D–24 | Reusable Fireflies UI Components, Workspace Screens & Deployment | Pending | Phase 10D reusable production UI primitives next. |
 
 ---
 
@@ -128,4 +129,16 @@ Tracks progress across the 25 incremental development phases (Phase 0 through Ph
 - [x] Internal `/dev/design-system` preview route created (`notFound()` in production builds) while preserving `/`.
 - [x] [docs/ui/DESIGN_SYSTEM.md](ui/DESIGN_SYSTEM.md) created; `docs/UI_REFERENCE.md` and `docs/IMPLEMENTATION_STATUS.md` updated.
 - [x] `npm run lint`, `npm run typecheck`, `npm run build`, and live dev/prod route checks verified.
-- [ ] Centralized motion durations & easing curves (`tokens.css` section 6 / `motion.css`, Phase 10C next).
+- [x] Centralized motion durations & easing curves (`tokens.css` section 6 / `motion.css`, completed in Phase 10C).
+
+## Phase 10C Verification Checklist
+
+- [x] Bundled local `@fontsource-variable/inter` (`"Inter Variable"`, SIL Open Font License 1.1) with zero remote Google Fonts requests and verified via `document.fonts.check('14px "Inter Variable"')` + loaded `FontFaceSet` in Chromium.
+- [x] Installed `@playwright/test` + Playwright Chromium headless shell inside `frontend/` with `playwright.config.ts` and `frontend/tests/e2e/design-and-motion.spec.ts` (`npm run test:e2e`).
+- [x] Measured 8 official Phase 10A Fireflies `.gif` recordings via WebCodecs `ImageDecoder` (`20 FPS` = `50ms/frame`; UI state changes settling in `1–5` frames = `50ms–250ms`).
+- [x] Added Section 6 motion tokens (`--ff-duration-instant/fast/normal/medium/slow`, `--ff-ease-standard/enter/exit/panel`, `--ff-tooltip-delay`) in `frontend/src/styles/tokens.css` and `.ff-motion-*` CSS presets in `frontend/src/styles/motion.css` supporting `data-state="open|closed"` / `expanded|collapsed`, `@media (prefers-reduced-motion: reduce)`, and zero `transition: all`.
+- [x] Wrapped `frontend/src/styles/typography.css` inside `@layer components` so active transcript ink utilities (`.text-ff-active-line` `#C11574`) cleanly override default body text ink.
+- [x] Built interactive `/dev/motion` preview route (`notFound()` in production) and inspected Playwright screenshots across `/dev/design-system` (`1920x1080`, `1440x900`) and `/dev/motion` interactive states outside Git tracking.
+- [x] Created [docs/ui/MOTION_SYSTEM.md](ui/MOTION_SYSTEM.md) defining the Permanent Visual Acceptance Gate (enforced for Phases 10D+) and updated [docs/ui/DESIGN_SYSTEM.md](ui/DESIGN_SYSTEM.md), [docs/ui/INTERACTION_REFERENCE.md](ui/INTERACTION_REFERENCE.md), [docs/UI_REFERENCE.md](UI_REFERENCE.md), and [docs/IMPLEMENTATION_STATUS.md](IMPLEMENTATION_STATUS.md).
+- [x] Verified `npm run lint`, `npm run typecheck`, `npm run build`, production `404` checks on `/dev/design-system` and `/dev/motion`, and 3/3 Playwright tests passing with zero console errors.
+- [ ] Phase 10D reusable production Fireflies UI component library next.
