@@ -58,7 +58,7 @@ export default function DesignSystemPreviewPage() {
             Internal Dev Only · Phase 10B
           </span>
         </div>
-        <span className="ff-meta">Target Font: Inter (System Sans Fallback)</span>
+        <span className="ff-meta">Font: Inter Variable (Local)</span>
       </header>
 
       <div className="mx-auto max-w-6xl space-y-8 px-6 py-6">
