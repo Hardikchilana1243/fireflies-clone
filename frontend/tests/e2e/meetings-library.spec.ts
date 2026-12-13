@@ -61,14 +61,42 @@ test.describe("Phase 12 Real Database-Backed Meetings Library", () => {
     ).toBe(false);
     await saveLibraryScreenshot(page, "library-1920x1080.png");
 
+    // Verify right-side Ask Fred placeholder panel & two-pane Filters popover
+    await expect(page.getByRole("complementary", { name: "Ask Fred assistant panel" })).toBeVisible();
+    await page.getByRole("button", { name: "Open meeting filters" }).click();
+    await expect(page.getByRole("tab", { name: "Participants" })).toBeVisible();
+    await expect(page.getByRole("tab", { name: "Date Range" })).toBeVisible();
+    await saveLibraryScreenshot(page, "library-filters-participants.png");
+    await page.getByRole("tab", { name: "Date Range" }).click();
+    await expect(page.getByRole("button", { name: "Last 7 Days" })).toBeVisible();
+    await saveLibraryScreenshot(page, "library-filters-daterange.png");
+    await page.getByRole("tab", { name: "Hosted by" }).click();
+    await expect(page.getByText("Unavailable", { exact: true })).toBeVisible();
+    await page.keyboard.press("Escape");
+
     // 1440x900 & 1280x800 layout verification
     await page.setViewportSize({ width: 1440, height: 900 });
+    await expect(page.getByRole("complementary", { name: "Ask Fred assistant panel" })).toBeVisible();
     expect(
       await page.evaluate(
         () => document.documentElement.scrollWidth > document.documentElement.clientWidth
       )
     ).toBe(false);
     await saveLibraryScreenshot(page, "library-1440x900.png");
+
+    // Light theme Library capture at 1920x1080 for parity check
+    await page.setViewportSize({ width: 1920, height: 1080 });
+    await page.evaluate(() => {
+      localStorage.setItem("ff-theme", "light");
+      document.documentElement.dataset.theme = "light";
+      document.documentElement.style.colorScheme = "light";
+    });
+    await saveLibraryScreenshot(page, "library-light-1920x1080.png");
+    await page.evaluate(() => {
+      localStorage.setItem("ff-theme", "dark");
+      document.documentElement.dataset.theme = "dark";
+      document.documentElement.style.colorScheme = "dark";
+    });
 
     await page.setViewportSize({ width: 1280, height: 800 });
     expect(

@@ -122,7 +122,7 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
     const captureMenu = page.getByRole("menu");
     await expect(captureMenu).toBeVisible();
     await expect(
-      captureMenu.getByRole("menuitem", { name: "Invite Notetaker Bot (Placeholder)" })
+      captureMenu.getByRole("menuitem", { name: "Schedule new meeting (Placeholder)" })
     ).toBeDisabled();
     await saveWorkspaceScreenshot(page, "capture-menu-open.png");
     await page.keyboard.press("Escape");
@@ -145,11 +145,19 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
       sidebar.getByRole("link", { name: "Settings" })
     ).toHaveAttribute("aria-current", "page");
 
-    // Keyboard navigation to Tasks and honest placeholder check at AskFred
+    // Keyboard navigation to Tasks and honest placeholder checks at Tasks, Home & AskFred
     await tasksLink.focus();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/tasks$/);
     await expect(tasksLink).toHaveAttribute("aria-current", "page");
+    await saveWorkspaceScreenshot(page, "tasks-manager-preview.png");
+
+    await sidebar.getByRole("link", { name: "Home" }).click();
+    await expect(page).toHaveURL(/\/home$/);
+    await expect(page.getByRole("heading", { name: "How can I help you today?" })).toBeVisible();
+    await saveWorkspaceScreenshot(page, "home-placeholder.png");
+    await tasksLink.click();
+    await expect(page).toHaveURL(/\/tasks$/);
 
     await sidebar.getByRole("link", { name: "AskFred" }).click();
     await expect(page).toHaveURL(/\/askfred$/);
@@ -166,25 +174,45 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
     await page.goForward();
     await expect(page).toHaveURL(/\/askfred$/);
 
-    // Collapse sidebar cleanly back on /meetings and test Ctrl+K search shortcut
+    // Collapse sidebar cleanly back on /meetings and test Ctrl+K centered global search overlay
     await sidebar.getByRole("link", { name: "Meetings" }).click();
     await expect(page).toHaveURL(/\/meetings$/);
     await page.getByRole("button", { name: "Collapse sidebar" }).click();
     await expect(sidebar).toHaveAttribute("data-state", "collapsed");
 
-    const searchBox = page.getByRole("searchbox", { name: "Search by title or keyword" });
     await page.keyboard.press("Control+k");
+    const searchOverlay = page.getByRole("dialog", { name: "Global meeting title search" });
+    await expect(searchOverlay).toBeVisible();
+    const searchBox = searchOverlay.getByRole("searchbox", {
+      name: "Search by title or keyword",
+    });
     await expect(searchBox).toBeFocused();
     await searchBox.fill("Roadmap");
-    await saveWorkspaceScreenshot(page, "focused-topbar-search.png");
+    await saveWorkspaceScreenshot(page, "global-search-overlay.png");
     await searchBox.press("Enter");
     await expect(page).toHaveURL(/\/meetings\?search=Roadmap/);
+    await expect(searchOverlay).toHaveCount(0);
 
-    await page
-      .getByRole("search", { name: "Global meeting title search" })
-      .getByRole("button", { name: "Clear search" })
-      .click();
+    await page.getByRole("button", { name: "Remove Search Roadmap filter" }).click();
     await expect(page).toHaveURL(/\/meetings$/);
+
+    // Notifications popup opens cleanly
+    await page.getByRole("button", { name: "Notifications" }).click();
+    await expect(page.getByText("SQLite meetings database connected")).toBeVisible();
+    await saveWorkspaceScreenshot(page, "notifications-popover.png");
+    await page.keyboard.press("Escape");
+
+    // Theme defaults to Dark, switches to Light & persists across reload, then restores Dark
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
+    await page.goto("/settings");
+    await saveWorkspaceScreenshot(page, "settings-appearance-dark.png");
+    await page.getByRole("radio", { name: "Light" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await saveWorkspaceScreenshot(page, "settings-appearance-light.png");
+    await page.reload();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+    await page.getByRole("radio", { name: "Dark" }).click();
+    await expect(page.locator("html")).toHaveAttribute("data-theme", "dark");
 
     expect(consoleErrors).toEqual([]);
   });

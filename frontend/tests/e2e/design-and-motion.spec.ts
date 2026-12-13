@@ -195,7 +195,7 @@ test.describe("Phase 10C Design System, Font & Motion Verification", () => {
     await expect(secondTurn).toHaveAttribute("data-active", "true");
     await expect(secondTurn.locator(".ff-transcript-text")).toHaveCSS(
       "color",
-      "rgb(193, 21, 116)"
+      "rgb(244, 114, 182)"
     );
     await saveVerifyScreenshot(page, "motion-transcript-active.png");
 
