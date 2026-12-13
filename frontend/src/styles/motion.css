@@ -54,6 +54,15 @@
   visibility: visible;
 }
 
+.ff-motion-tooltip[data-state="delayed-open"],
+.ff-motion-tooltip[data-state="instant-open"] {
+  opacity: 1;
+  transform: translateY(0);
+  transition-delay: var(--ff-duration-instant);
+  pointer-events: auto;
+  visibility: visible;
+}
+
 .ff-motion-tooltip[data-state="closed"] {
   opacity: 0;
   transform: translateY(3px);
@@ -121,6 +130,10 @@
   visibility: hidden;
   transition-duration: var(--ff-duration-normal);
   transition-timing-function: var(--ff-ease-exit);
+}
+
+.ff-motion-drawer[data-side="left"][data-state="closed"] {
+  transform: translateX(-16px);
 }
 
 /* Collapsible workspace sidebar */
