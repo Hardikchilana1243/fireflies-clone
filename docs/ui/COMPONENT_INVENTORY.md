@@ -2,7 +2,7 @@
 
 This inventory defines the planned React/TypeScript components (`frontend/src/`) mapped directly to official Fireflies reference IDs (`FF-*`) and the Phase 9 FastAPI backend contracts (`docs/FRONTEND_API_CONTRACT.md`).
 
-> **Phase 10A Guardrail:** Components listed below are architectural specifications only—none are implemented until Phase 11+.
+> **Status Note (Phase 10D Updated):** Section 1.5 shared UI primitives in `frontend/src/components/ui/` are implemented and documented in [SHARED_COMPONENTS.md](SHARED_COMPONENTS.md). Screen/feature components (Sections 1.1–1.4) remain specifications until Phases 11–19.
 
 ---
 
@@ -56,8 +56,8 @@ This inventory defines the planned React/TypeScript components (`frontend/src/`)
 | `EditActionItemDialog` | Optional detailed modal (complementing inline editing) for description, assignee, and due date. | `[Assignment adaptation]` |
 | `RegenerateSummaryDialog` | Confirmation modal calling `POST /intelligence/regenerate` (`confirm_overwrite: true`, optional `include_new_action_items`). | `FF-SUMMARY-01` (`summaries_16.gif`) |
 
-### 1.5 Shared UI Primitives (`src/components/ui/`)
-`Button`, `IconButton`, `Tooltip`, `Dropdown`, `Dialog`, `Input`, `Textarea`, `Select`, `Checkbox`, `Tabs`, `Badge`, `Avatar`, `Skeleton`, `Toast` (`Sonner`), `EmptyState`, `ErrorState`.
+### 1.5 Shared UI Primitives (`frontend/src/components/ui/` — Implemented in Phase 10D)
+`Button`, `IconButton`, `Input`, `Textarea`, `FieldLabel`, `FieldError`, `SearchInput`, `Checkbox`, `Avatar`, `AvatarGroup`, `Badge`, `FilterChip`, `Tooltip` (`TooltipProvider`), `DropdownMenu`, `Popover`, `Dialog`, `ConfirmDialog`, `Drawer` (modal + non-modal), `Tabs` (`underline` & `segmented`), `AppToaster`/`notify` (`Sonner`), `Skeleton` (`MeetingRowSkeleton`, `TranscriptSegmentSkeleton`, `SummarySkeleton`), `EmptyState`, `ErrorState` (see [SHARED_COMPONENTS.md](SHARED_COMPONENTS.md)).
 
 ---
 

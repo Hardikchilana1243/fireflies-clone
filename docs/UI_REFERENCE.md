@@ -1,6 +1,6 @@
 # UI Reference — Fireflies.ai Clone
 
-> **Status:** **Phase 10A visual research, Phase 10B design system, & Phase 10C motion/font/Playwright verification completed** (coherent **2026 Fireflies Web App UI** baseline tokenized into `frontend/src/styles/` with local `Inter Variable` font and headless Chromium visual verification). Reusable production UI primitives proceed next in Phase 10D.
+> **Status:** **Phase 10A–10D UI foundations completed** (2026 Fireflies visual research, design tokens, local `Inter Variable` motion system, Playwright verification, and shared production component primitives in `frontend/src/components/ui/`). Actual workspace screens begin in Phase 11.
 
 ---
 
@@ -25,3 +25,4 @@
 5. [Frontend Route Plan](ui/FRONTEND_ROUTE_PLAN.md) — Next.js App Router structure (`/`, `/meetings`, `/meetings/[meetingId]`, `/tasks`, `/settings`) and placeholder boundaries.
 6. [Design System Specification (Phase 10B)](ui/DESIGN_SYSTEM.md) — Complete color/typography/spacing/layout/border/shadow tokens, Tailwind v4 `@theme inline` bridge, responsive rules, and `/dev/design-system` preview.
 7. [Motion System & Browser Verification (Phase 10C)](ui/MOTION_SYSTEM.md) — Local `@fontsource-variable/inter`, GIF `50ms/frame` timing calibration, restrained `.ff-motion-*` presets, `prefers-reduced-motion`, `/dev/motion` preview, Playwright E2E suite, and Permanent Visual Acceptance Gate.
+8. [Shared Component Library (Phase 10D)](ui/SHARED_COMPONENTS.md) — Production UI primitives (`Button`, `IconButton`, `Input`, `SearchInput`, `Checkbox`, `Avatar`, `Badge`, `Tooltip`, `DropdownMenu`, `Popover`, `Dialog`, `Drawer`, `Tabs`, `AppToaster`/`notify`, `Skeleton`, `EmptyState`, `ErrorState`), `/dev/components` preview, and side-by-side reference comparisons.
