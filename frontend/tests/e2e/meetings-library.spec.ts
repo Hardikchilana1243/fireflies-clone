@@ -167,7 +167,7 @@ test.describe("Phase 12 Real Database-Backed Meetings Library", () => {
     await standupTitle.click();
     await expect(page).toHaveURL(/\/meetings\/\d+$/);
     await expect(
-      page.getByRole("heading", { name: /Meeting Notepad Route/ })
+      page.getByRole("heading", { name: "Engineering Weekly Standup" })
     ).toBeVisible();
     await page.goBack();
     await expect(page).toHaveURL(/\/meetings$/);
