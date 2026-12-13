@@ -4,16 +4,21 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { getUserFriendlyErrorMessage, isApiClientError } from "@/lib/api";
-import { Button, ErrorState, notify } from "@/components/ui";
+import { Button, ErrorState } from "@/components/ui";
 import { MeetingDetailsDrawer } from "@/features/meetings/components/meeting-details-drawer";
 import { useMeetingDetail } from "@/features/meetings/hooks/use-meetings";
 import { cn } from "@/lib/cn";
-import { parseMeetingId, formatTimestampMs } from "../utils/format-timestamp";
+import { useMeetingPlayback } from "../hooks/use-meeting-playback";
+import { parseMeetingId } from "../utils/format-timestamp";
 import type {
   NotepadExpandMode,
   NotepadToolId,
   SummarySectionId,
 } from "../utils/safe-notes";
+import {
+  findActiveTranscriptSegmentId,
+  sortTranscriptSegments,
+} from "../utils/transcript-sync";
 import { MediaPlayer } from "./media-player";
 import { NotepadHeader } from "./notepad-header";
 import { NotepadLoadingState } from "./notepad-loading-state";
@@ -41,16 +46,22 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
     token: number;
   } | null>(null);
 
-  // Controlled Phase 14 MediaPlayer foundation state (live timer & sync activate in Phase 15)
-  const [playbackRate, setPlaybackRate] = React.useState(1);
+  const playback = useMeetingPlayback({
+    meetingId: meeting?.id ?? null,
+    durationSeconds: meeting?.duration_seconds ?? 0,
+    mediaUrl: meeting?.media_url,
+    mediaType: meeting?.media_type,
+  });
 
-  const handlePhase15Notice = React.useCallback((actionLabel: string, timeMs?: number) => {
-    const atLabel = timeMs !== undefined ? ` (${formatTimestampMs(timeMs)})` : "";
-    notify.info(`${actionLabel}${atLabel} activates in Phase 15`, {
-      description:
-        "Phase 14 prepares the controlled player and timestamp interfaces; live playback & transcript sync arrive in Phase 15.",
-    });
-  }, []);
+  const orderedSegments = React.useMemo(
+    () => sortTranscriptSegments(meeting?.transcript_segments ?? []),
+    [meeting?.transcript_segments]
+  );
+
+  const activeSegmentId = React.useMemo(
+    () => findActiveTranscriptSegmentId(orderedSegments, playback.currentTimeMs),
+    [orderedSegments, playback.currentTimeMs]
+  );
 
   if (meetingId === null) {
     return (
@@ -124,8 +135,6 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
     setJumpTarget({ sectionId, token: Date.now() });
   };
 
-  const durationMs = Math.max(0, meeting.duration_seconds * 1000);
-
   return (
     <div className="flex h-dvh flex-col overflow-hidden bg-ff-surface text-ff-ink">
       <NotepadHeader
@@ -153,7 +162,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
           className={cn(
             "min-h-0 min-w-0 flex-1 overflow-hidden",
             expandMode === "split"
-              ? "grid grid-cols-1 lg:grid-cols-[minmax(360px,58fr)_minmax(320px,42fr)]"
+              ? "grid grid-cols-1 grid-rows-2 lg:grid-cols-[minmax(360px,58fr)_minmax(320px,42fr)] lg:grid-rows-1"
               : "flex flex-col"
           )}
         >
@@ -162,7 +171,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
               className={cn(
                 "min-h-0 min-w-0 overflow-hidden",
                 expandMode === "split"
-                  ? "h-1/2 border-b border-ff-border lg:h-full lg:border-b-0 lg:border-r"
+                  ? "h-full border-b border-ff-border lg:border-b-0 lg:border-r"
                   : "flex-1"
               )}
             >
@@ -174,7 +183,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
                 onToggleExpand={() =>
                   setExpandMode((prev) => (prev === "summary" ? "split" : "summary"))
                 }
-                onSeek={(startMs) => handlePhase15Notice("Chapter seek", startMs)}
+                onSeek={playback.seek}
                 jumpTarget={jumpTarget}
               />
             </div>
@@ -184,18 +193,19 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
             <div
               className={cn(
                 "min-h-0 min-w-0 overflow-hidden",
-                expandMode === "split" ? "h-1/2 lg:h-full" : "flex-1"
+                expandMode === "split" ? "h-full" : "flex-1"
               )}
             >
               <TranscriptPanel
-                segments={meeting.transcript_segments}
+                segments={orderedSegments}
+                activeSegmentId={activeSegmentId}
                 isExpanded={expandMode === "transcript"}
                 onToggleExpand={() =>
                   setExpandMode((prev) =>
                     prev === "transcript" ? "split" : "transcript"
                   )
                 }
-                onSeek={(startMs) => handlePhase15Notice("Transcript seek", startMs)}
+                onSeek={playback.seek}
               />
             </div>
           ) : null}
@@ -224,19 +234,19 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       ) : null}
 
       <MediaPlayer
-        currentTimeMs={0}
-        durationMs={durationMs}
-        isPlaying={false}
-        playbackRate={playbackRate}
-        hasMedia={Boolean(meeting.media_url)}
-        mediaType={meeting.media_type}
-        onSeek={(timeMs) => handlePhase15Notice("Player seek", timeMs)}
-        onPlay={() => handlePhase15Notice("Media playback")}
-        onPause={() => handlePhase15Notice("Pause")}
-        onPlaybackRateChange={(rate) => {
-          setPlaybackRate(rate);
-          handlePhase15Notice(`Speed ${rate}x`);
-        }}
+        currentTimeMs={playback.currentTimeMs}
+        durationMs={playback.durationMs}
+        isPlaying={playback.isPlaying}
+        playbackRate={playback.playbackRate}
+        playbackMode={playback.playbackMode}
+        validatedMedia={playback.validatedMedia}
+        mediaError={playback.mediaError}
+        mediaRef={playback.mediaRef}
+        onSeek={playback.seek}
+        onPlay={playback.play}
+        onPause={playback.pause}
+        onPlaybackRateChange={playback.setPlaybackRate}
+        onUseSimulatedFallback={playback.useSimulatedFallback}
       />
 
       <MeetingDetailsDrawer

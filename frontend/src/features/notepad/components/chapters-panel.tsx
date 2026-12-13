@@ -34,8 +34,8 @@ export function ChaptersPanel({ chapters, onSeek }: ChaptersPanelProps) {
               type="button"
               onClick={() => onSeek?.(chapter.start_ms)}
               aria-label={`Jump to chapter ${chapter.title} at ${formatTimestampMs(chapter.start_ms)}`}
-              title="Chapter timestamp seeking connects to playback in Phase 15"
-              className="ff-motion-control inline-flex shrink-0 items-center gap-1 rounded-ff-xs px-1.5 py-0.5 text-[12px] font-medium text-ff-link ff-tabular-time hover:bg-ff-brand-tint hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring"
+              title={`Seek to ${formatTimestampMs(chapter.start_ms)}`}
+              className="ff-motion-control inline-flex shrink-0 cursor-pointer items-center gap-1 rounded-ff-xs px-1.5 py-0.5 text-[12px] font-medium text-ff-link ff-tabular-time hover:bg-ff-brand-tint hover:underline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring"
             >
               <Clock className="h-3 w-3" aria-hidden="true" />
               <span>{formatTimestampMs(chapter.start_ms)}</span>
