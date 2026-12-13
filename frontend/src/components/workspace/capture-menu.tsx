@@ -28,8 +28,8 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
   Input,
-  notify,
 } from "@/components/ui";
+import { useCaptureModal } from "./capture-modal-context";
 
 export type CaptureActionType = "upload" | "paste" | "manual";
 
@@ -37,19 +37,17 @@ export interface CaptureMenuProps {
   onSelectCaptureAction?: (action: CaptureActionType) => void;
 }
 
-/** Purple Fireflies `Capture v` dropdown matching `17-capture-menu.webp` with honest transcript creation entry points. */
+/** Purple Fireflies `Capture v` dropdown matching `17-capture-menu.webp` with live transcript creation entry points. */
 export function CaptureMenu({ onSelectCaptureAction }: CaptureMenuProps) {
   const [liveDialogOpen, setLiveDialogOpen] = React.useState(false);
+  const { openCaptureModal } = useCaptureModal();
 
-  const handleSelect = (action: CaptureActionType, label: string) => {
+  const handleSelect = (action: CaptureActionType) => {
     if (onSelectCaptureAction) {
       onSelectCaptureAction(action);
       return;
     }
-    notify.info(`${label} flow arrives in Phase 18`, {
-      description:
-        "Transcript TXT/VTT upload, paste, and manual meeting forms connect to FastAPI in Phase 18.",
-    });
+    openCaptureModal(action);
   };
 
   return (
@@ -76,19 +74,19 @@ export function CaptureMenu({ onSelectCaptureAction }: CaptureMenuProps) {
           <DropdownMenuLabel>Create or Import Transcript</DropdownMenuLabel>
           <DropdownMenuItem
             leadingIcon={<Upload className="h-4 w-4" />}
-            onSelect={() => handleSelect("upload", "Upload Transcript (.txt / .vtt)")}
+            onSelect={() => handleSelect("upload")}
           >
             Upload transcript (.txt / .vtt)
           </DropdownMenuItem>
           <DropdownMenuItem
             leadingIcon={<FileText className="h-4 w-4" />}
-            onSelect={() => handleSelect("paste", "Paste Transcript")}
+            onSelect={() => handleSelect("paste")}
           >
             Paste transcript
           </DropdownMenuItem>
           <DropdownMenuItem
             leadingIcon={<Plus className="h-4 w-4" />}
-            onSelect={() => handleSelect("manual", "Create Manual Meeting")}
+            onSelect={() => handleSelect("manual")}
           >
             Create manual meeting
           </DropdownMenuItem>
@@ -158,7 +156,7 @@ export function CaptureMenu({ onSelectCaptureAction }: CaptureMenuProps) {
               size="sm"
               onClick={() => {
                 setLiveDialogOpen(false);
-                handleSelect("upload", "Upload Transcript (.txt / .vtt)");
+                handleSelect("upload");
               }}
             >
               Upload TXT/VTT Instead

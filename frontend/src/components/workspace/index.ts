@@ -3,6 +3,7 @@ export type { AppShellProps } from "./app-shell";
 
 export { CaptureMenu } from "./capture-menu";
 export type { CaptureActionType, CaptureMenuProps } from "./capture-menu";
+export { CaptureModalProvider, useCaptureModal } from "./capture-modal-context";
 
 export { ProfileMenu } from "./profile-menu";
 export type { ProfileMenuProps } from "./profile-menu";

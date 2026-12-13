@@ -4,6 +4,7 @@ import * as React from "react";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/cn";
 import { MeetingsContextualSidebar } from "@/components/meetings/meetings-contextual-sidebar";
+import { CaptureModalProvider } from "./capture-modal-context";
 import { TopNavigation } from "./top-navigation";
 import { WorkspaceSidebar } from "./workspace-sidebar";
 
@@ -33,35 +34,37 @@ export function AppShell({
     contextualSidebar ?? (isMeetingsLibrary ? <MeetingsContextualSidebar /> : null);
 
   return (
-    <div className="flex h-dvh w-full overflow-hidden bg-ff-surface text-ff-ink">
-      <WorkspaceSidebar
-        pathname={pathname}
-        collapsed={collapsed}
-        onToggleCollapse={() => setUserCollapsedOverride(!collapsed)}
-        mobileOpen={mobileOpen}
-        onMobileOpenChange={setMobileOpen}
-      />
-
-      {resolvedContextualSidebar ? (
-        <div className="hidden h-full shrink-0 md:flex">{resolvedContextualSidebar}</div>
-      ) : null}
-
-      <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
-        <TopNavigation
-          onOpenMobileMenu={() => setMobileOpen(true)}
-          titleOverride={titleOverride}
+    <CaptureModalProvider>
+      <div className="flex h-dvh w-full overflow-hidden bg-ff-surface text-ff-ink">
+        <WorkspaceSidebar
+          pathname={pathname}
+          collapsed={collapsed}
+          onToggleCollapse={() => setUserCollapsedOverride(!collapsed)}
+          mobileOpen={mobileOpen}
+          onMobileOpenChange={setMobileOpen}
         />
-        <main
-          className={cn(
-            "flex-1 bg-ff-surface",
-            isMeetingsLibrary
-              ? "flex min-h-0 flex-col overflow-hidden"
-              : "ff-scroll-region"
-          )}
-        >
-          {children}
-        </main>
+
+        {resolvedContextualSidebar ? (
+          <div className="hidden h-full shrink-0 md:flex">{resolvedContextualSidebar}</div>
+        ) : null}
+
+        <div className="flex min-w-0 flex-1 flex-col overflow-hidden">
+          <TopNavigation
+            onOpenMobileMenu={() => setMobileOpen(true)}
+            titleOverride={titleOverride}
+          />
+          <main
+            className={cn(
+              "flex-1 bg-ff-surface",
+              isMeetingsLibrary
+                ? "flex min-h-0 flex-col overflow-hidden"
+                : "ff-scroll-region"
+            )}
+          >
+            {children}
+          </main>
+        </div>
       </div>
-    </div>
+    </CaptureModalProvider>
   );
 }

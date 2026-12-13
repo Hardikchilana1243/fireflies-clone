@@ -1,9 +1,15 @@
 import { apiRequest } from "./client";
 import type {
+  MeetingCreateRequest,
   MeetingDetail,
   MeetingListResponse,
   MeetingsListParams,
+  MeetingUpdateRequest,
   ParticipantDirectoryResponse,
+  TranscriptPasteImportRequest,
+  TranscriptSegment,
+  TranscriptSegmentCreateRequest,
+  TranscriptSegmentUpdateRequest,
 } from "./types";
 
 function normalizeMeetingFilters(filters: MeetingsListParams = {}): MeetingsListParams {
@@ -72,5 +78,99 @@ export function listParticipantsDirectory(
       limit,
     },
     signal,
+  });
+}
+
+/** `POST /api/v1/meetings` — Create a manual meeting with optional participants. */
+export function createMeeting(
+  payload: MeetingCreateRequest
+): Promise<MeetingDetail> {
+  return apiRequest<MeetingDetail>("/meetings", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/** `PATCH /api/v1/meetings/{id}` — Update meeting metadata and participants. */
+export function updateMeeting(
+  meetingId: number,
+  payload: MeetingUpdateRequest
+): Promise<MeetingDetail> {
+  return apiRequest<MeetingDetail>(`/meetings/${meetingId}`, {
+    method: "PATCH",
+    body: payload,
+  });
+}
+
+/** `DELETE /api/v1/meetings/{id}` — Delete meeting and cascade-remove owned records. */
+export function deleteMeeting(meetingId: number): Promise<void> {
+  return apiRequest<void>(`/meetings/${meetingId}`, {
+    method: "DELETE",
+  });
+}
+
+/** `POST /api/v1/meetings/import/text` — Import meeting from pasted transcript text. */
+export function importMeetingText(
+  payload: TranscriptPasteImportRequest
+): Promise<MeetingDetail> {
+  return apiRequest<MeetingDetail>("/meetings/import/text", {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/** `POST /api/v1/meetings/import/file` — Upload TXT/VTT transcript (`multipart/form-data`, browser sets boundary). */
+export function importMeetingFile(formData: FormData): Promise<MeetingDetail> {
+  return apiRequest<MeetingDetail>("/meetings/import/file", {
+    method: "POST",
+    body: formData,
+  });
+}
+
+/** `GET /api/v1/meetings/{id}/transcript` — Fetch chronological transcript segments. */
+export function listMeetingTranscript(
+  meetingId: number,
+  search?: string,
+  signal?: AbortSignal
+): Promise<TranscriptSegment[]> {
+  return apiRequest<TranscriptSegment[]>(`/meetings/${meetingId}/transcript`, {
+    params: { search: search?.trim() || undefined },
+    signal,
+  });
+}
+
+/** `POST /api/v1/meetings/{id}/transcript` — Add a speaker-attributed transcript segment. */
+export function createTranscriptSegment(
+  meetingId: number,
+  payload: TranscriptSegmentCreateRequest
+): Promise<TranscriptSegment> {
+  return apiRequest<TranscriptSegment>(`/meetings/${meetingId}/transcript`, {
+    method: "POST",
+    body: payload,
+  });
+}
+
+/** `PATCH /api/v1/meetings/{id}/transcript/{segmentId}` — Edit a transcript segment. */
+export function updateTranscriptSegment(
+  meetingId: number,
+  segmentId: number,
+  payload: TranscriptSegmentUpdateRequest
+): Promise<TranscriptSegment> {
+  return apiRequest<TranscriptSegment>(
+    `/meetings/${meetingId}/transcript/${segmentId}`,
+    {
+      method: "PATCH",
+      body: payload,
+    }
+  );
+}
+
+/** `DELETE /api/v1/meetings/{id}/transcript/{segmentId}` — Delete a transcript segment. */
+export function deleteTranscriptSegment(
+  meetingId: number,
+  segmentId: number
+): Promise<void> {
+  return apiRequest<void>(`/meetings/${meetingId}/transcript/${segmentId}`, {
+    method: "DELETE",
   });
 }

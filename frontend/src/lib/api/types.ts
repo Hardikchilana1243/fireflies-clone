@@ -202,3 +202,59 @@ export interface ActionItemFeedResponse {
   page_size: number;
   total_pages: number;
 }
+
+export interface ParticipantCreateRequest {
+  name: string;
+  email?: string | null;
+  role?: string | null;
+  avatar_color?: string | null;
+}
+
+export interface ParticipantUpdateRequest {
+  id?: number | null;
+  name?: string;
+  email?: string | null;
+  role?: string | null;
+  avatar_color?: string | null;
+}
+
+export interface MeetingCreateRequest {
+  title: string;
+  description?: string | null;
+  meeting_date: string;
+  duration_seconds?: number;
+  media_url?: string | null;
+  media_type?: MediaType | null;
+  participants?: ParticipantCreateRequest[];
+}
+
+export interface MeetingUpdateRequest {
+  title?: string;
+  description?: string | null;
+  meeting_date?: string;
+  duration_seconds?: number;
+  media_url?: string | null;
+  media_type?: MediaType | null;
+  participants?: ParticipantUpdateRequest[];
+}
+
+export interface TranscriptPasteImportRequest {
+  title: string;
+  description?: string | null;
+  meeting_date: string;
+  transcript_text: string;
+}
+
+export interface TranscriptSegmentCreateRequest {
+  participant_id: number;
+  start_ms: number;
+  end_ms: number;
+  text: string;
+}
+
+export interface TranscriptSegmentUpdateRequest {
+  participant_id?: number;
+  start_ms?: number;
+  end_ms?: number;
+  text?: string;
+}

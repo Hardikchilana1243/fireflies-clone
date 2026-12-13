@@ -9,10 +9,19 @@ export {
 } from "./errors";
 
 export {
+  createMeeting,
+  createTranscriptSegment,
+  deleteMeeting,
+  deleteTranscriptSegment,
   getMeetingDetail,
+  importMeetingFile,
+  importMeetingText,
   listMeetings,
+  listMeetingTranscript,
   listParticipantsDirectory,
   meetingQueryKeys,
+  updateMeeting,
+  updateTranscriptSegment,
 } from "./meetings";
 
 export {
