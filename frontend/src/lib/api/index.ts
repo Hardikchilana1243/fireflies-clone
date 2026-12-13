@@ -15,4 +15,16 @@ export {
   meetingQueryKeys,
 } from "./meetings";
 
+export {
+  actionItemQueryKeys,
+  createActionItem,
+  deleteActionItem,
+  getActionItem,
+  listAllActionItems,
+  listMeetingActionItems,
+  regenerateMeetingIntelligence,
+  updateActionItem,
+  updateMeetingSummary,
+} from "./intelligence";
+
 export type * from "./types";

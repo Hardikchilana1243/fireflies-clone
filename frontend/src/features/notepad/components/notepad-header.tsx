@@ -10,6 +10,7 @@ import {
   Link2,
   MoreHorizontal,
   Pencil,
+  RefreshCw,
   Share2,
   Trash2,
 } from "lucide-react";
@@ -30,10 +31,17 @@ import { readLastMeetingsUrl } from "../utils/format-timestamp";
 export interface NotepadHeaderProps {
   meeting: MeetingDetail;
   onOpenDetails: () => void;
+  onRequestRegenerate: () => void;
+  isSummaryMutationBusy?: boolean;
 }
 
 /** Reference-matched `52px` Fireflies Meeting Notepad top header (`notepad_04.png`, `search_07.png`). */
-export function NotepadHeader({ meeting, onOpenDetails }: NotepadHeaderProps) {
+export function NotepadHeader({
+  meeting,
+  onOpenDetails,
+  onRequestRegenerate,
+  isSummaryMutationBusy = false,
+}: NotepadHeaderProps) {
   const backHref = React.useSyncExternalStore(
     () => () => {},
     readLastMeetingsUrl,
@@ -109,6 +117,13 @@ export function NotepadHeader({ meeting, onOpenDetails }: NotepadHeaderProps) {
               onSelect={handleCopyLink}
             >
               Copy meeting link
+            </DropdownMenuItem>
+            <DropdownMenuItem
+              leadingIcon={<RefreshCw className="h-4 w-4" />}
+              disabled={isSummaryMutationBusy}
+              onSelect={onRequestRegenerate}
+            >
+              Regenerate summary
             </DropdownMenuItem>
             <DropdownMenuSeparator />
             <DropdownMenuItem disabled leadingIcon={<Pencil className="h-4 w-4" />}>

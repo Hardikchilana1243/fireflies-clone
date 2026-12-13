@@ -152,3 +152,53 @@ export interface ApiValidationIssue {
 export interface ApiErrorResponse {
   detail: string | ApiValidationIssue[];
 }
+
+export interface MeetingSummaryUpdateRequest {
+  overview?: string;
+  notes?: string;
+}
+
+export interface IntelligenceRegenerateRequest {
+  confirm_overwrite: boolean;
+  include_new_action_items?: boolean;
+}
+
+export interface ActionItemCreateRequest {
+  description: string;
+  assignee_id?: number | null;
+  due_date?: string | null;
+}
+
+export interface ActionItemUpdateRequest {
+  description?: string;
+  assignee_id?: number | null;
+  due_date?: string | null;
+  is_completed?: boolean;
+}
+
+export interface ActionItemsListParams {
+  status?: ActionItemStatusFilter;
+  assignee_id?: number;
+}
+
+export interface ActionItemFeedParams {
+  status?: ActionItemStatusFilter;
+  source?: MeetingSource;
+  search?: string;
+  page?: number;
+  page_size?: number;
+}
+
+export interface ActionItemFeedItem extends ActionItem {
+  meeting_title: string;
+  meeting_date: string;
+  meeting_source: MeetingSource;
+}
+
+export interface ActionItemFeedResponse {
+  items: ActionItemFeedItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
+}

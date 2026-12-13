@@ -4,9 +4,10 @@ import * as React from "react";
 import Link from "next/link";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { getUserFriendlyErrorMessage, isApiClientError } from "@/lib/api";
-import { Button, ErrorState } from "@/components/ui";
+import { Button, ConfirmDialog, ErrorState, notify } from "@/components/ui";
 import { MeetingDetailsDrawer } from "@/features/meetings/components/meeting-details-drawer";
 import { useMeetingDetail } from "@/features/meetings/hooks/use-meetings";
+import { useRegenerateIntelligenceMutation } from "@/features/tasks/hooks/use-action-items";
 import { cn } from "@/lib/cn";
 import { useMeetingPlayback } from "../hooks/use-meeting-playback";
 import { parseMeetingId } from "../utils/format-timestamp";
@@ -41,10 +42,33 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
   const [summaryTab, setSummaryTab] = React.useState<"notes" | "chapters">("notes");
   const [expandMode, setExpandMode] = React.useState<NotepadExpandMode>("split");
   const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const [regenerateOpen, setRegenerateOpen] = React.useState(false);
+  const [isEditingSummary, setIsEditingSummary] = React.useState(false);
   const [jumpTarget, setJumpTarget] = React.useState<{
     sectionId: SummarySectionId;
     token: number;
   } | null>(null);
+
+  const regenerateMutation = useRegenerateIntelligenceMutation(meetingId ?? 0);
+
+  const handleConfirmRegenerate = async () => {
+    if (!meetingId || isEditingSummary || regenerateMutation.isPending) return;
+    try {
+      await regenerateMutation.mutateAsync({
+        confirm_overwrite: true,
+        include_new_action_items: false,
+      });
+      setRegenerateOpen(false);
+      notify.success("Summary, topics, and chapters regenerated", {
+        description:
+          "Generated locally from transcript using the deterministic heuristic engine; existing action items preserved.",
+      });
+    } catch (err) {
+      notify.error("Could not regenerate summary", {
+        description: getUserFriendlyErrorMessage(err),
+      });
+    }
+  };
 
   const playback = useMeetingPlayback({
     meetingId: meeting?.id ?? null,
@@ -150,6 +174,10 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       <NotepadHeader
         meeting={meeting}
         onOpenDetails={() => setDetailsOpen(true)}
+        onRequestRegenerate={() => {
+          if (!isEditingSummary) setRegenerateOpen(true);
+        }}
+        isSummaryMutationBusy={isEditingSummary || regenerateMutation.isPending}
       />
 
       <div className="flex min-h-0 flex-1 overflow-hidden">
@@ -195,6 +223,11 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
                 }
                 onSeek={playback.seek}
                 jumpTarget={jumpTarget}
+                onRequestRegenerate={() => {
+                  if (!isEditingSummary) setRegenerateOpen(true);
+                }}
+                isRegenerating={regenerateMutation.isPending}
+                onEditingStateChange={setIsEditingSummary}
               />
             </div>
           ) : null}
@@ -264,6 +297,23 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       <MeetingDetailsDrawer
         selectedMeeting={detailsOpen ? meeting : null}
         onClose={() => setDetailsOpen(false)}
+      />
+
+      <ConfirmDialog
+        open={regenerateOpen}
+        onOpenChange={(open) => {
+          if (!open && !regenerateMutation.isPending) setRegenerateOpen(false);
+        }}
+        title="Regenerate summary, topics, and chapters?"
+        description={
+          meeting.transcript_segments.length === 0
+            ? "This meeting has no transcript segments yet. Local heuristic regeneration requires at least one transcript segment."
+            : "This runs the local deterministic heuristic engine over the persisted transcript and replaces your existing summary overview, notes, key topics, and chapters (including manual edits). All existing action items, assignees, completion states, and due dates will be preserved."
+        }
+        confirmLabel="Regenerate"
+        cancelLabel="Cancel"
+        loading={regenerateMutation.isPending}
+        onConfirm={() => void handleConfirmRegenerate()}
       />
     </div>
   );
