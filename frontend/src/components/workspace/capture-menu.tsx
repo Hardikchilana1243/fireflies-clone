@@ -77,7 +77,7 @@ export function CaptureMenu({ onSelectCaptureAction }: CaptureMenuProps) {
           Invite Notetaker Bot (Placeholder)
         </DropdownMenuItem>
         <DropdownMenuItem disabled leadingIcon={<Mic className="h-4 w-4" />}>
-          Live Browser Recording (Placeholder)
+          Live Recording (Placeholder)
         </DropdownMenuItem>
       </DropdownMenuContent>
     </DropdownMenu>

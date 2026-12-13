@@ -1,14 +1,17 @@
 import * as React from "react";
-import { MeetingsLibraryFoundation } from "@/components/meetings/meetings-library-foundation";
+import { MeetingsLibrary } from "@/features/meetings/components/meetings-library";
+import { MeetingsLoadingState } from "@/features/meetings/components/meetings-loading-state";
 
 export default function MeetingsPage() {
   return (
     <React.Suspense
       fallback={
-        <div className="px-6 py-5 ff-meta">Loading Meetings workspace...</div>
+        <div className="px-4 py-5 lg:px-6">
+          <MeetingsLoadingState />
+        </div>
       }
     >
-      <MeetingsLibraryFoundation />
+      <MeetingsLibrary />
     </React.Suspense>
   );
 }
