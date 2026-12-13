@@ -1,6 +1,6 @@
 # System Architecture — Fireflies.ai Clone
 
-This document outlines the full-stack architecture for the Fireflies.ai Clone. Phase 1 established the baseline skeletons, Phase 2 implemented centralized backend configuration, CORS policy, logging/error handling, and the SQLite database foundation, Phase 3 implemented the seven-table SQLAlchemy 2.x relational schema, Phase 4 added Alembic migrations, database initialization, and idempotent offline seed data, Phase 5 implemented meeting CRUD REST endpoints and library querying, Phase 6 implemented transcript/timestamp parsing, pasted/uploaded import, and transcript segment CRUD, Phase 7 implemented deterministic meeting intelligence generation, summary/topic/chapter management APIs, and safe regeneration, Phase 8 implemented complete independent action item CRUD, assignment, due date, and completion lifecycle APIs, and Phase 9 completed the full backend audit, ASGI request-body size protection, E2E lifecycle/persistence tests, fresh-install verification, and frontend integration/deployment readiness documentation. Fireflies UI modules will be implemented next starting in Phase 10.
+This document outlines the implemented full-stack architecture for the **Fireflies.ai Clone**: Next.js App Router + TypeScript frontend (`frontend/`), FastAPI + SQLAlchemy 2.x REST backend (`backend/`), Alembic migrations (`aa882b492147`), idempotent SQLite seed data (`8` meetings, `42` action items), deterministic transcript parsing & heuristic intelligence, real-time simulated/native playback synchronization, global search, TXT/Markdown export, and Playwright/Pytest automated verification suites. Hosted cloud deployment occurs in Phase 23.
 
 ---
 
@@ -26,12 +26,12 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
 - **Framework:** Next.js App Router with `src/` directory and `@/*` path alias.
 - **Language & Styling:** TypeScript (strict checking) and Tailwind CSS.
 - **API Configuration:** Centralized in `src/lib/constants.ts` via `API_BASE_URL`, reading `NEXT_PUBLIC_API_BASE_URL` with a local fallback (`http://localhost:8000/api/v1`). React components do not hardcode backend URLs.
-- **Planned Feature-Based Directory Structure:**
-  - `src/app/` — Route segments, root layout, and global styles.
-  - `src/features/` — Domain-focused feature modules (e.g., `meetings/`, `transcript/`, `summary/`, `player/`) introduced incrementally as features are built.
-  - `src/components/` — Shared UI primitives and layout shells.
-  - `src/lib/` — API client utilities, formatting helpers, and shared constants.
-  - `src/types/` — Shared TypeScript interfaces matching backend Pydantic schemas.
+- **Implemented Feature-Based Directory Structure:**
+  - `src/app/` — App Router segments (`/` landing, `/login`, `/signup`, `(workspace)/`, `meetings/[meetingId]/`), root layout, theme initializer, and dev-only previews returning `404` in production.
+  - `src/features/` — Domain modules: `landing/`, `auth/`, `meetings/`, `notepad/`, `tasks/`, and `settings/`.
+  - `src/components/` — Shared Fireflies Radix UI primitives (`ui/`), `providers/`, and `workspace/` shell components.
+  - `src/lib/` — Typed REST client (`api/`), `demo-session.ts`, formatting helpers, and shared constants.
+  - `src/styles/` — Centralized Dark/Light/System tokens, typography, base, and reduced-motion-aware motion CSS.
 
 ---
 
@@ -54,8 +54,7 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
   - `app/services/` — Service-layer business logic (`meeting_service.py`, `transcript_service.py`, `intelligence_service.py`, `action_item_service.py`) keeping routes thin and transactions atomic (Phases 5–8).
   - `app/api/v1/router.py` — Centralized `api_router` registering `health.py`, `imports.py` (before dynamic routes), `meetings.py`, `transcripts.py`, `summaries.py`, `topics.py`, `chapters.py`, `intelligence.py`, and `action_items.py` (Phases 5–8).
   - `tests/` — Pytest suite covering config, CORS, health/OpenAPI, unhandled errors, SQLite connectivity, foreign keys, session cleanup, ORM models, Alembic migrations, seed idempotency, Meetings APIs, transcript parsing/import/CRUD, deterministic intelligence/summary/topic/chapter APIs, action item lifecycle APIs, E2E persistence lifecycle, participant removal policy, and ASGI body limits.
-- **Planned Frontend Additions (Upcoming Phases):**
-  - Fireflies visual reference research (Phase 10A) followed by Next.js Fireflies workspace UI modules (Phases 10–22) and hosted deployment verification (Phase 23).
+- **Verification Status:** Complete frontend lint, TypeScript check, Next.js production build (`19/19` routes), `118/118` backend Pytest checks, and `35/35` Playwright E2E checks verified against SQLite (`8` seeded meetings, `42` seeded action items); hosted public deployment happens next in Phase 23.
 
 ---
 
@@ -89,7 +88,7 @@ This document outlines the full-stack architecture for the Fireflies.ai Clone. P
 - Every DBAPI connection executes:
   - `PRAGMA foreign_keys = ON;` — Enforces referential integrity (SQLite disables foreign keys by default).
   - `PRAGMA busy_timeout = 30000;` — Reduces transient lock errors during concurrent reads/writes.
-- `Base.metadata.create_all()` is **not** called on startup; schema lifecycle will be managed via Alembic migrations starting in Phase 4.
+- `Base.metadata.create_all()` is **not** called on startup; schema lifecycle is managed via Alembic migrations (`backend/alembic/`).
 
 ### 5.2 Transaction Ownership & Session Lifecycle
 - `get_db()` yields a synchronous `Session` per request.

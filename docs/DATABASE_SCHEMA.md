@@ -1,6 +1,6 @@
 # Database Schema — Fireflies.ai Clone
 
-This document specifies the Phase 3 relational SQLite database schema implemented with SQLAlchemy 2.x in `backend/app/models/` and managed via Alembic migrations (`backend/alembic/`) starting in Phase 4 (`Base.metadata.create_all()` is not called at application startup).
+This document specifies the relational SQLite database schema implemented with SQLAlchemy 2.x in `backend/app/models/` and managed via Alembic migrations (`backend/alembic/`, initial revision `aa882b492147`; `Base.metadata.create_all()` is not called at application startup).
 
 ---
 
