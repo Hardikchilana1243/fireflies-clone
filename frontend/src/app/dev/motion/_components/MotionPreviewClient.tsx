@@ -394,7 +394,7 @@ export function MotionPreviewClient() {
         aria-live="polite"
         aria-hidden={!toastOpen}
         data-state={toastOpen ? "open" : "closed"}
-        className="ff-motion-toast fixed bottom-5 right-5 z-50 flex items-center gap-3 rounded-ff-md border border-ff-border bg-ff-surface px-4 py-3"
+        className="ff-motion-toast fixed bottom-16 right-5 z-50 flex items-center gap-3 rounded-ff-md border border-ff-border bg-ff-surface px-4 py-3"
         style={{ boxShadow: "var(--ff-shadow-dropdown)" }}
       >
         <span className="inline-block h-2.5 w-2.5 rounded-full bg-ff-success" />
