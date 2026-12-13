@@ -161,9 +161,9 @@ test.describe("Phase 13 Fireflies Search, Advanced Filters, Sorting & URL Sync",
 
     const globalSearchTrigger = page.getByRole("button", { name: "Open global search" });
     await globalSearchTrigger.click();
-    const overlay = page.getByRole("dialog", { name: "Global meeting title search" });
+    const overlay = page.getByRole("dialog", { name: "Global meeting and transcript search" });
     await expect(overlay).toBeVisible();
-    const overlayInput = overlay.getByRole("searchbox", { name: "Search by title or keyword" });
+    const overlayInput = overlay.getByRole("searchbox", { name: "Search by title or transcript keyword" });
     await overlayInput.fill("Client Discovery");
     await expect(overlay.getByRole("option", { name: /Client Discovery Call/ })).toBeVisible();
     await savePhase13Screenshot(page, "p13-global-search-light-1440x900.png");
@@ -175,7 +175,7 @@ test.describe("Phase 13 Fireflies Search, Advanced Filters, Sorting & URL Sync",
 
     // Reopen via Ctrl+K, navigate with ArrowDown + Enter to detail route
     await page.keyboard.press("Control+k");
-    await overlay.getByRole("searchbox", { name: "Search by title or keyword" }).fill("Client Discovery");
+    await overlay.getByRole("searchbox", { name: "Search by title or transcript keyword" }).fill("Client Discovery");
     await expect(overlay.getByRole("option", { name: /Client Discovery Call/ })).toBeVisible();
     await page.keyboard.press("ArrowDown");
     await page.keyboard.press("Enter");
@@ -199,7 +199,7 @@ test.describe("Phase 13 Fireflies Search, Advanced Filters, Sorting & URL Sync",
     await expect(page.getByText("Showing 1–8 of 8 meetings")).toBeVisible();
 
     let failGlobalSearch = true;
-    await page.route("**/api/v1/meetings?**", async (route) => {
+    await page.route("**/api/v1/meetings/search?**", async (route) => {
       if (failGlobalSearch) {
         await route.fulfill({
           status: 503,
@@ -212,8 +212,8 @@ test.describe("Phase 13 Fireflies Search, Advanced Filters, Sorting & URL Sync",
     });
 
     await page.keyboard.press("Control+k");
-    const overlay = page.getByRole("dialog", { name: "Global meeting title search" });
-    await overlay.getByRole("searchbox", { name: "Search by title or keyword" }).fill("Standup");
+    const overlay = page.getByRole("dialog", { name: "Global meeting and transcript search" });
+    await overlay.getByRole("searchbox", { name: "Search by title or transcript keyword" }).fill("Standup");
     await expect(overlay.getByRole("alert")).toContainText("Temporary search unavailability");
 
     failGlobalSearch = false;

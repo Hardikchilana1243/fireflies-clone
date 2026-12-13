@@ -12,7 +12,10 @@ Interactive OpenAPI / Swagger UI: `/docs` (JSON schema at `/openapi.json`).
 | `GET` | `/api/v1/health` | Service health probe | `200 OK` |
 | `POST` | `/api/v1/meetings/import/text` | Import meeting from pasted transcript text (`source="manual"`) | `201 Created` |
 | `POST` | `/api/v1/meetings/import/file` | Import meeting from uploaded UTF-8 `.txt` / `.vtt` file (`source="uploaded"`) | `201 Created` |
-| `GET` | `/api/v1/meetings` | List meetings with search, filters, sort, and pagination | `200 OK` |
+| `GET` | `/api/v1/meetings` | List meetings with search, filters (`participant`, `topic`, `source`, dates), sort, and pagination | `200 OK` |
+| `GET` | `/api/v1/meetings/participants` | List distinct participants across persisted meetings | `200 OK` |
+| `GET` | `/api/v1/meetings/topics` | List distinct key topics across persisted meetings | `200 OK` |
+| `GET` | `/api/v1/meetings/search` | Global search across meeting titles and transcript segments | `200 OK` |
 | `GET` | `/api/v1/meetings/{meeting_id}` | Full nested meeting detail workspace payload | `200 OK` |
 | `POST` | `/api/v1/meetings` | Create manual meeting metadata and participants | `201 Created` |
 | `PATCH` | `/api/v1/meetings/{meeting_id}` | Partially update meeting metadata and participants | `200 OK` |
@@ -57,6 +60,7 @@ Returns `{"status": "ok"}`.
 | --- | --- | --- | --- |
 | `search` | `string` | `null` | Case-insensitive partial match against `meetings.title` (SQL LIKE wildcards `%`, `_`, `\` are escaped and matched literally). |
 | `participant` | `string` | `null` | Case-insensitive partial match against `participants.name` via an `EXISTS` subquery (no duplicate rows). |
+| `topic` | `string` | `null` | Case-insensitive partial match against `key_topics.name` via an `EXISTS` subquery (applied before pagination). |
 | `source` | `seeded \| manual \| uploaded` | `null` | Optional exact filter on meeting creation source (`seeded`, `manual`, or `uploaded`). |
 | `date_from` | `date` (`YYYY-MM-DD`) | `null` | Inclusive lower bound at `00:00:00Z` on the selected UTC calendar date. |
 | `date_to` | `date` (`YYYY-MM-DD`) | `null` | Inclusive of the entire UTC calendar day via exclusive upper bound `< (date_to + 1 day) 00:00:00Z`. Rejects `date_from > date_to` (`422`). |

@@ -160,12 +160,52 @@ export interface ParticipantDirectoryResponse {
 export interface MeetingsListParams {
   search?: string;
   participant?: string;
+  topic?: string;
   source?: MeetingSource;
   date_from?: string;
   date_to?: string;
   sort?: MeetingSort;
   page?: number;
   page_size?: number;
+}
+
+export interface TopicDirectoryItem {
+  topic: string;
+  meeting_count: number;
+}
+
+export interface TopicDirectoryResponse {
+  items: TopicDirectoryItem[];
+  total: number;
+}
+
+export interface GlobalSearchTranscriptSnippet {
+  segment_id: number;
+  start_ms: number;
+  end_ms: number;
+  speaker_name: string | null;
+  text: string;
+}
+
+export interface GlobalSearchResultItem {
+  id: number;
+  title: string;
+  meeting_date: string;
+  duration_seconds: number;
+  source: MeetingSource;
+  title_match: boolean;
+  transcript_match_count: number;
+  snippets: GlobalSearchTranscriptSnippet[];
+  participants: ParticipantBrief[];
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  items: GlobalSearchResultItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
 }
 
 export interface ApiValidationIssue {
@@ -179,10 +219,12 @@ export interface ApiErrorResponse {
 }
 ```
 
-### Phase 13 Discovery & Query Semantics
+### Phase 13–20 Discovery & Global Search Semantics
 
-- **`GET /api/v1/meetings/participants?search=&limit=100`:** Returns `ParticipantDirectoryResponse` deduplicated across the entire SQLite `participants` table by normalized lowercase display name (`name.strip().lower()`), ordered alphabetically. Used by `FiltersPopover` so participant filter choices are independent of paginated meeting pages.
-- **Title Search Scope:** Both the Global Search Overlay (`Ctrl+K`) and Local Library Search match `meetings.title` (`ilike` with literal SQL wildcard escaping `\`, `%`, `_`). Transcript-content global search is an optional post-mandatory bonus (within-meeting transcript search arrives in Phase 16).
+- **`GET /api/v1/meetings/participants?search=&limit=100`:** Returns `ParticipantDirectoryResponse` deduplicated across the entire SQLite `participants` table by normalized lowercase display name (`name.strip().lower()`), ordered alphabetically.
+- **`GET /api/v1/meetings/topics?search=&limit=100`:** Returns `TopicDirectoryResponse` normalized across `key_topics.name`, ordered by meeting count descending then alphabetically, backing the searchable `Topics` facet inside `FiltersPopover` (`GET /api/v1/meetings?topic=...` applied before pagination).
+- **`GET /api/v1/meetings/search?q=&page=1&page_size=10`:** Case-insensitive literal keyword/phrase search (escaping `\`, `%`, `_`) across both `meetings.title` and `transcript_segments.text`, returning deduplicated meetings with up to 3 timestamped speaker snippets per meeting. Selecting a snippet navigates to `/meetings/{id}?t={start_ms}&q={q}`, seeking the single `useMeetingPlayback` controller and initializing within-meeting `TranscriptPanel` search.
+- **Local Library Title Search (`MeetingsLibrary`):** Continues filtering `meetings.title` via `GET /api/v1/meetings?search=...`.
 - **Date Range & Timezone Semantics:** `date_from` and `date_to` use inclusive **UTC calendar days** (`YYYY-MM-DD`, matching `format-meeting.ts` UTC date-group headings). `date_from > date_to` is rejected before API dispatch in UI and returns `422 Unprocessable Content` on the API.
 - **Unsupported Filters:** `Hosted by`, `Duration`, and `Privacy` remain explicitly marked `Unavailable` in the single-user workspace schema and never alter query results.
 - **URL Synchronization:** `/meetings` reads/writes `search`, `participant`, `source`, `scope`, `tab`, `date_from`, `date_to`, `sort`, and `page` via URL search params (`router.replace` for debounced typing, `router.push` for filter/sort/page transitions), resetting `page` to `1` whenever filters or sort change.

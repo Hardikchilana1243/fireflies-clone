@@ -184,10 +184,10 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
     await expect(sidebar).toHaveAttribute("data-state", "collapsed");
 
     await page.keyboard.press("Control+k");
-    const searchOverlay = page.getByRole("dialog", { name: "Global meeting title search" });
+    const searchOverlay = page.getByRole("dialog", { name: "Global meeting and transcript search" });
     await expect(searchOverlay).toBeVisible();
     const searchBox = searchOverlay.getByRole("searchbox", {
-      name: "Search by title or keyword",
+      name: "Search by title or transcript keyword",
     });
     await expect(searchBox).toBeFocused();
     await searchBox.fill("Roadmap");
