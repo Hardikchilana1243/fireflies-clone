@@ -38,17 +38,15 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 ---
 
-## 2. Fireflies UI & Visual Fidelity Criteria (Pending Phases 10–22)
+## 2. Fireflies UI & Visual Fidelity Criteria (Phases 10–22)
 
-Visual design metrics have **not** been invented prior to Phase 10A reference research. All Fireflies fidelity criteria remain **Pending**:
-- [ ] Official Fireflies application visual reference & interaction inspection (Phase 10A)
-- [ ] Fireflies-like sidebar navigation, header, settings & profile placeholders
-- [ ] Reference-matched typography, color palette, spacing, and panel dimensions
-- [ ] Meetings Library layout, search, date/participant filter popovers, sort controls, loading/empty states
-- [ ] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar)
-- [ ] Active transcript highlighting, smooth scrolling, hover & pressed states
-- [ ] Reference-matched modal/dropdown/toast transitions, durations, and easing curves
-- [ ] End-to-end visual & Playwright/browser comparison against Fireflies references
+- [x] Official Fireflies application visual reference & interaction inspection (Phase 10A)
+- [x] Reference-matched design system tokens, local `Inter Variable` typography, motion presets, and reusable UI primitives (Phases 10B–10D)
+- [x] Fireflies-like sidebar navigation, contextual Meetings drawer, header, settings & profile placeholders (Phase 11)
+- [ ] Meetings Library layout, database-backed rows, search, date/participant filter popovers, sort controls, loading/empty states (Phases 12–13)
+- [ ] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar) (Phases 14–18)
+- [ ] Bidirectional transcript & media synchronization, smooth scrolling, and polish (Phases 15–20)
+- [x] Playwright visual & browser comparison baseline against Phase 10A Fireflies references (ongoing per phase through Phase 22)
 
 ---
 

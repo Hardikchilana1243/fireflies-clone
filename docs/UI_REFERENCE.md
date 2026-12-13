@@ -1,6 +1,6 @@
 # UI Reference — Fireflies.ai Clone
 
-> **Status:** **Phase 10A–10D UI foundations completed** (2026 Fireflies visual research, design tokens, local `Inter Variable` motion system, Playwright verification, and shared production component primitives in `frontend/src/components/ui/`). Actual workspace screens begin in Phase 11.
+> **Status:** **Phases 10A–11 UI foundations and workspace shell completed** (2026 Fireflies visual research, design tokens, local `Inter Variable` motion system, reusable primitives, and actual Fireflies sidebar/topbar/contextual navigation routes). Database-backed Meetings Library rows begin in Phase 12.
 
 ---
 
@@ -26,3 +26,4 @@
 6. [Design System Specification (Phase 10B)](ui/DESIGN_SYSTEM.md) — Complete color/typography/spacing/layout/border/shadow tokens, Tailwind v4 `@theme inline` bridge, responsive rules, and `/dev/design-system` preview.
 7. [Motion System & Browser Verification (Phase 10C)](ui/MOTION_SYSTEM.md) — Local `@fontsource-variable/inter`, GIF `50ms/frame` timing calibration, restrained `.ff-motion-*` presets, `prefers-reduced-motion`, `/dev/motion` preview, Playwright E2E suite, and Permanent Visual Acceptance Gate.
 8. [Shared Component Library (Phase 10D)](ui/SHARED_COMPONENTS.md) — Production UI primitives (`Button`, `IconButton`, `Input`, `SearchInput`, `Checkbox`, `Avatar`, `Badge`, `Tooltip`, `DropdownMenu`, `Popover`, `Dialog`, `Drawer`, `Tabs`, `AppToaster`/`notify`, `Skeleton`, `EmptyState`, `ErrorState`), `/dev/components` preview, and side-by-side reference comparisons.
+9. [Workspace Shell & Navigation (Phase 11)](ui/WORKSPACE_IMPLEMENTATION.md) — Production route structure (`/`, `/meetings`, `/tasks`, `/settings`, placeholders, `/meetings/[meetingId]`), `56px`/`250px` `WorkspaceSidebar`, `260px` contextual drawer, `56px` `TopNavigation`, `CaptureMenu`, `ProfileMenu`, and side-by-side comparisons.

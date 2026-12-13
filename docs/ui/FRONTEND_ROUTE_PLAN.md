@@ -8,12 +8,12 @@ Defines the Next.js App Router structure (`frontend/src/app/`) balancing the Fir
 
 | Route | Title / Purpose | Category | Backend Endpoints Used | Notes |
 | --- | --- | --- | --- | --- |
-| **`/`** | **Meetings Library (Default Landing Workspace)** | **Mandatory Functional** | `GET /api/v1/meetings`, `POST /api/v1/meetings*`, `PATCH /api/v1/meetings/{id}`, `DELETE /api/v1/meetings/{id}` | Renders the Fireflies Meetings Library directly so evaluators land straight in the meeting list without clicking past a welcome gate. |
-| **`/meetings`** | **Meetings Library (Alias / Direct Sidebar Target)** | **Mandatory Functional** | Same as `/` | Canonical sidebar `Meetings` link or shares the exact `MeetingsLibraryView` component (or redirects cleanly to `/` / renders identically so both `/` and `/meetings` work seamlessly). |
-| **`/meetings/[meetingId]`** | **Meeting Detail / Fireflies Notepad** | **Mandatory Functional** | `GET /meetings/{id}`, `/transcript*`, `/summary`, `/topics*`, `/chapters*`, `/intelligence/regenerate`, `/action-items*` | Full split-pane Notepad workspace (Summary + Notes + Topics + Chapters + Action Items on left; searchable interactive Transcript on right; docked bottom Media Player bar). |
-| **`/tasks`** | **Action Items Overview (Cross-Meeting View or Selector)** | **Mandatory Functional Enhancement** | `GET /api/v1/meetings` + `GET /api/v1/meetings/{id}/action-items`, `PATCH /api/v1/action-items/{id}` | Matches the Fireflies sidebar `Tasks` entry; displays tasks grouped by meeting with completion toggles and deep-links to `/meetings/[meetingId]`. |
-| **`/settings`** | **Workspace & Account Settings Placeholder** | **Permitted Placeholder** | None required (reads/displays config/health indicator optionally) | Reproduces Fireflies' `Personal`, `AI Settings`, and `Workspace` tabs cleanly as documented placeholders (`Settings & profile placeholders` requirement). |
-| `/integrations`, `/analytics`, `/voice-agents`, `/askfred` | Sidebar Placeholder Routes or Drawer Info | **Permitted Placeholder** | None | Clean Fireflies-styled placeholder states explaining simulated scope (live bot / external CRM / AskFred AI chat), clearly marked as placeholders rather than broken 404s. |
+| **`/`** | **Meetings Library (Default Landing Workspace)** | **Mandatory Functional** | Redirect -> `/meetings` | Implemented in Phase 11 (`redirect("/meetings")`) so evaluators land straight in the Meetings workspace without clicking past a login gate. |
+| **`/meetings`** | **Meetings Library (Contextual Workspace)** | **Mandatory Functional** | `GET /api/v1/meetings` (Phase 12) | Phase 11 shell + contextual `All Meetings` / `Uploads` / `Manual Notes` drawer active; database rows connect in Phase 12. |
+| **`/meetings/[meetingId]`** | **Meeting Detail / Fireflies Notepad** | **Mandatory Functional** | `GET /meetings/{id}` (Phase 14) | Standalone shell route mounted outside `(workspace)/`; full Notepad UI & player connect in Phases 14–17. |
+| **`/tasks`** | **Action Items Overview** | **Mandatory Functional Enhancement** | Phase 17 pending | Phase 11 workspace shell + honest Phase 17 placeholder active. |
+| **`/settings`** | **Workspace & Account Settings Placeholder** | **Permitted Placeholder** | None required | Phase 11 `Personal \| AI Settings \| Workspace` placeholder tabs active (`Settings & profile placeholders`). |
+| `/askfred`, `/ai-skills`, `/analytics`, `/voice-agents`, `/integrations` | Sidebar Placeholder Routes | **Permitted Placeholder** | None | Phase 11 clean Fireflies-styled honest placeholder pages active (zero fake chats/charts/connectors). |
 
 ---
 
