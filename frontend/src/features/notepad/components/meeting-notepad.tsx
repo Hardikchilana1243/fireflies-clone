@@ -63,6 +63,16 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
     [orderedSegments, playback.currentTimeMs]
   );
 
+  const handleSearchResultPlay = React.useCallback(
+    (startMs: number) => {
+      playback.seek(startMs);
+      if (!playback.isPlaying) {
+        playback.play();
+      }
+    },
+    [playback]
+  );
+
   if (meetingId === null) {
     return (
       <div className="flex min-h-dvh items-center justify-center bg-ff-surface px-4 text-ff-ink">
@@ -197,6 +207,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
               )}
             >
               <TranscriptPanel
+                meetingId={meeting.id}
                 segments={orderedSegments}
                 activeSegmentId={activeSegmentId}
                 isExpanded={expandMode === "transcript"}
@@ -206,6 +217,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
                   )
                 }
                 onSeek={playback.seek}
+                onSeekAndPlay={handleSearchResultPlay}
               />
             </div>
           ) : null}
