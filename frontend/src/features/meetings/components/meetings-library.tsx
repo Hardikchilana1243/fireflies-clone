@@ -8,9 +8,12 @@ import {
   Bot,
   ChevronLeft,
   ChevronRight,
+  FileText,
   FolderOpen,
   PanelRightOpen,
+  Plus,
   Search,
+  Upload,
   Video,
   X,
 } from "lucide-react";
@@ -36,8 +39,11 @@ import {
 } from "@/components/ui";
 import { useDebouncedValue, useMeetingsList } from "../hooks/use-meetings";
 import { formatSourceLabel, groupMeetingsByDate } from "../utils/format-meeting";
+import { useCaptureModal } from "@/components/workspace";
 import { saveLastMeetingsUrl } from "@/features/notepad/utils/format-timestamp";
 import { AskFredPanel } from "./ask-fred-panel";
+import { DeleteMeetingDialog } from "./delete-meeting-dialog";
+import { EditMeetingDialog } from "./edit-meeting-dialog";
 import { FiltersPopover } from "./filters-popover";
 import { MeetingDateGroup } from "./meeting-date-group";
 import { MeetingDetailsDrawer } from "./meeting-details-drawer";
@@ -140,6 +146,7 @@ export function MeetingsLibrary() {
   const router = useRouter();
   const searchParams = useSearchParams();
   const searchParamsString = searchParams.toString();
+  const { openCaptureModal } = useCaptureModal();
 
   React.useEffect(() => {
     saveLastMeetingsUrl(
@@ -184,6 +191,8 @@ export function MeetingsLibrary() {
 
   const [selectedIds, setSelectedIds] = React.useState<Set<number>>(() => new Set());
   const [detailsMeeting, setDetailsMeeting] = React.useState<MeetingListItem | null>(null);
+  const [editTarget, setEditTarget] = React.useState<MeetingListItem | null>(null);
+  const [deleteTarget, setDeleteTarget] = React.useState<MeetingListItem | null>(null);
   const [askFredOpen, setAskFredOpen] = React.useState(true);
 
   const isVoiceAgentScope = activeScope === "voice-agents";
@@ -510,7 +519,32 @@ export function MeetingsLibrary() {
               }
             />
           ) : items.length === 0 ? (
-            hasFilters || activeScope === "uploads" ? (
+            activeScope === "uploads" && !hasFilters ? (
+              <EmptyState
+                icon={<Upload className="h-5 w-5" />}
+                title="No uploaded transcripts yet"
+                description="Upload a UTF-8 .txt or .vtt transcript file to create a meeting with speakers, timestamps, and local heuristic summary."
+                action={
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      leadingIcon={<Upload className="h-3.5 w-3.5" />}
+                      onClick={() => openCaptureModal("upload")}
+                    >
+                      Upload transcript (.txt / .vtt)
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      onClick={() => openCaptureModal("paste")}
+                    >
+                      Paste transcript
+                    </Button>
+                  </div>
+                }
+              />
+            ) : hasFilters || activeScope === "uploads" ? (
               <EmptyState
                 icon={<FolderOpen className="h-5 w-5" />}
                 title="No meetings match these filters"
@@ -529,7 +563,35 @@ export function MeetingsLibrary() {
               <EmptyState
                 icon={<Video className="h-5 w-5" />}
                 title="No meetings yet"
-                description="Your Fireflies library is empty. Transcript upload, paste, and manual creation arrive in Phase 18."
+                description="Upload a .txt/.vtt transcript, paste notes, or create a manual meeting to get started."
+                action={
+                  <div className="flex flex-wrap items-center justify-center gap-2">
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      leadingIcon={<Upload className="h-3.5 w-3.5" />}
+                      onClick={() => openCaptureModal("upload")}
+                    >
+                      Upload transcript
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      leadingIcon={<FileText className="h-3.5 w-3.5" />}
+                      onClick={() => openCaptureModal("paste")}
+                    >
+                      Paste transcript
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      size="sm"
+                      leadingIcon={<Plus className="h-3.5 w-3.5" />}
+                      onClick={() => openCaptureModal("manual")}
+                    >
+                      Create manual
+                    </Button>
+                  </div>
+                }
               />
             )
           ) : (
@@ -541,6 +603,8 @@ export function MeetingsLibrary() {
                   selectedIds={selectedIds}
                   onToggleSelected={handleToggleSelected}
                   onOpenDetails={(meeting) => setDetailsMeeting(meeting)}
+                  onEditMeeting={(meeting) => setEditTarget(meeting)}
+                  onDeleteMeeting={(meeting) => setDeleteTarget(meeting)}
                 />
               ))}
 
@@ -599,6 +663,34 @@ export function MeetingsLibrary() {
       <MeetingDetailsDrawer
         selectedMeeting={detailsMeeting}
         onClose={() => setDetailsMeeting(null)}
+        onEditMeeting={(meeting) => setEditTarget(meeting)}
+      />
+
+      {/* Edit Meeting Metadata & Participants Dialog */}
+      <EditMeetingDialog
+        open={editTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setEditTarget(null);
+        }}
+        meeting={editTarget}
+      />
+
+      {/* Confirmed Cascade Delete Meeting Dialog */}
+      <DeleteMeetingDialog
+        open={deleteTarget !== null}
+        onOpenChange={(open) => {
+          if (!open) setDeleteTarget(null);
+        }}
+        meeting={deleteTarget}
+        onDeleted={(deletedId) => {
+          if (detailsMeeting?.id === deletedId) setDetailsMeeting(null);
+          setSelectedIds((prev) => {
+            if (!prev.has(deletedId)) return prev;
+            const next = new Set(prev);
+            next.delete(deletedId);
+            return next;
+          });
+        }}
       />
     </div>
   );

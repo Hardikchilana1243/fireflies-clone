@@ -5,12 +5,14 @@ import Link from "next/link";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { getUserFriendlyErrorMessage, isApiClientError } from "@/lib/api";
 import { Button, ConfirmDialog, ErrorState, notify } from "@/components/ui";
+import { DeleteMeetingDialog } from "@/features/meetings/components/delete-meeting-dialog";
+import { EditMeetingDialog } from "@/features/meetings/components/edit-meeting-dialog";
 import { MeetingDetailsDrawer } from "@/features/meetings/components/meeting-details-drawer";
 import { useMeetingDetail } from "@/features/meetings/hooks/use-meetings";
 import { useRegenerateIntelligenceMutation } from "@/features/tasks/hooks/use-action-items";
 import { cn } from "@/lib/cn";
 import { useMeetingPlayback } from "../hooks/use-meeting-playback";
-import { parseMeetingId } from "../utils/format-timestamp";
+import { parseMeetingId, readLastMeetingsUrl } from "../utils/format-timestamp";
 import type {
   NotepadExpandMode,
   NotepadToolId,
@@ -35,13 +37,17 @@ export interface MeetingNotepadProps {
 /** Standalone database-backed Fireflies Meeting Notepad (`/meetings/[meetingId]`). */
 export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
   const meetingId = parseMeetingId(rawMeetingId);
+  const [deletedMeetingId, setDeletedMeetingId] = React.useState<number | null>(null);
+  const isDeleted = meetingId !== null && deletedMeetingId === meetingId;
   const { data: meeting, isPending, isFetching, isError, error, refetch } =
-    useMeetingDetail(meetingId);
+    useMeetingDetail(isDeleted ? null : meetingId);
 
   const [activeTool, setActiveTool] = React.useState<NotepadToolId | null>(null);
   const [summaryTab, setSummaryTab] = React.useState<"notes" | "chapters">("notes");
   const [expandMode, setExpandMode] = React.useState<NotepadExpandMode>("split");
   const [detailsOpen, setDetailsOpen] = React.useState(false);
+  const [editMeetingOpen, setEditMeetingOpen] = React.useState(false);
+  const [deleteMeetingOpen, setDeleteMeetingOpen] = React.useState(false);
   const [regenerateOpen, setRegenerateOpen] = React.useState(false);
   const [isEditingSummary, setIsEditingSummary] = React.useState(false);
   const [jumpTarget, setJumpTarget] = React.useState<{
@@ -122,6 +128,10 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
     );
   }
 
+  if (isDeleted) {
+    return <NotepadLoadingState />;
+  }
+
   if (isPending) {
     return <NotepadLoadingState />;
   }
@@ -174,6 +184,8 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       <NotepadHeader
         meeting={meeting}
         onOpenDetails={() => setDetailsOpen(true)}
+        onEditMeeting={() => setEditMeetingOpen(true)}
+        onDeleteMeeting={() => setDeleteMeetingOpen(true)}
         onRequestRegenerate={() => {
           if (!isEditingSummary) setRegenerateOpen(true);
         }}
@@ -241,6 +253,8 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
             >
               <TranscriptPanel
                 meetingId={meeting.id}
+                durationSeconds={meeting.duration_seconds}
+                participants={meeting.participants}
                 segments={orderedSegments}
                 activeSegmentId={activeSegmentId}
                 isExpanded={expandMode === "transcript"}
@@ -251,6 +265,11 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
                 }
                 onSeek={playback.seek}
                 onSeekAndPlay={handleSearchResultPlay}
+                onPausePlayback={playback.pause}
+                onOpenEditMeeting={() => setEditMeetingOpen(true)}
+                onRequestRegenerate={() => {
+                  if (!isEditingSummary) setRegenerateOpen(true);
+                }}
               />
             </div>
           ) : null}
@@ -297,6 +316,21 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       <MeetingDetailsDrawer
         selectedMeeting={detailsOpen ? meeting : null}
         onClose={() => setDetailsOpen(false)}
+        onEditMeeting={() => setEditMeetingOpen(true)}
+      />
+
+      <EditMeetingDialog
+        open={editMeetingOpen}
+        onOpenChange={setEditMeetingOpen}
+        meeting={meeting}
+      />
+
+      <DeleteMeetingDialog
+        open={deleteMeetingOpen}
+        onOpenChange={setDeleteMeetingOpen}
+        meeting={meeting}
+        redirectTo={readLastMeetingsUrl()}
+        onDeleted={(id) => setDeletedMeetingId(id)}
       />
 
       <ConfirmDialog
