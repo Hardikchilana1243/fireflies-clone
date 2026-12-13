@@ -1,0 +1,165 @@
+/* Scoped styles for the Phase 19A Fireflies-inspired landing page.
+   All selectors live under .ff-landing-root so authenticated workspace routes remain untouched. */
+
+.ff-landing-root {
+  --ff-land-bg: #070709;
+  --ff-land-surface: #0e0e12;
+  --ff-land-card: #131317;
+  --ff-land-border: rgba(255, 255, 255, 0.1);
+  --ff-land-border-soft: rgba(255, 255, 255, 0.06);
+  --ff-land-ink: #f8f8fc;
+  --ff-land-muted: #a8a8b6;
+  --ff-land-dim: #767686;
+  --ff-land-purple: #6e3ff3;
+  --ff-land-purple-bright: #7d52ff;
+  --ff-land-purple-glow: rgba(110, 63, 243, 0.42);
+  background-color: var(--ff-land-bg);
+  color: var(--ff-land-ink);
+  min-height: 100vh;
+  overflow-x: clip;
+  font-family: var(--ff-font-sans);
+}
+
+.ff-land-hero-backdrop {
+  position: relative;
+  background:
+    radial-gradient(68% 44% at 50% 10%, rgba(79, 108, 255, 0.28) 0%, transparent 65%),
+    linear-gradient(
+      180deg,
+      #14276e 0%,
+      #272d84 24%,
+      #482f7e 44%,
+      #7c4674 60%,
+      #9c576c 67%,
+      #1c0424 79%,
+      #0a0511 92%,
+      #070709 100%
+    );
+}
+
+.ff-land-showcase-glow {
+  background:
+    radial-gradient(75% 58% at 50% 18%, rgba(124, 58, 237, 0.36) 0%, rgba(46, 16, 101, 0.48) 46%, rgba(12, 8, 24, 0.96) 100%);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  box-shadow:
+    0 24px 80px rgba(0, 0, 0, 0.65),
+    0 0 60px rgba(105, 57, 239, 0.22);
+}
+
+.ff-land-cta-primary {
+  background: linear-gradient(90deg, #7444ff 0%, #5c31ec 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 24px rgba(105, 57, 239, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.24);
+  transition:
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    box-shadow 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-land-cta-primary:hover {
+  transform: translateY(-1px);
+  filter: brightness(1.08);
+  box-shadow: 0 10px 30px rgba(116, 68, 255, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.3);
+}
+
+.ff-land-cta-secondary-dark {
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  color: #ffffff;
+  backdrop-filter: blur(8px);
+  transition:
+    background-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    border-color 180ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 180ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-land-cta-secondary-dark:hover {
+  background: rgba(255, 255, 255, 0.22);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: translateY(-1px);
+}
+
+.ff-land-talk-band {
+  background:
+    radial-gradient(80% 100% at 50% 0%, rgba(56, 77, 198, 0.48) 0%, rgba(30, 41, 130, 0.85) 45%, #171e63 100%);
+}
+
+.ff-land-security-glow {
+  background:
+    radial-gradient(68% 72% at 50% 56%, rgba(16, 102, 70, 0.62) 0%, rgba(8, 48, 34, 0.42) 44%, #070709 86%);
+}
+
+.ff-land-final-cta {
+  background:
+    radial-gradient(90% 80% at 50% 100%, rgba(58, 92, 232, 0.56) 0%, rgba(44, 38, 128, 0.72) 48%, #160422 100%);
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ff-land-feature-card-glow {
+  background:
+    radial-gradient(82% 72% at 50% 24%, rgba(62, 82, 196, 0.52) 0%, rgba(58, 22, 92, 0.56) 54%, #10081c 100%);
+  border: 1px solid rgba(255, 255, 255, 0.1);
+}
+
+@keyframes ff-word-enter {
+  0% {
+    opacity: 0;
+    transform: translateY(8px);
+    filter: blur(5px);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0);
+    filter: blur(0);
+  }
+}
+
+@keyframes ff-fred-float {
+  0%,
+  100% {
+    transform: translateY(0px) rotate(0deg);
+  }
+  50% {
+    transform: translateY(-4px) rotate(-2deg);
+  }
+}
+
+.ff-word-animate {
+  animation: ff-word-enter 380ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.ff-fred-float {
+  animation: ff-fred-float 4.5s ease-in-out infinite;
+}
+
+.ff-reveal {
+  opacity: 0;
+  transform: translateY(14px);
+  transition:
+    opacity 420ms cubic-bezier(0.22, 1, 0.36, 1),
+    transform 420ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.ff-reveal[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ff-word-animate,
+  .ff-fred-float {
+    animation: none !important;
+  }
+
+  .ff-reveal {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+
+  .ff-land-cta-primary,
+  .ff-land-cta-secondary-dark {
+    transition: none !important;
+    transform: none !important;
+  }
+}
