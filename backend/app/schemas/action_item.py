@@ -5,7 +5,7 @@ from typing import Literal
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator
 
-from app.schemas.common import strip_required_text
+from app.schemas.common import MeetingSource, strip_required_text
 from app.schemas.participant import ParticipantBrief
 
 ActionItemStatusFilter = Literal["all", "pending", "completed"]
@@ -59,3 +59,21 @@ class ActionItemResponse(BaseModel):
     completed_at: datetime | None
     created_at: datetime
     updated_at: datetime
+
+
+class ActionItemFeedItem(ActionItemResponse):
+    """Action item enriched with originating meeting metadata for global Task Manager views."""
+
+    meeting_title: str
+    meeting_date: datetime
+    meeting_source: MeetingSource
+
+
+class ActionItemFeedResponse(BaseModel):
+    """Paginated cross-meeting action item feed."""
+
+    items: list[ActionItemFeedItem]
+    total: int
+    page: int
+    page_size: int
+    total_pages: int

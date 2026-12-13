@@ -8,10 +8,12 @@ from sqlalchemy.orm import Session
 from app.db.session import get_db
 from app.schemas.action_item import (
     ActionItemCreate,
+    ActionItemFeedResponse,
     ActionItemResponse,
     ActionItemStatusFilter,
     ActionItemUpdate,
 )
+from app.schemas.common import MeetingSource
 from app.services import action_item_service
 from app.services.meeting_service import (
     MeetingConflictError,
@@ -20,6 +22,33 @@ from app.services.meeting_service import (
 )
 
 router = APIRouter(tags=["action-items"])
+
+
+@router.get(
+    "/action-items",
+    response_model=ActionItemFeedResponse,
+    summary="List action items across all meetings",
+    description=(
+        "Return a paginated feed of action items across all persisted meetings, "
+        "enriched with parent meeting title, date, and source."
+    ),
+)
+def list_all_action_items_endpoint(
+    db: Annotated[Session, Depends(get_db)],
+    status_filter: Annotated[ActionItemStatusFilter, Query(alias="status")] = "all",
+    source: MeetingSource | None = None,
+    search: Annotated[str | None, Query(max_length=255)] = None,
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=200)] = 50,
+) -> ActionItemFeedResponse:
+    return action_item_service.list_all_action_items(
+        db,
+        status_filter=status_filter,
+        source=source,
+        search=search,
+        page=page,
+        page_size=page_size,
+    )
 
 
 @router.get(

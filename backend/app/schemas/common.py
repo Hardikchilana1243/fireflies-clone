@@ -2,8 +2,10 @@
 
 import re
 from datetime import datetime, timezone
+from typing import Literal
 from urllib.parse import urlparse
 
+MeetingSource = Literal["seeded", "manual", "uploaded"]
 HEX_OR_TOKEN_COLOR_RE = re.compile(r"^(?:#[0-9a-fA-F]{3,8}|[a-zA-Z][a-zA-Z0-9_-]{1,31})$")
 
 

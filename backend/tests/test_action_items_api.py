@@ -390,3 +390,53 @@ def test_action_items_with_regeneration_participant_removal_and_meeting_cascade(
             ).all()
             == []
         )
+
+
+def test_cross_meeting_action_items_feed_pagination_and_filters(
+    action_api_env: tuple[TestClient, sessionmaker[Session], Engine, Path],
+) -> None:
+    client, _, _, _ = action_api_env
+    meeting_a = _create_meeting_with_two_participants(client, "Alpha Sync")
+    meeting_b = _create_meeting_with_two_participants(client, "Beta Planning")
+
+    t1 = client.post(
+        f"/api/v1/meetings/{meeting_a['id']}/action-items",
+        json={"description": "Prepare release checklist", "due_date": "2026-12-20"},
+    ).json()
+    t2 = client.post(
+        f"/api/v1/meetings/{meeting_b['id']}/action-items",
+        json={"description": "Finalize budget spreadsheet"},
+    ).json()
+    t3 = client.post(
+        f"/api/v1/meetings/{meeting_b['id']}/action-items",
+        json={"description": "Send architecture notes"},
+    ).json()
+    assert client.patch(
+        f"/api/v1/action-items/{t2['id']}", json={"is_completed": True}
+    ).status_code == 200
+
+    # All tasks feed returns items across both meetings enriched with meeting metadata
+    feed_all = client.get("/api/v1/action-items?page=1&page_size=2").json()
+    assert feed_all["total"] == 3
+    assert feed_all["total_pages"] == 2
+    assert len(feed_all["items"]) == 2
+    assert feed_all["items"][0]["id"] == t3["id"]
+    assert feed_all["items"][0]["meeting_title"] == "Beta Planning"
+    assert feed_all["items"][0]["meeting_source"] == "manual"
+
+    feed_p2 = client.get("/api/v1/action-items?page=2&page_size=2").json()
+    assert len(feed_p2["items"]) == 1
+    assert feed_p2["items"][0]["id"] == t1["id"]
+    assert feed_p2["items"][0]["meeting_title"] == "Alpha Sync"
+
+    # Status, source, and literal search filters
+    completed = client.get("/api/v1/action-items?status=completed").json()
+    assert completed["total"] == 1
+    assert completed["items"][0]["id"] == t2["id"]
+
+    by_search = client.get("/api/v1/action-items?search=Alpha").json()
+    assert by_search["total"] == 1
+    assert by_search["items"][0]["meeting_id"] == meeting_a["id"]
+
+    none_uploaded = client.get("/api/v1/action-items?source=uploaded").json()
+    assert none_uploaded["total"] == 0
