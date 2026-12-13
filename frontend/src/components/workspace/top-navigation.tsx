@@ -1,8 +1,8 @@
 "use client";
 
 import * as React from "react";
-import { usePathname, useRouter, useSearchParams } from "next/navigation";
-import { Bell, CheckCircle2, Database, Menu, Palette, Search, X } from "lucide-react";
+import { usePathname } from "next/navigation";
+import { Bell, CheckCircle2, Database, Menu, Palette, Search } from "lucide-react";
 import {
   Badge,
   IconButton,
@@ -13,6 +13,7 @@ import {
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
 import { CaptureMenu } from "./capture-menu";
+import { GlobalSearchTriggerAndOverlay } from "./global-search-overlay";
 import { getWorkspacePageTitle } from "./navigation-config";
 
 export interface TopNavigationProps {
@@ -46,160 +47,6 @@ const DEMO_NOTIFICATIONS = [
     icon: CheckCircle2,
   },
 ] as const;
-
-function GlobalSearchTriggerAndOverlay() {
-  const router = useRouter();
-  const pathname = usePathname();
-  const searchParams = useSearchParams();
-  const urlQuery = searchParams.get("search") ?? "";
-
-  const [open, setOpen] = React.useState(false);
-  const [query, setQuery] = React.useState(urlQuery);
-  const inputRef = React.useRef<HTMLInputElement>(null);
-
-  React.useEffect(() => {
-    const handleGlobalKeyDown = (event: KeyboardEvent) => {
-      if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "k") {
-        event.preventDefault();
-        setQuery(urlQuery);
-        setOpen(true);
-      } else if (event.key === "Escape" && open) {
-        event.preventDefault();
-        setOpen(false);
-      }
-    };
-    window.addEventListener("keydown", handleGlobalKeyDown);
-    return () => window.removeEventListener("keydown", handleGlobalKeyDown);
-  }, [open, urlQuery]);
-
-  React.useEffect(() => {
-    if (open) {
-      const frame = window.requestAnimationFrame(() => {
-        inputRef.current?.focus();
-        inputRef.current?.select();
-      });
-      return () => window.cancelAnimationFrame(frame);
-    }
-  }, [open]);
-
-  const applySearch = (nextQuery: string) => {
-    const params = new URLSearchParams(pathname === "/meetings" ? searchParams.toString() : "");
-    const trimmed = nextQuery.trim();
-    if (trimmed) {
-      params.set("search", trimmed);
-    } else {
-      params.delete("search");
-    }
-    params.delete("page");
-    const qs = params.toString();
-    router.push(qs ? `/meetings?${qs}` : "/meetings");
-    setOpen(false);
-  };
-
-  return (
-    <>
-      <Tooltip content="Search meetings" shortcut="Ctrl + K" side="bottom">
-        <IconButton
-          aria-label="Open global search"
-          variant="ghost"
-          size="md"
-          onClick={() => {
-            setQuery(urlQuery);
-            setOpen(true);
-          }}
-          className={cn(
-            "text-ff-ink-secondary hover:text-ff-heading",
-            urlQuery && "bg-ff-brand-tint text-ff-brand-ink"
-          )}
-        >
-          <Search className="h-[17px] w-[17px]" aria-hidden="true" />
-        </IconButton>
-      </Tooltip>
-
-      {/* Centered Global Search Overlay with dimmed backdrop (`16-global-search-overlay.webp`) */}
-      {open ? (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label="Global meeting title search"
-          className="ff-motion-backdrop fixed inset-0 z-50 flex items-start justify-center px-4 pt-[72px]"
-          style={{ backgroundColor: "var(--ff-backdrop)" }}
-          onMouseDown={(event) => {
-            if (event.target === event.currentTarget) {
-              setOpen(false);
-            }
-          }}
-        >
-          <div
-            className="ff-motion-dialog w-full max-w-[540px] overflow-hidden rounded-ff-lg border border-ff-border-strong bg-ff-elevated"
-            style={{ boxShadow: "var(--ff-shadow-dialog)" }}
-          >
-            <form
-              role="search"
-              aria-label="Global meeting title search"
-              onSubmit={(event) => {
-                event.preventDefault();
-                applySearch(query);
-              }}
-              className="flex items-center gap-2.5 px-4 py-3"
-            >
-              <Search className="h-4 w-4 shrink-0 text-ff-ink-muted" aria-hidden="true" />
-              <input
-                ref={inputRef}
-                type="search"
-                aria-label="Search by title or keyword"
-                value={query}
-                onChange={(event) => setQuery(event.target.value)}
-                onKeyDown={(event) => {
-                  if (event.key === "Escape") {
-                    event.preventDefault();
-                    setOpen(false);
-                  }
-                }}
-                placeholder="Search by title or keyword.."
-                className="h-7 flex-1 bg-transparent ff-body text-ff-heading placeholder:text-ff-ink-disabled focus:outline-none [&::-webkit-search-cancel-button]:appearance-none"
-              />
-              {query ? (
-                <IconButton
-                  aria-label="Clear search query"
-                  variant="ghost"
-                  size="sm"
-                  onClick={() => {
-                    setQuery("");
-                    inputRef.current?.focus();
-                  }}
-                >
-                  <X className="h-3.5 w-3.5" aria-hidden="true" />
-                </IconButton>
-              ) : null}
-              <IconButton
-                aria-label="Close global search"
-                variant="ghost"
-                size="sm"
-                onClick={() => setOpen(false)}
-              >
-                <X className="h-4 w-4" aria-hidden="true" />
-              </IconButton>
-            </form>
-
-            <div className="flex flex-wrap items-center justify-between gap-2 border-t border-ff-border-subtle bg-ff-subcard px-4 py-2 text-[11px] text-ff-ink-muted">
-              <span>Press Enter to search persisted meeting titles · Esc to close</span>
-              {urlQuery ? (
-                <button
-                  type="button"
-                  onClick={() => applySearch("")}
-                  className="font-medium text-ff-brand-ink hover:underline"
-                >
-                  Clear active search
-                </button>
-              ) : null}
-            </div>
-          </div>
-        </div>
-      ) : null}
-    </>
-  );
-}
 
 /** Reference-matched `56px` Fireflies sticky top navigation bar (`07-all-meetings.webp`, `16-global-search-overlay.webp`, `22-notifications.webp`). */
 export function TopNavigation({ onOpenMobileMenu, titleOverride }: TopNavigationProps) {
