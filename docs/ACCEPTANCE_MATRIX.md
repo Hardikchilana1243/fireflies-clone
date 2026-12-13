@@ -15,7 +15,7 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 | Requirement | Backend Status | Frontend Status | Endpoints | Database Entities | Automated Test Coverage | Remaining Checks |
 | --- | --- | --- | --- | --- | --- | --- |
-| Next.js + TypeScript frontend | N/A | **Partially implemented** (baseline scaffold only) | N/A | N/A | `npm run lint`, `typecheck`, `build` | Fireflies workspace UI (Phases 10–22) |
+| Next.js + TypeScript frontend | N/A | **Implemented and tested** (Landing `/`, `/login`, `/signup` demo onboarding + full Workspace & Notepad UI) | N/A | N/A | `npm run lint`, `typecheck`, `build`, `31` Playwright E2E tests | Hosted verification (Phase 23) |
 | Python FastAPI backend | **Implemented and tested** | N/A | `/api/v1/*`, `/docs` | All | All backend suites | Hosted production smoke check (Phase 23) |
 | SQLite relational database | **Implemented and tested** | N/A | All | 7 core tables + `seed_history`, `alembic_version` | `test_database.py`, `test_models.py`, `test_migrations.py` | Persistent volume test on host (Phase 23) |
 | Meetings library (title, date, duration, participants) | **Implemented and tested** | **Implemented and tested** | `GET /api/v1/meetings` | `meetings`, `participants` | `test_meetings_api.py`, `meetings-library.spec.ts` | Verified live with 8 seeded meetings |
@@ -54,6 +54,6 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 | Feature | Category | Status | Notes |
 | --- | --- | --- | --- |
-| Live meeting bot, real speech-to-text, Zoom/Meet/Calendar sync, team collaboration, real auth, Ask Fred AI chat | **Allowed placeholder** | **Implemented and tested** (UI placeholders across Ask Fred panel, Invite/Live dialog, Voice Agent/My Meetings scopes, Notifications, Home) | Explicitly labeled non-operational placeholders preserving single default workspace model and SQLite meetings. |
+| Live meeting bot, real speech-to-text, Zoom/Meet/Calendar sync, team collaboration, real auth, Ask Fred AI chat | **Allowed placeholder** | **Implemented and tested** (Demo `/login` & `/signup` onboarding with mocked Alex Morgan identity + disabled OAuth placeholders; UI placeholders across Ask Fred, Invite/Live dialog, Voice Agent/My Meetings scopes, Notifications, Home) | Explicitly mocked/placeholder controls (never collecting credentials or blocking direct evaluator URLs) preserving single default workspace model and SQLite meetings. |
 | Dark mode (`Dark` / `Light` / `System`) | **Optional bonus** | **Implemented and tested** (Phase 12B) | Matched authenticated Fireflies default dark theme (`#131313` / `#0E0E0E`) without delaying mandatory work. |
 | Global transcript search, Markdown/TXT export, meeting tags, transcript highlights/comments | **Optional bonus** | **Pending** (deferred until mandatory UI complete) | Will not be started before all mandatory criteria pass. |

@@ -136,8 +136,11 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
     const profileMenu = page.getByRole("menu");
     await expect(profileMenu).toBeVisible();
     await expect(
-      profileMenu.getByRole("menuitem", { name: "Sign out (Placeholder)" })
-    ).toBeDisabled();
+      profileMenu.getByRole("menuitem", { name: "Return to Homepage" })
+    ).toBeVisible();
+    await expect(
+      profileMenu.getByRole("menuitem", { name: "Exit Demo Session" })
+    ).toBeVisible();
     await saveWorkspaceScreenshot(page, "profile-menu-open.png");
     await profileMenu.getByRole("menuitem", { name: "Settings" }).click();
     await expect(page).toHaveURL(/\/settings$/);
