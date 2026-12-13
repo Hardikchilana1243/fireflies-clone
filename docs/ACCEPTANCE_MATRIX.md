@@ -19,8 +19,8 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 | Python FastAPI backend | **Implemented and tested** | N/A | `/api/v1/*`, `/docs` | All | All backend suites | Hosted production smoke check (Phase 23) |
 | SQLite relational database | **Implemented and tested** | N/A | All | 7 core tables + `seed_history`, `alembic_version` | `test_database.py`, `test_models.py`, `test_migrations.py` | Persistent volume test on host (Phase 23) |
 | Meetings library (title, date, duration, participants) | **Implemented and tested** | **Implemented and tested** | `GET /api/v1/meetings` | `meetings`, `participants` | `test_meetings_api.py`, `meetings-library.spec.ts` | Verified live with 8 seeded meetings |
-| Search & filter by title, date, participant | **Implemented and tested** | **Partially implemented** (`source` + `?search=` URL routing) | `GET /api/v1/meetings?search=&participant=&source=&date_from=&date_to=` | `meetings`, `participants` | `test_meetings_api.py`, `test_audit_regressions.py` | Full Filters popover, participant & date UI (Phase 13) |
-| Recency sorting | **Implemented and tested** | **Pending** | `GET /api/v1/meetings?sort=newest\|oldest` | `meetings` | `test_meetings_api.py`, `test_audit_regressions.py` | UI sort toggle & indicator |
+| Search & filter by title, date, participant | **Implemented and tested** | **Partially implemented** (`source`, `?search=`, single `participant`, date range popover prepared) | `GET /api/v1/meetings?search=&participant=&source=&date_from=&date_to=` | `meetings`, `participants` | `test_meetings_api.py`, `test_audit_regressions.py`, `meetings-library.spec.ts` | Full Phase 13 filter state polish & validation |
+| Recency sorting | **Implemented and tested** | **Implemented and tested** (`Newest first` / `Oldest first` segmented tabs) | `GET /api/v1/meetings?sort=newest\|oldest` | `meetings` | `test_meetings_api.py`, `test_audit_regressions.py`, `meetings-library.spec.ts` | Optional URL persistence polish in Phase 13 |
 | Interactive timestamped transcript & speaker labels | **Implemented and tested** | **Pending** | `GET /meetings/{id}`, `GET/POST/PATCH/DELETE /meetings/{id}/transcript` | `transcript_segments`, `participants` | `test_transcripts_api.py`, `test_meeting_lifecycle.py` | Transcript list UI, speaker badges, inline edit UI |
 | Media player with seek bar | **Implemented and tested** (metadata `media_url`, `media_type`, `duration_seconds`) | **Pending** | `GET /meetings/{id}` | `meetings` | `test_meetings_api.py` | HTML5 `<audio>`/`<video>` + simulated player fallback |
 | Bidirectional transcript & media synchronization | **Implemented and tested** (integer `start_ms`, `end_ms` contract) | **Pending** | `GET /meetings/{id}`, `GET /meetings/{id}/transcript` | `transcript_segments`, `meetings` | `test_transcript_parser.py`, `test_transcripts_api.py` | Click-to-seek, active highlight, auto-scroll |
@@ -40,13 +40,13 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 ## 2. Fireflies UI & Visual Fidelity Criteria (Phases 10–22)
 
-- [x] Official Fireflies application visual reference & interaction inspection (Phase 10A)
-- [x] Reference-matched design system tokens, local `Inter Variable` typography, motion presets, and reusable UI primitives (Phases 10B–10D)
-- [x] Fireflies-like sidebar navigation, contextual Meetings drawer, header, settings & profile placeholders (Phase 11)
+- [x] Official Fireflies application visual reference & interaction inspection (Phase 10A) + authenticated Fireflies dark/light reference parity update (Phase 12B)
+- [x] Reference-matched design system tokens (`Dark` default + `Light` + `System`), local `Inter Variable` typography, motion presets, and reusable UI primitives (Phases 10B–10D, 12B)
+- [x] Fireflies-like four-region workspace shell, primary icon rail, contextual Meetings drawer (`My Meetings`, `All Meetings`, `Voice Agent Meetings`, `Uploads`, `All channels`), centered Global Search overlay, Notifications popup, Capture dropdown, Settings `Language & Appearance`, and profile menu (Phases 11, 12B)
 - [ ] Meetings Library layout, database-backed rows, search, date/participant filter popovers, sort controls, loading/empty states (Phases 12–13)
 - [ ] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar) (Phases 14–18)
 - [ ] Bidirectional transcript & media synchronization, smooth scrolling, and polish (Phases 15–20)
-- [x] Playwright visual & browser comparison baseline against Phase 10A Fireflies references (ongoing per phase through Phase 22)
+- [x] Playwright visual & browser comparison baseline against Phase 10A + Phase 12B Fireflies references (ongoing per phase through Phase 22)
 
 ---
 
@@ -54,5 +54,6 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 | Feature | Category | Status | Notes |
 | --- | --- | --- | --- |
-| Live meeting bot, real speech-to-text, Zoom/Meet/Calendar sync, team collaboration, real auth | **Allowed placeholder** | **Pending** (UI placeholders in later phases) | Single default logged-in workspace model confirmed in backend. |
-| Global transcript search, Markdown/TXT export, meeting tags, transcript highlights/comments, dark mode, AI chat | **Optional bonus** | **Pending** (deferred until mandatory UI complete) | Will not be started before all mandatory criteria pass. |
+| Live meeting bot, real speech-to-text, Zoom/Meet/Calendar sync, team collaboration, real auth, Ask Fred AI chat | **Allowed placeholder** | **Implemented and tested** (UI placeholders across Ask Fred panel, Invite/Live dialog, Voice Agent/My Meetings scopes, Notifications, Home) | Explicitly labeled non-operational placeholders preserving single default workspace model and SQLite meetings. |
+| Dark mode (`Dark` / `Light` / `System`) | **Optional bonus** | **Implemented and tested** (Phase 12B) | Matched authenticated Fireflies default dark theme (`#131313` / `#0E0E0E`) without delaying mandatory work. |
+| Global transcript search, Markdown/TXT export, meeting tags, transcript highlights/comments | **Optional bonus** | **Pending** (deferred until mandatory UI complete) | Will not be started before all mandatory criteria pass. |

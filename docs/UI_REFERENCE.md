@@ -1,6 +1,6 @@
 # UI Reference — Fireflies.ai Clone
 
-> **Status:** **Phases 10A–11 UI foundations and workspace shell completed** (2026 Fireflies visual research, design tokens, local `Inter Variable` motion system, reusable primitives, and actual Fireflies sidebar/topbar/contextual navigation routes). Database-backed Meetings Library rows begin in Phase 12.
+> **Status:** **Phases 10A–12B visual foundations, shell, Meetings Library & authenticated theme parity completed** (2026 official + authenticated Fireflies visual research, Dark/Light/System theme system, local `Inter Variable` motion system, four-region workspace shell, Ask Fred panel, Global Search overlay, Notifications, Capture menu, Filters popover, and SQLite-backed Meetings Library). Phase 13 search & filter integration and Phase 14 Meeting Notepad follow next.
 
 ---
 
@@ -28,3 +28,4 @@
 8. [Shared Component Library (Phase 10D)](ui/SHARED_COMPONENTS.md) — Production UI primitives (`Button`, `IconButton`, `Input`, `SearchInput`, `Checkbox`, `Avatar`, `Badge`, `Tooltip`, `DropdownMenu`, `Popover`, `Dialog`, `Drawer`, `Tabs`, `AppToaster`/`notify`, `Skeleton`, `EmptyState`, `ErrorState`), `/dev/components` preview, and side-by-side reference comparisons.
 9. [Workspace Shell & Navigation (Phase 11)](ui/WORKSPACE_IMPLEMENTATION.md) — Production route structure (`/`, `/meetings`, `/tasks`, `/settings`, placeholders, `/meetings/[meetingId]`), `56px`/`250px` `WorkspaceSidebar`, `260px` contextual drawer, `56px` `TopNavigation`, `CaptureMenu`, `ProfileMenu`, and side-by-side comparisons.
 10. [Meetings Library (Phase 12)](ui/MEETINGS_LIBRARY_IMPLEMENTATION.md) — Typed REST API client, TanStack Query integration, backend `?source=` filter, date-grouped library rows, avatar-to-checkbox swap, ellipsis menu, lazy `Details >` drawer, and side-by-side reference comparisons.
+11. [Authenticated Visual Parity & Theme System (Phase 12B)](ui/AUTHENTICATED_VISUAL_PARITY.md) — Authenticated dark/light token calibration, zero-FOUC `ThemeProvider`, four-region shell (`Ask Fred` right panel, Global Search overlay, Notifications, two-pane `FiltersPopover`), honest placeholder boundaries, and comparison findings.
