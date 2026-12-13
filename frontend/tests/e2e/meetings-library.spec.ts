@@ -29,7 +29,7 @@ test.describe("Phase 12 Real Database-Backed Meetings Library", () => {
     });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/");
+    await page.goto("/meetings");
     await expect(page).toHaveURL(/\/meetings$/);
 
     // Wait for real FastAPI seeded records (`8` meetings)

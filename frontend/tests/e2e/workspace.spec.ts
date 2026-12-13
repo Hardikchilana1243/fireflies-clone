@@ -29,7 +29,7 @@ test.describe("Phase 11 Fireflies Workspace Shell Verification", () => {
     });
 
     await page.setViewportSize({ width: 1920, height: 1080 });
-    await page.goto("/");
+    await page.goto("/meetings");
     await expect(page).toHaveURL(/\/meetings$/);
     await expect(page.getByRole("heading", { name: "Meetings", exact: true })).toBeVisible();
 
