@@ -16,6 +16,7 @@ from app.schemas.meeting import (
     MeetingUpdate,
 )
 from app.schemas.participant import ParticipantDirectoryResponse
+from app.schemas.search import GlobalSearchResponse, TopicDirectoryResponse
 from app.services import meeting_service
 from app.services.meeting_service import (
     MeetingConflictError,
@@ -40,6 +41,7 @@ def list_meetings_endpoint(
     db: Annotated[Session, Depends(get_db)],
     search: Annotated[str | None, Query(max_length=255)] = None,
     participant: Annotated[str | None, Query(max_length=150)] = None,
+    topic: Annotated[str | None, Query(max_length=120)] = None,
     source: MeetingSource | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
@@ -52,6 +54,7 @@ def list_meetings_endpoint(
             db,
             search=search,
             participant=participant,
+            topic=topic,
             source=source,
             date_from=date_from,
             date_to=date_to,
@@ -85,6 +88,56 @@ def list_participants_directory_endpoint(
         search=search,
         limit=limit,
     )
+
+
+@router.get(
+    "/topics",
+    response_model=TopicDirectoryResponse,
+    summary="List distinct key topics across all meetings",
+    description=(
+        "Return distinct normalized key topics across persisted meetings so library filters "
+        "can browse and search topic labels independently of pagination."
+    ),
+)
+def list_topics_directory_endpoint(
+    db: Annotated[Session, Depends(get_db)],
+    search: Annotated[str | None, Query(max_length=120)] = None,
+    limit: Annotated[int, Query(ge=1, le=200)] = 100,
+) -> TopicDirectoryResponse:
+    return meeting_service.list_topics_directory(
+        db,
+        search=search,
+        limit=limit,
+    )
+
+
+@router.get(
+    "/search",
+    response_model=GlobalSearchResponse,
+    summary="Search across meeting titles and transcript segments",
+    description=(
+        "Case-insensitive literal keyword or phrase search across meeting titles and transcript "
+        "segments with server-side pagination, deduplicated meeting rows, speaker labels, and "
+        "segment timestamps."
+    ),
+)
+def global_search_meetings_endpoint(
+    db: Annotated[Session, Depends(get_db)],
+    q: Annotated[str, Query(min_length=1, max_length=255)],
+    page: Annotated[int, Query(ge=1)] = 1,
+    page_size: Annotated[int, Query(ge=1, le=50)] = 10,
+) -> GlobalSearchResponse:
+    try:
+        return meeting_service.global_search_meetings(
+            db,
+            query=q,
+            page=page,
+            page_size=page_size,
+        )
+    except MeetingValidationError as exc:
+        raise HTTPException(
+            status_code=status.HTTP_422_UNPROCESSABLE_CONTENT, detail=str(exc)
+        ) from exc
 
 
 @router.get(

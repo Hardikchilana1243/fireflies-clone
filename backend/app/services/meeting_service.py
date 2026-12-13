@@ -6,7 +6,7 @@ from datetime import date, datetime, timedelta, timezone
 from sqlalchemy import func, or_, select
 from sqlalchemy.orm import Session, selectinload
 
-from app.models import ActionItem, Meeting, Participant, TranscriptSegment
+from app.models import ActionItem, KeyTopic, Meeting, Participant, TranscriptSegment
 from app.schemas.meeting import (
     MeetingCreate,
     MeetingListItem,
@@ -18,6 +18,13 @@ from app.schemas.meeting import (
 from app.schemas.participant import (
     ParticipantDirectoryItem,
     ParticipantDirectoryResponse,
+)
+from app.schemas.search import (
+    GlobalSearchResponse,
+    GlobalSearchResultItem,
+    GlobalSearchTranscriptSnippet,
+    TopicDirectoryItem,
+    TopicDirectoryResponse,
 )
 
 
@@ -43,6 +50,7 @@ def list_meetings(
     *,
     search: str | None = None,
     participant: str | None = None,
+    topic: str | None = None,
     source: MeetingSource | None = None,
     date_from: date | None = None,
     date_to: date | None = None,
@@ -64,6 +72,14 @@ def list_meetings(
         filters.append(
             Meeting.participants.any(
                 Participant.name.ilike(f"%{escaped_participant}%", escape="\\")
+            )
+        )
+
+    if topic is not None and topic.strip():
+        escaped_topic = _escape_like(topic.strip())
+        filters.append(
+            Meeting.key_topics.any(
+                KeyTopic.name.ilike(f"%{escaped_topic}%", escape="\\")
             )
         )
 
@@ -184,6 +200,176 @@ def list_participants_directory(
 
     total = len(sorted_items)
     return ParticipantDirectoryResponse(items=sorted_items[:limit], total=total)
+
+
+def list_topics_directory(
+    db: Session,
+    *,
+    search: str | None = None,
+    limit: int = 100,
+) -> TopicDirectoryResponse:
+    """Return distinct normalized key topics across all persisted meetings."""
+    filters = []
+    if search is not None and search.strip():
+        escaped = _escape_like(search.strip())
+        filters.append(KeyTopic.name.ilike(f"%{escaped}%", escape="\\"))
+
+    rows = db.execute(
+        select(KeyTopic.name, KeyTopic.meeting_id)
+        .where(*filters)
+        .order_by(KeyTopic.id.asc())
+    ).all()
+
+    grouped: dict[str, dict[str, object]] = {}
+    for raw_topic, meeting_id in rows:
+        cleaned = raw_topic.strip()
+        key = cleaned.lower()
+        if not key:
+            continue
+        entry = grouped.get(key)
+        if entry is None:
+            grouped[key] = {
+                "topic": cleaned,
+                "meeting_ids": {meeting_id},
+            }
+        else:
+            meeting_ids = entry["meeting_ids"]
+            assert isinstance(meeting_ids, set)
+            meeting_ids.add(meeting_id)
+
+    sorted_items = [
+        TopicDirectoryItem(
+            topic=str(entry["topic"]),
+            meeting_count=len(entry["meeting_ids"])
+            if isinstance(entry["meeting_ids"], set)
+            else 0,
+        )
+        for entry in sorted(
+            grouped.values(),
+            key=lambda e: (
+                -(len(e["meeting_ids"]) if isinstance(e["meeting_ids"], set) else 0),
+                str(e["topic"]).lower(),
+            ),
+        )
+    ]
+
+    return TopicDirectoryResponse(items=sorted_items[:limit], total=len(sorted_items))
+
+
+def _build_snippet_excerpt(text: str, needle: str, max_len: int = 220) -> str:
+    """Crop long segment text around the first literal match while keeping the match intact."""
+    if len(text) <= max_len:
+        return text
+    lower_text = text.lower()
+    lower_needle = needle.lower()
+    idx = lower_text.find(lower_needle)
+    if idx < 0:
+        return f"{text[: max_len - 1].rstrip()}…"
+    half_window = max(40, (max_len - len(needle)) // 2)
+    start = max(0, idx - half_window)
+    end = min(len(text), idx + len(needle) + half_window)
+    prefix = "…" if start > 0 else ""
+    suffix = "…" if end < len(text) else ""
+    return f"{prefix}{text[start:end].strip()}{suffix}"
+
+
+def global_search_meetings(
+    db: Session,
+    *,
+    query: str,
+    page: int = 1,
+    page_size: int = 10,
+) -> GlobalSearchResponse:
+    """Search meeting titles and transcript segments across SQLite without duplicate meetings."""
+    trimmed = query.strip()
+    if not trimmed:
+        raise MeetingValidationError("Search query cannot be blank.")
+
+    escaped = _escape_like(trimmed)
+    pattern = f"%{escaped}%"
+
+    match_filter = or_(
+        Meeting.title.ilike(pattern, escape="\\"),
+        Meeting.transcript_segments.any(
+            TranscriptSegment.text.ilike(pattern, escape="\\")
+        ),
+    )
+
+    total = int(
+        db.scalar(select(func.count()).select_from(Meeting).where(match_filter)) or 0
+    )
+    total_pages = math.ceil(total / page_size) if total > 0 else 0
+
+    meetings = db.scalars(
+        select(Meeting)
+        .options(selectinload(Meeting.participants))
+        .where(match_filter)
+        .order_by(Meeting.meeting_date.desc(), Meeting.id.desc())
+        .offset((page - 1) * page_size)
+        .limit(page_size)
+    ).all()
+
+    meeting_ids = [m.id for m in meetings]
+    matching_segments_by_meeting: dict[int, list[TranscriptSegment]] = {
+        mid: [] for mid in meeting_ids
+    }
+
+    if meeting_ids:
+        matched_segments = db.scalars(
+            select(TranscriptSegment)
+            .options(selectinload(TranscriptSegment.participant))
+            .where(
+                TranscriptSegment.meeting_id.in_(meeting_ids),
+                TranscriptSegment.text.ilike(pattern, escape="\\"),
+            )
+            .order_by(
+                TranscriptSegment.meeting_id.asc(),
+                TranscriptSegment.start_ms.asc(),
+                TranscriptSegment.id.asc(),
+            )
+        ).all()
+        for seg in matched_segments:
+            matching_segments_by_meeting[seg.meeting_id].append(seg)
+
+    lowered_query = trimmed.lower()
+    items: list[GlobalSearchResultItem] = []
+    for meeting in meetings:
+        seg_hits = matching_segments_by_meeting.get(meeting.id, [])
+        snippets = [
+            GlobalSearchTranscriptSnippet(
+                segment_id=seg.id,
+                start_ms=seg.start_ms,
+                end_ms=seg.end_ms,
+                speaker_name=seg.participant.name if seg.participant else None,
+                text=_build_snippet_excerpt(seg.text, trimmed),
+            )
+            for seg in seg_hits[:3]
+        ]
+        items.append(
+            GlobalSearchResultItem(
+                id=meeting.id,
+                title=meeting.title,
+                meeting_date=meeting.meeting_date,
+                duration_seconds=meeting.duration_seconds,
+                source=meeting.source,  # type: ignore[arg-type]
+                title_match=lowered_query in meeting.title.lower(),
+                transcript_match_count=len(seg_hits),
+                snippets=snippets,
+                participants=[
+                    p  # type: ignore[misc]
+                    for p in meeting.participants
+                ],
+            )
+        )
+
+    return GlobalSearchResponse(
+        query=trimmed,
+        items=items,
+        total=total,
+        page=page,
+        page_size=page_size,
+        total_pages=total_pages,
+    )
 
 
 def get_meeting(db: Session, meeting_id: int) -> Meeting:
