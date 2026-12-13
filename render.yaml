@@ -1,0 +1,34 @@
+# Render Blueprint for single-instance FastAPI + persistent SQLite deployment.
+# Note: Persistent disks require a paid Render instance (e.g., starter) and disk add-on billing approval.
+
+services:
+  - type: web
+    name: fireflies-clone-api
+    runtime: python
+    plan: starter
+    rootDir: backend
+    buildCommand: python -m pip install -r requirements.txt
+    startCommand: mkdir -p /var/data/fireflies && python -m alembic upgrade head && python -m app.seeds && uvicorn app.main:app --host 0.0.0.0 --port "$PORT"
+    healthCheckPath: /api/v1/health
+    autoDeploy: true
+    disk:
+      name: fireflies-sqlite-data
+      mountPath: /var/data
+      sizeGB: 1
+    envVars:
+      - key: PYTHON_VERSION
+        value: "3.12.3"
+      - key: APP_ENV
+        value: production
+      - key: DEBUG
+        value: "false"
+      - key: LOG_LEVEL
+        value: INFO
+      - key: API_V1_PREFIX
+        value: /api/v1
+      - key: DATABASE_URL
+        value: sqlite:////var/data/fireflies/fireflies.db
+      - key: MAX_REQUEST_BODY_BYTES
+        value: "3145728"
+      - key: CORS_ORIGINS
+        sync: false
