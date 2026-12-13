@@ -174,6 +174,7 @@ export function MeetingsLibrary() {
 
   const activeSearch = searchParams.get("search")?.trim() || undefined;
   const activeParticipant = searchParams.get("participant")?.trim() || undefined;
+  const activeTopic = searchParams.get("topic")?.trim() || undefined;
 
   const rawDateFrom = searchParams.get("date_from");
   const rawDateTo = searchParams.get("date_to");
@@ -201,6 +202,7 @@ export function MeetingsLibrary() {
   const queryFilters: MeetingsListParams = {
     search: activeSearch,
     participant: activeParticipant,
+    topic: activeTopic,
     source: effectiveSource,
     date_from: hasInvalidDateOrder ? undefined : validDateFrom,
     date_to: hasInvalidDateOrder ? undefined : validDateTo,
@@ -223,6 +225,7 @@ export function MeetingsLibrary() {
     urlSource ||
       activeSearch ||
       activeParticipant ||
+      activeTopic ||
       validDateFrom ||
       validDateTo
   );
@@ -270,6 +273,7 @@ export function MeetingsLibrary() {
       source: null,
       search: null,
       participant: null,
+      topic: null,
       date_from: null,
       date_to: null,
       page: null,
@@ -342,12 +346,16 @@ export function MeetingsLibrary() {
 
             <FiltersPopover
               activeParticipant={activeParticipant}
+              activeTopic={activeTopic}
               activeSource={urlSource}
               showCapturedFromSourceFilter={activeScope !== "uploads"}
               activeDateFrom={validDateFrom}
               activeDateTo={validDateTo}
               onSelectParticipant={(name) =>
                 updateQueryParam({ participant: name, page: null })
+              }
+              onSelectTopic={(topicName) =>
+                updateQueryParam({ topic: topicName, page: null })
               }
               onSelectSource={(source) =>
                 updateQueryParam({ source, page: null })
@@ -379,6 +387,14 @@ export function MeetingsLibrary() {
                 prefix="Participant"
                 label={activeParticipant}
                 onRemove={() => updateQueryParam({ participant: null, page: null })}
+              />
+            ) : null}
+
+            {activeTopic ? (
+              <FilterChip
+                prefix="Topic"
+                label={activeTopic}
+                onRemove={() => updateQueryParam({ topic: null, page: null })}
               />
             ) : null}
 

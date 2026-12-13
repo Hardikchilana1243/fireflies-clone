@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { AlertCircle, ArrowLeft } from "lucide-react";
 import { getUserFriendlyErrorMessage, isApiClientError } from "@/lib/api";
 import { Button, ConfirmDialog, ErrorState, notify } from "@/components/ui";
@@ -36,6 +37,16 @@ export interface MeetingNotepadProps {
 
 /** Standalone database-backed Fireflies Meeting Notepad (`/meetings/[meetingId]`). */
 export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
+  const searchParams = useSearchParams();
+  const rawTimestampParam = searchParams.get("t");
+  const initialSearchQuery = searchParams.get("q")?.trim() || null;
+  const initialTimestampMs = React.useMemo(() => {
+    if (!rawTimestampParam) return null;
+    const parsed = Number.parseInt(rawTimestampParam, 10);
+    return Number.isFinite(parsed) && parsed >= 0 ? parsed : null;
+  }, [rawTimestampParam]);
+  const appliedDeepLinkKeyRef = React.useRef<string | null>(null);
+
   const meetingId = parseMeetingId(rawMeetingId);
   const [deletedMeetingId, setDeletedMeetingId] = React.useState<number | null>(null);
   const isDeleted = meetingId !== null && deletedMeetingId === meetingId;
@@ -82,6 +93,18 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
     mediaUrl: meeting?.media_url,
     mediaType: meeting?.media_type,
   });
+
+  React.useEffect(() => {
+    if (!meeting || meeting.id !== meetingId || initialTimestampMs === null) {
+      return;
+    }
+    const key = `${meeting.id}:${initialTimestampMs}:${initialSearchQuery ?? ""}`;
+    if (appliedDeepLinkKeyRef.current === key) {
+      return;
+    }
+    appliedDeepLinkKeyRef.current = key;
+    playback.seek(initialTimestampMs);
+  }, [initialSearchQuery, initialTimestampMs, meeting, meetingId, playback]);
 
   const orderedSegments = React.useMemo(
     () => sortTranscriptSegments(meeting?.transcript_segments ?? []),
@@ -257,6 +280,7 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
                 participants={meeting.participants}
                 segments={orderedSegments}
                 activeSegmentId={activeSegmentId}
+                initialSearchQuery={initialSearchQuery}
                 isExpanded={expandMode === "transcript"}
                 onToggleExpand={() =>
                   setExpandMode((prev) =>
@@ -298,6 +322,8 @@ export function MeetingNotepad({ rawMeetingId }: MeetingNotepadProps) {
       ) : null}
 
       <MediaPlayer
+        meeting={meeting}
+        orderedSegments={orderedSegments}
         currentTimeMs={playback.currentTimeMs}
         durationMs={playback.durationMs}
         isPlaying={playback.isPlaying}

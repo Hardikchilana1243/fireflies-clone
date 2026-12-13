@@ -1,11 +1,13 @@
 import { apiRequest } from "./client";
 import type {
+  GlobalSearchResponse,
   MeetingCreateRequest,
   MeetingDetail,
   MeetingListResponse,
   MeetingsListParams,
   MeetingUpdateRequest,
   ParticipantDirectoryResponse,
+  TopicDirectoryResponse,
   TranscriptPasteImportRequest,
   TranscriptSegment,
   TranscriptSegmentCreateRequest,
@@ -16,6 +18,7 @@ function normalizeMeetingFilters(filters: MeetingsListParams = {}): MeetingsList
   return {
     ...(filters.search?.trim() ? { search: filters.search.trim() } : {}),
     ...(filters.participant?.trim() ? { participant: filters.participant.trim() } : {}),
+    ...(filters.topic?.trim() ? { topic: filters.topic.trim() } : {}),
     ...(filters.source ? { source: filters.source } : {}),
     ...(filters.date_from ? { date_from: filters.date_from } : {}),
     ...(filters.date_to ? { date_to: filters.date_to } : {}),
@@ -35,6 +38,16 @@ export const meetingQueryKeys = {
   detail: (meetingId: number) => [...meetingQueryKeys.details(), meetingId] as const,
   participants: (search?: string) =>
     [...meetingQueryKeys.all, "participants", search?.trim().toLowerCase() ?? ""] as const,
+  topics: (search?: string) =>
+    [...meetingQueryKeys.all, "topics", search?.trim().toLowerCase() ?? ""] as const,
+  globalSearch: (query: string, page = 1, pageSize = 10) =>
+    [
+      ...meetingQueryKeys.all,
+      "global-search",
+      query.trim().toLowerCase(),
+      page,
+      pageSize,
+    ] as const,
 };
 
 /** Fetch paginated, sorted, filtered meetings from `GET /api/v1/meetings`. */
@@ -47,6 +60,7 @@ export function listMeetings(
     params: {
       search: clean.search,
       participant: clean.participant,
+      topic: clean.topic,
       source: clean.source,
       date_from: clean.date_from,
       date_to: clean.date_to,
@@ -76,6 +90,38 @@ export function listParticipantsDirectory(
     params: {
       search: search?.trim() || undefined,
       limit,
+    },
+    signal,
+  });
+}
+
+/** Fetch distinct persisted key topics (`GET /api/v1/meetings/topics`). */
+export function listTopicsDirectory(
+  search?: string,
+  limit = 100,
+  signal?: AbortSignal
+): Promise<TopicDirectoryResponse> {
+  return apiRequest<TopicDirectoryResponse>("/meetings/topics", {
+    params: {
+      search: search?.trim() || undefined,
+      limit,
+    },
+    signal,
+  });
+}
+
+/** Search across meeting titles and transcript segment text (`GET /api/v1/meetings/search`). */
+export function globalSearchMeetings(
+  query: string,
+  page = 1,
+  pageSize = 10,
+  signal?: AbortSignal
+): Promise<GlobalSearchResponse> {
+  return apiRequest<GlobalSearchResponse>("/meetings/search", {
+    params: {
+      q: query.trim(),
+      page,
+      page_size: pageSize,
     },
     signal,
   });

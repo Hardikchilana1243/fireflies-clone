@@ -6,6 +6,7 @@ import {
   Check,
   Clock,
   Eye,
+  Hash,
   ListFilter,
   Mic,
   User,
@@ -26,11 +27,16 @@ import {
   Skeleton,
 } from "@/components/ui";
 import { cn } from "@/lib/cn";
-import { useDebouncedValue, useParticipantsDirectory } from "../hooks/use-meetings";
+import {
+  useDebouncedValue,
+  useParticipantsDirectory,
+  useTopicsDirectory,
+} from "../hooks/use-meetings";
 
 type FilterCategory =
   | "hosted-by"
   | "participants"
+  | "topics"
   | "date-range"
   | "duration"
   | "captured-from"
@@ -43,6 +49,7 @@ const CATEGORIES: Array<{
 }> = [
   { id: "hosted-by", label: "Hosted by", icon: User },
   { id: "participants", label: "Participants", icon: Users },
+  { id: "topics", label: "Topics", icon: Hash },
   { id: "date-range", label: "Date Range", icon: Calendar },
   { id: "duration", label: "Duration", icon: Clock },
   { id: "captured-from", label: "Captured From", icon: Mic },
@@ -53,11 +60,13 @@ export type DatePresetKey = "any" | "today" | "7d" | "14d" | "30d" | "custom";
 
 export interface FiltersPopoverProps {
   activeParticipant?: string;
+  activeTopic?: string;
   activeSource?: MeetingSource;
   showCapturedFromSourceFilter?: boolean;
   activeDateFrom?: string;
   activeDateTo?: string;
   onSelectParticipant: (participantName: string | null) => void;
+  onSelectTopic: (topicName: string | null) => void;
   onSelectSource: (source: MeetingSource | null) => void;
   onSelectDateRange: (dateFrom: string | null, dateTo: string | null) => void;
   onClearAll: () => void;
@@ -77,11 +86,13 @@ export function utcDaysAgoIso(daysAgo: number): string {
 /** Reference-matched two-pane Filters popover (`13-filters-host.webp`, `14-filters-date-range.webp`, `15-filters-participants.webp`). */
 export function FiltersPopover({
   activeParticipant,
+  activeTopic,
   activeSource,
   showCapturedFromSourceFilter = true,
   activeDateFrom,
   activeDateTo,
   onSelectParticipant,
+  onSelectTopic,
   onSelectSource,
   onSelectDateRange,
   onClearAll,
@@ -90,6 +101,7 @@ export function FiltersPopover({
   const [activeCategory, setActiveCategory] =
     React.useState<FilterCategory>("participants");
   const [participantSearch, setParticipantSearch] = React.useState("");
+  const [topicSearch, setTopicSearch] = React.useState("");
   const [customFrom, setCustomFrom] = React.useState(activeDateFrom ?? "");
   const [customTo, setCustomTo] = React.useState(activeDateTo ?? "");
   const [customExpanded, setCustomExpanded] = React.useState(false);
@@ -110,10 +122,25 @@ export function FiltersPopover({
     open && activeCategory === "participants"
   );
 
+  const debouncedTopicSearch = useDebouncedValue(topicSearch, 240);
+  const {
+    data: topicsDirectoryData,
+    isPending: isTopicsPending,
+    isFetching: isTopicsFetching,
+    isError: isTopicsError,
+    error: topicsError,
+    refetch: refetchTopics,
+  } = useTopicsDirectory(
+    debouncedTopicSearch,
+    open && activeCategory === "topics"
+  );
+
   const directoryItems = directoryData?.items ?? [];
+  const topicItems = topicsDirectoryData?.items ?? [];
 
   const activeCount =
     (activeParticipant ? 1 : 0) +
+    (activeTopic ? 1 : 0) +
     (showCapturedFromSourceFilter && activeSource ? 1 : 0) +
     (activeDateFrom || activeDateTo ? 1 : 0);
 
@@ -218,6 +245,7 @@ export function FiltersPopover({
                 onClick={() => {
                   onClearAll();
                   setParticipantSearch("");
+                  setTopicSearch("");
                   setCustomFrom("");
                   setCustomTo("");
                   setCustomExpanded(false);
@@ -336,6 +364,103 @@ export function FiltersPopover({
                 </div>
                 <p className="mt-2 border-t border-ff-border-subtle pt-2 text-[11px] text-ff-ink-muted">
                   Single-participant SQLite lookup ({directoryData?.total ?? 0} unique speakers).
+                </p>
+              </div>
+            ) : null}
+
+            {activeCategory === "topics" ? (
+              <div className="flex h-full flex-col">
+                <div className="flex items-center gap-2">
+                  <SearchInput
+                    aria-label="Search topic"
+                    value={topicSearch}
+                    onValueChange={setTopicSearch}
+                    placeholder="Search topic"
+                    className="h-8 text-[12px]"
+                    containerClassName="min-w-0 flex-1"
+                  />
+                  <button
+                    type="button"
+                    disabled={!activeTopic}
+                    onClick={() => onSelectTopic(null)}
+                    className="shrink-0 text-[11px] font-medium text-ff-ink-muted hover:text-ff-heading disabled:opacity-40"
+                  >
+                    Clear all
+                  </button>
+                </div>
+
+                <div
+                  role="radiogroup"
+                  aria-label="Select topic filter"
+                  className="ff-scroll-region mt-2.5 max-h-[224px] flex-1 space-y-1 pr-0.5"
+                >
+                  {isTopicsPending ? (
+                    <div className="space-y-2 py-2" aria-label="Loading topics">
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                      <Skeleton className="h-9 w-full rounded-ff-sm" />
+                    </div>
+                  ) : isTopicsError ? (
+                    <ErrorState
+                      title="Unable to load topics"
+                      message={getUserFriendlyErrorMessage(topicsError)}
+                      retrying={isTopicsFetching}
+                      onRetry={() => refetchTopics()}
+                    />
+                  ) : topicItems.length === 0 ? (
+                    <p className="py-6 text-center text-[12px] text-ff-ink-muted">
+                      No persisted key topics match your search
+                    </p>
+                  ) : (
+                    topicItems.map((entry) => {
+                      const isSelected =
+                        activeTopic?.toLowerCase() === entry.topic.toLowerCase();
+                      return (
+                        <button
+                          key={entry.topic}
+                          type="button"
+                          role="radio"
+                          aria-checked={isSelected}
+                          onClick={() => {
+                            onSelectTopic(isSelected ? null : entry.topic);
+                          }}
+                          className={cn(
+                            "ff-motion-control flex w-full items-center justify-between gap-2 rounded-ff-sm px-2.5 py-2 text-left",
+                            isSelected
+                              ? "bg-ff-brand-tint/70 text-ff-heading"
+                              : "hover:bg-ff-hover"
+                          )}
+                        >
+                          <div className="flex min-w-0 items-center gap-2">
+                            <Hash
+                              className="h-3.5 w-3.5 shrink-0 text-ff-brand-ink"
+                              aria-hidden="true"
+                            />
+                            <span className="truncate text-[12px] font-medium text-ff-heading">
+                              {entry.topic}
+                            </span>
+                            <span className="shrink-0 text-[10px] text-ff-ink-muted ff-tabular-time">
+                              ({entry.meeting_count})
+                            </span>
+                          </div>
+                          <span
+                            aria-hidden="true"
+                            className={cn(
+                              "flex h-4 w-4 shrink-0 items-center justify-center rounded-full border",
+                              isSelected
+                                ? "border-ff-brand bg-ff-brand text-white"
+                                : "border-ff-border-strong bg-ff-input"
+                            )}
+                          >
+                            {isSelected ? <Check className="h-2.5 w-2.5" /> : null}
+                          </span>
+                        </button>
+                      );
+                    })
+                  )}
+                </div>
+                <p className="mt-2 border-t border-ff-border-subtle pt-2 text-[11px] text-ff-ink-muted">
+                  Persisted SQLite key topics ({topicsDirectoryData?.total ?? 0} topics).
                 </p>
               </div>
             ) : null}

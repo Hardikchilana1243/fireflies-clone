@@ -74,6 +74,7 @@ export interface TranscriptPanelProps {
   onOpenEditMeeting?: () => void;
   onRequestRegenerate?: () => void;
   activeSegmentId?: number | null;
+  initialSearchQuery?: string | null;
 }
 
 /** Reference-matched Fireflies right-side Transcript panel (`notepad_05.png`, `search_04.png`, `search_07.png`) with persistent segment editing. */
@@ -90,6 +91,7 @@ export function TranscriptPanel({
   onOpenEditMeeting,
   onRequestRegenerate,
   activeSegmentId = null,
+  initialSearchQuery = null,
 }: TranscriptPanelProps) {
   const orderedSegments = React.useMemo(
     () => sortTranscriptSegments(segments),
@@ -102,10 +104,16 @@ export function TranscriptPanel({
   const isSegmentSaving =
     createSegmentMutation.isPending || updateSegmentMutation.isPending;
 
-  // Scoped per-meeting search & edit state (reset cleanly without effect cascades when meeting switches)
+  const normalizedInitialSearch = initialSearchQuery?.trim() ?? "";
+  const searchResetKey = `${meetingId}:${normalizedInitialSearch}`;
+
+  // Scoped per-meeting search & edit state (reset cleanly without effect cascades when meeting or deep-link changes)
+  const [trackedSearchKey, setTrackedSearchKey] = React.useState(searchResetKey);
   const [trackedMeetingId, setTrackedMeetingId] = React.useState(meetingId);
-  const [isSearchOpen, setIsSearchOpen] = React.useState(false);
-  const [searchQuery, setSearchQuery] = React.useState("");
+  const [isSearchOpen, setIsSearchOpen] = React.useState(
+    Boolean(normalizedInitialSearch)
+  );
+  const [searchQuery, setSearchQuery] = React.useState(normalizedInitialSearch);
   const [selectedMatchIndex, setSelectedMatchIndex] = React.useState(0);
   const [isEditingTranscript, setIsEditingTranscript] = React.useState(false);
   const [hasRecentTranscriptEdit, setHasRecentTranscriptEdit] = React.useState(false);
@@ -124,11 +132,15 @@ export function TranscriptPanel({
     (() => void) | null
   >(null);
 
+  if (trackedSearchKey !== searchResetKey) {
+    setTrackedSearchKey(searchResetKey);
+    setIsSearchOpen(Boolean(normalizedInitialSearch));
+    setSearchQuery(normalizedInitialSearch);
+    setSelectedMatchIndex(0);
+  }
+
   if (trackedMeetingId !== meetingId) {
     setTrackedMeetingId(meetingId);
-    setIsSearchOpen(false);
-    setSearchQuery("");
-    setSelectedMatchIndex(0);
     setIsEditingTranscript(false);
     setHasRecentTranscriptEdit(false);
     setSegmentDraft(null);

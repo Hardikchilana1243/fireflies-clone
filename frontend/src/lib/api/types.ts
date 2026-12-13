@@ -122,12 +122,52 @@ export interface MeetingDetail {
 export interface MeetingsListParams {
   search?: string;
   participant?: string;
+  topic?: string;
   source?: MeetingSource;
   date_from?: string;
   date_to?: string;
   sort?: MeetingSort;
   page?: number;
   page_size?: number;
+}
+
+export interface TopicDirectoryItem {
+  topic: string;
+  meeting_count: number;
+}
+
+export interface TopicDirectoryResponse {
+  items: TopicDirectoryItem[];
+  total: number;
+}
+
+export interface GlobalSearchTranscriptSnippet {
+  segment_id: number;
+  start_ms: number;
+  end_ms: number;
+  speaker_name: string | null;
+  text: string;
+}
+
+export interface GlobalSearchResultItem {
+  id: number;
+  title: string;
+  meeting_date: string;
+  duration_seconds: number;
+  source: MeetingSource;
+  title_match: boolean;
+  transcript_match_count: number;
+  snippets: GlobalSearchTranscriptSnippet[];
+  participants: ParticipantBrief[];
+}
+
+export interface GlobalSearchResponse {
+  query: string;
+  items: GlobalSearchResultItem[];
+  total: number;
+  page: number;
+  page_size: number;
+  total_pages: number;
 }
 
 export interface ParticipantDirectoryItem {

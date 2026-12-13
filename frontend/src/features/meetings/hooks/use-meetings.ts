@@ -4,8 +4,10 @@ import * as React from "react";
 import { keepPreviousData, useQuery } from "@tanstack/react-query";
 import {
   getMeetingDetail,
+  globalSearchMeetings,
   listMeetings,
   listParticipantsDirectory,
+  listTopicsDirectory,
   meetingQueryKeys,
   type MeetingsListParams,
 } from "@/lib/api";
@@ -42,6 +44,31 @@ export function useParticipantsDirectory(search?: string, enabled = true) {
     queryFn: ({ signal }) => listParticipantsDirectory(search, 100, signal),
     enabled,
     placeholderData: keepPreviousData,
+  });
+}
+
+/** Fetch distinct persisted key topics from `GET /api/v1/meetings/topics`. */
+export function useTopicsDirectory(search?: string, enabled = true) {
+  return useQuery({
+    queryKey: meetingQueryKeys.topics(search),
+    queryFn: ({ signal }) => listTopicsDirectory(search, 100, signal),
+    enabled,
+    placeholderData: keepPreviousData,
+  });
+}
+
+/** Global search across titles and transcript content (`GET /api/v1/meetings/search`). */
+export function useGlobalSearchMeetings(
+  query: string,
+  options?: { page?: number; pageSize?: number; enabled?: boolean }
+) {
+  const trimmed = query.trim();
+  const page = options?.page ?? 1;
+  const pageSize = options?.pageSize ?? 8;
+  return useQuery({
+    queryKey: meetingQueryKeys.globalSearch(trimmed, page, pageSize),
+    queryFn: ({ signal }) => globalSearchMeetings(trimmed, page, pageSize, signal),
+    enabled: (options?.enabled ?? true) && trimmed.length > 0,
   });
 }
 
