@@ -21,28 +21,22 @@ export interface WorkspaceNavItem {
 
 export const DEFAULT_WORKSPACE_USER = {
   name: "Alex Morgan",
+  shortName: "Alex",
   email: "alex.morgan@fireflies-demo.local",
   initials: "AM",
   avatarColor: "#5C6BC0",
   workspaceName: "Fireflies Demo Workspace",
+  planLabel: "Local SQLite Demo",
 } as const;
 
 export const PRIMARY_NAV_ITEMS: WorkspaceNavItem[] = [
   {
     id: "home",
     label: "Home",
-    href: "/",
+    href: "/home",
     icon: "home",
-    matchPrefixes: [],
-  },
-  {
-    id: "askfred",
-    label: "AskFred",
-    href: "/askfred",
-    icon: "askfred",
-    badge: "NEW",
     isPlaceholder: true,
-    matchPrefixes: ["/askfred"],
+    matchPrefixes: ["/home"],
   },
   {
     id: "meetings",
@@ -85,6 +79,15 @@ export const SECONDARY_NAV_ITEMS: WorkspaceNavItem[] = [
     isPlaceholder: true,
     matchPrefixes: ["/voice-agents"],
   },
+  {
+    id: "askfred",
+    label: "AskFred",
+    href: "/askfred",
+    icon: "askfred",
+    badge: "NEW",
+    isPlaceholder: true,
+    matchPrefixes: ["/askfred"],
+  },
 ];
 
 export const BOTTOM_NAV_ITEMS: WorkspaceNavItem[] = [
@@ -106,6 +109,7 @@ export const BOTTOM_NAV_ITEMS: WorkspaceNavItem[] = [
 ];
 
 const ROUTE_TITLES: Array<{ prefix: string; title: string }> = [
+  { prefix: "/home", title: "Home" },
   { prefix: "/meetings", title: "Meetings" },
   { prefix: "/tasks", title: "Tasks" },
   { prefix: "/settings", title: "Settings" },

@@ -1,9 +1,24 @@
 "use client";
 
 import * as React from "react";
-import { PanelLeftClose, PanelLeftOpen } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, UserPlus } from "lucide-react";
 import { cn } from "@/lib/cn";
-import { Drawer, IconButton, Tooltip } from "@/components/ui";
+import {
+  Badge,
+  Button,
+  Dialog,
+  DialogBody,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  Drawer,
+  IconButton,
+  Input,
+  Tooltip,
+  notify,
+} from "@/components/ui";
 import {
   BOTTOM_NAV_ITEMS,
   PRIMARY_NAV_ITEMS,
@@ -22,9 +37,6 @@ export interface WorkspaceSidebarProps {
 }
 
 function isNavItemActive(item: WorkspaceNavItem, pathname: string): boolean {
-  if (item.id === "home") {
-    return false;
-  }
   return item.matchPrefixes.some(
     (prefix) => pathname === prefix || pathname.startsWith(`${prefix}/`)
   );
@@ -35,6 +47,7 @@ interface SidebarContentProps {
   collapsed: boolean;
   onToggleCollapse?: () => void;
   onNavigate?: () => void;
+  onOpenInvite: () => void;
   showCollapseToggle?: boolean;
 }
 
@@ -43,6 +56,7 @@ function SidebarContent({
   collapsed,
   onToggleCollapse,
   onNavigate,
+  onOpenInvite,
   showCollapseToggle = true,
 }: SidebarContentProps) {
   return (
@@ -117,7 +131,7 @@ function SidebarContent({
         </div>
       </nav>
 
-      {/* Bottom Pinned Group: Integrations & Settings */}
+      {/* Bottom Pinned Group: Invite, Integrations & Settings */}
       <div
         className={cn(
           "mt-auto border-t border-ff-border-subtle py-2.5",
@@ -125,6 +139,30 @@ function SidebarContent({
         )}
       >
         <div className="space-y-1">
+          {collapsed ? (
+            <Tooltip content="Invite teammates" side="right">
+              <button
+                type="button"
+                aria-label="Invite teammates"
+                onClick={onOpenInvite}
+                className="ff-motion-control mx-auto flex h-9 w-9 items-center justify-center rounded-ff-sm text-ff-ink-muted hover:bg-ff-hover hover:text-ff-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring"
+              >
+                <UserPlus className="h-[17px] w-[17px] stroke-[1.8]" aria-hidden="true" />
+              </button>
+            </Tooltip>
+          ) : (
+            <button
+              type="button"
+              onClick={() => {
+                onNavigate?.();
+                onOpenInvite();
+              }}
+              className="ff-motion-control flex h-[34px] w-full items-center gap-2.5 rounded-ff-sm px-2.5 ff-nav-label text-ff-ink-secondary hover:bg-ff-hover hover:text-ff-heading focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring"
+            >
+              <UserPlus className="h-[17px] w-[17px] shrink-0 stroke-[1.8] text-ff-ink-muted" aria-hidden="true" />
+              <span className="truncate">Invite teammates</span>
+            </button>
+          )}
           {BOTTOM_NAV_ITEMS.map((item) => (
             <SidebarNavItem
               key={item.id}
@@ -148,12 +186,14 @@ export function WorkspaceSidebar({
   mobileOpen,
   onMobileOpenChange,
 }: WorkspaceSidebarProps) {
+  const [inviteOpen, setInviteOpen] = React.useState(false);
+
   return (
     <>
       <aside
         aria-label="Workspace sidebar"
         data-state={collapsed ? "collapsed" : "expanded"}
-        className="ff-motion-sidebar hidden h-full shrink-0 border-r border-ff-border bg-ff-surface lg:block"
+        className="ff-motion-sidebar hidden h-full shrink-0 border-r border-ff-border bg-ff-rail lg:block"
         style={{
           width: collapsed
             ? "var(--ff-workspace-rail-width)"
@@ -164,6 +204,7 @@ export function WorkspaceSidebar({
           pathname={pathname}
           collapsed={collapsed}
           onToggleCollapse={onToggleCollapse}
+          onOpenInvite={() => setInviteOpen(true)}
           showCollapseToggle
         />
       </aside>
@@ -176,15 +217,59 @@ export function WorkspaceSidebar({
         width="var(--ff-workspace-sidebar-expanded-width)"
         title="Navigation"
       >
-        <div className="-mx-5 -my-4 h-[calc(100%+2rem)]">
+        <div className="-mx-5 -my-4 h-[calc(100%+2rem)] bg-ff-rail">
           <SidebarContent
             pathname={pathname}
             collapsed={false}
             showCollapseToggle={false}
+            onOpenInvite={() => setInviteOpen(true)}
             onNavigate={() => onMobileOpenChange(false)}
           />
         </div>
       </Drawer>
+
+      <Dialog open={inviteOpen} onOpenChange={setInviteOpen}>
+        <DialogContent size="sm">
+          <DialogHeader>
+            <div className="flex items-center justify-between gap-2">
+              <DialogTitle>Invite your teammates</DialogTitle>
+              <Badge variant="neutral">Placeholder</Badge>
+            </div>
+            <DialogDescription>
+              Team collaboration and email invitations are outside this single-workspace SQLite assignment.
+            </DialogDescription>
+          </DialogHeader>
+          <DialogBody className="space-y-3">
+            <div className="flex items-center gap-2">
+              <Input
+                aria-label="Teammate emails (placeholder)"
+                placeholder="Emails separated by comma or tab (placeholder)"
+                disabled
+              />
+              <Button
+                variant="primary"
+                size="md"
+                onClick={() =>
+                  notify.info("Teammate invitations are a placeholder", {
+                    description:
+                      "No email invites are sent in demo mode; all meetings remain immediately accessible.",
+                  })
+                }
+              >
+                Send Invite
+              </Button>
+            </div>
+            <p className="ff-meta">
+              Use local workspace views directly without login tokens or collaborator invitations.
+            </p>
+          </DialogBody>
+          <DialogFooter>
+            <Button variant="secondary" size="sm" onClick={() => setInviteOpen(false)}>
+              Close
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </>
   );
 }

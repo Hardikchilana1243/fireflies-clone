@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { usePathname } from "next/navigation";
+import { cn } from "@/lib/cn";
 import { MeetingsContextualSidebar } from "@/components/meetings/meetings-contextual-sidebar";
 import { TopNavigation } from "./top-navigation";
 import { WorkspaceSidebar } from "./workspace-sidebar";
@@ -50,7 +51,16 @@ export function AppShell({
           onOpenMobileMenu={() => setMobileOpen(true)}
           titleOverride={titleOverride}
         />
-        <main className="ff-scroll-region flex-1 bg-ff-surface">{children}</main>
+        <main
+          className={cn(
+            "flex-1 bg-ff-surface",
+            isMeetingsLibrary
+              ? "flex min-h-0 flex-col overflow-hidden"
+              : "ff-scroll-region"
+          )}
+        >
+          {children}
+        </main>
       </div>
     </div>
   );

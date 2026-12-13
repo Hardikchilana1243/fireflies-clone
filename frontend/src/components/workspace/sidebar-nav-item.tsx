@@ -7,10 +7,10 @@ import {
   Home,
   Layers,
   ListChecks,
-  Mic,
   Settings,
   Sparkles,
   Video,
+  Zap,
   type LucideIcon,
 } from "lucide-react";
 import { cn } from "@/lib/cn";
@@ -19,12 +19,12 @@ import type { NavIconKey, WorkspaceNavItem } from "./navigation-config";
 
 const ICON_MAP: Record<NavIconKey, LucideIcon> = {
   home: Home,
-  askfred: Bot,
+  askfred: Zap,
   meetings: Video,
   tasks: ListChecks,
   "ai-skills": Sparkles,
   analytics: BarChart2,
-  "voice-agents": Mic,
+  "voice-agents": Bot,
   integrations: Layers,
   settings: Settings,
 };
@@ -58,17 +58,17 @@ export function SidebarNavItem({
           ? "mx-auto h-9 w-9 justify-center"
           : "h-[34px] w-full gap-2.5 px-2.5 ff-nav-label",
         active
-          ? "bg-ff-brand-tint text-ff-brand-hover font-medium"
-          : "text-ff-ink hover:bg-ff-neutral-active hover:text-ff-heading"
+          ? "bg-ff-neutral-active text-ff-heading font-medium"
+          : "text-ff-ink-secondary hover:bg-ff-hover hover:text-ff-heading"
       )}
     >
       <Icon
         className={cn(
           "h-[17px] w-[17px] shrink-0 stroke-[1.8]",
           active
-            ? "text-ff-brand-hover"
+            ? "text-ff-heading"
             : item.icon === "askfred"
-              ? "text-ff-brand"
+              ? "text-ff-success"
               : "text-ff-ink-muted group-hover:text-ff-heading"
         )}
         aria-hidden="true"
@@ -77,7 +77,7 @@ export function SidebarNavItem({
         <>
           <span className="ff-motion-sidebar-label min-w-0 flex-1 truncate">{item.label}</span>
           {item.badge ? (
-            <span className="shrink-0 rounded-ff-xs bg-ff-success-tint px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wide text-ff-success">
+            <span className="shrink-0 rounded-ff-xs bg-ff-new-badge-bg px-1.5 py-0.5 text-[10px] leading-none font-semibold tracking-wide text-ff-new-badge-text">
               {item.badge}
             </span>
           ) : null}

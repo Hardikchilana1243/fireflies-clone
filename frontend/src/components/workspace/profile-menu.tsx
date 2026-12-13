@@ -2,10 +2,21 @@
 
 import * as React from "react";
 import { useRouter } from "next/navigation";
-import { ChevronDown, Info, LogOut, Settings, User } from "lucide-react";
+import {
+  ChevronDown,
+  Info,
+  LogOut,
+  Monitor,
+  Moon,
+  Palette,
+  Settings,
+  Sun,
+  User,
+} from "lucide-react";
 import {
   Avatar,
   Badge,
+  Button,
   Dialog,
   DialogBody,
   DialogContent,
@@ -13,7 +24,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  Button,
   DropdownMenu,
   DropdownMenuContent,
   DropdownMenuItem,
@@ -22,6 +32,7 @@ import {
   DropdownMenuTrigger,
   Tooltip,
 } from "@/components/ui";
+import { useTheme, type ThemePreference } from "@/components/providers/theme-provider";
 import { cn } from "@/lib/cn";
 import { API_BASE_URL } from "@/lib/constants";
 import { DEFAULT_WORKSPACE_USER } from "./navigation-config";
@@ -31,9 +42,16 @@ export interface ProfileMenuProps {
   onNavigate?: () => void;
 }
 
-/** Fireflies top-left workspace & profile menu matching `notebook_02.png` / `notebook_11.png`. */
+const THEME_OPTIONS: Array<{ value: ThemePreference; label: string; icon: typeof Moon }> = [
+  { value: "dark", label: "Dark", icon: Moon },
+  { value: "light", label: "Light", icon: Sun },
+  { value: "system", label: "System", icon: Monitor },
+];
+
+/** Reference-matched Fireflies workspace & profile menu (`27-profile-menu.webp`) using fictional demo info. */
 export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps) {
   const router = useRouter();
+  const { preference, setPreference } = useTheme();
   const [infoOpen, setInfoOpen] = React.useState(false);
 
   const triggerBtn = (
@@ -47,10 +65,10 @@ export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps)
     >
       <Avatar
         name={DEFAULT_WORKSPACE_USER.name}
-        initials="M"
+        initials={DEFAULT_WORKSPACE_USER.initials}
         shape="square"
         color={DEFAULT_WORKSPACE_USER.avatarColor}
-        className="h-7 w-7 shrink-0 text-[12px]"
+        className="h-7 w-7 shrink-0 text-[11px]"
       />
       {!collapsed ? (
         <>
@@ -74,27 +92,40 @@ export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps)
           <DropdownMenuTrigger asChild>{triggerBtn}</DropdownMenuTrigger>
         )}
 
-        <DropdownMenuContent align="start" side="bottom" className="w-64">
-          <DropdownMenuLabel className="py-2">
+        <DropdownMenuContent align="start" side="bottom" className="w-[272px] p-1">
+          <DropdownMenuLabel className="px-2.5 py-2">
             <div className="flex items-center gap-2.5">
               <Avatar
                 name={DEFAULT_WORKSPACE_USER.name}
-                initials="M"
+                initials={DEFAULT_WORKSPACE_USER.initials}
                 shape="square"
                 color={DEFAULT_WORKSPACE_USER.avatarColor}
-                className="h-8 w-8 shrink-0 text-[12px]"
+                className="h-8 w-8 shrink-0 text-[11px]"
               />
-              <div className="min-w-0">
+              <div className="min-w-0 flex-1">
                 <p className="truncate ff-nav-label font-semibold text-ff-heading">
-                  {DEFAULT_WORKSPACE_USER.name}
+                  Hi {DEFAULT_WORKSPACE_USER.shortName.toUpperCase()}
                 </p>
                 <p className="truncate text-[11px] font-normal text-ff-ink-muted">
                   {DEFAULT_WORKSPACE_USER.email}
                 </p>
               </div>
             </div>
+            <div className="mt-2.5 rounded-ff-sm border border-ff-border bg-ff-subcard px-2.5 py-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-[11px] font-medium text-ff-ink-secondary">
+                  {DEFAULT_WORKSPACE_USER.planLabel}
+                </span>
+                <Badge variant="success">SQLite</Badge>
+              </div>
+              <p className="mt-0.5 text-[11px] font-normal text-ff-ink-muted">
+                Default authenticated demo session
+              </p>
+            </div>
           </DropdownMenuLabel>
+
           <DropdownMenuSeparator />
+
           <DropdownMenuItem
             leadingIcon={<User className="h-4 w-4" />}
             onSelect={() => {
@@ -119,6 +150,50 @@ export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps)
           >
             Workspace Information
           </DropdownMenuItem>
+
+          <DropdownMenuSeparator />
+
+          {/* Reference-matched Theme selector inside Profile Menu (`27-profile-menu.webp`) */}
+          <div className="px-2.5 py-2">
+            <div className="mb-1.5 flex items-center justify-between gap-2">
+              <span className="inline-flex items-center gap-1.5 text-[12px] font-medium text-ff-ink">
+                <Palette className="h-3.5 w-3.5 text-ff-ink-muted" aria-hidden="true" />
+                <span>Theme</span>
+                <span className="rounded-ff-xs bg-ff-brand-tint px-1.5 py-0.5 text-[10px] leading-none font-semibold text-ff-brand-ink">
+                  BETA
+                </span>
+              </span>
+              <span className="text-[11px] capitalize text-ff-ink-muted">{preference}</span>
+            </div>
+            <div
+              role="group"
+              aria-label="Theme preference"
+              className="grid grid-cols-3 gap-1 rounded-ff-sm border border-ff-border bg-ff-input p-0.5"
+            >
+              {THEME_OPTIONS.map((option) => {
+                const Icon = option.icon;
+                const active = preference === option.value;
+                return (
+                  <button
+                    key={option.value}
+                    type="button"
+                    aria-pressed={active}
+                    onClick={() => setPreference(option.value)}
+                    className={cn(
+                      "ff-motion-control flex items-center justify-center gap-1 rounded-[4px] px-2 py-1 text-[11px] font-medium",
+                      active
+                        ? "bg-ff-segment-active text-ff-heading shadow-xs"
+                        : "text-ff-ink-muted hover:text-ff-heading"
+                    )}
+                  >
+                    <Icon className="h-3 w-3" aria-hidden="true" />
+                    <span>{option.label}</span>
+                  </button>
+                );
+              })}
+            </div>
+          </div>
+
           <DropdownMenuSeparator />
           <DropdownMenuItem disabled leadingIcon={<LogOut className="h-4 w-4" />}>
             Sign out (Placeholder)
@@ -135,7 +210,7 @@ export function ProfileMenu({ collapsed = false, onNavigate }: ProfileMenuProps)
             </DialogDescription>
           </DialogHeader>
           <DialogBody className="space-y-3">
-            <div className="rounded-ff-sm border border-ff-border bg-ff-rail p-3 space-y-2">
+            <div className="space-y-2 rounded-ff-sm border border-ff-border bg-ff-subcard p-3">
               <div className="flex items-center justify-between gap-2">
                 <span className="ff-meta">Active Profile</span>
                 <span className="ff-nav-label text-ff-heading">{DEFAULT_WORKSPACE_USER.name}</span>
