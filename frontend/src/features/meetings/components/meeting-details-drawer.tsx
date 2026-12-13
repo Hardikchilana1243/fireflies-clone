@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Calendar, Clock, ExternalLink, FileText, Users } from "lucide-react";
+import { Calendar, Clock, ExternalLink, FileText, Pencil, Users } from "lucide-react";
 import type { MeetingListItem } from "@/lib/api";
 import {
   Avatar,
@@ -22,12 +22,14 @@ import {
 export interface MeetingDetailsDrawerProps {
   selectedMeeting: MeetingListItem | null;
   onClose: () => void;
+  onEditMeeting?: (meeting: MeetingListItem) => void;
 }
 
 /** Right-side `Details >` inspection drawer lazy-loading full metadata/summary via `GET /meetings/{id}`. */
 export function MeetingDetailsDrawer({
   selectedMeeting,
   onClose,
+  onEditMeeting,
 }: MeetingDetailsDrawerProps) {
   const meetingId = selectedMeeting?.id ?? null;
   const { data: detail, isLoading, isError, error, refetch } = useMeetingDetail(meetingId);
@@ -56,15 +58,30 @@ export function MeetingDetailsDrawer({
             <Button variant="secondary" size="sm" onClick={onClose}>
               Close
             </Button>
-            <Link href={`/meetings/${active.id}`} onClick={onClose}>
-              <Button
-                variant="primary"
-                size="sm"
-                trailingIcon={<ExternalLink className="h-3.5 w-3.5" />}
-              >
-                Open Notepad
-              </Button>
-            </Link>
+            <div className="flex items-center gap-2">
+              {onEditMeeting ? (
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  leadingIcon={<Pencil className="h-3.5 w-3.5" />}
+                  onClick={() => {
+                    onEditMeeting(active);
+                    onClose();
+                  }}
+                >
+                  Edit
+                </Button>
+              ) : null}
+              <Link href={`/meetings/${active.id}`} onClick={onClose}>
+                <Button
+                  variant="primary"
+                  size="sm"
+                  trailingIcon={<ExternalLink className="h-3.5 w-3.5" />}
+                >
+                  Open Notepad
+                </Button>
+              </Link>
+            </div>
           </div>
         ) : null
       }

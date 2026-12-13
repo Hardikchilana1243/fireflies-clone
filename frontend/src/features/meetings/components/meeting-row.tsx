@@ -20,6 +20,8 @@ export interface MeetingRowProps {
   selected: boolean;
   onToggleSelected: (meetingId: number, selected: boolean) => void;
   onOpenDetails: (meeting: MeetingListItem) => void;
+  onEditMeeting: (meeting: MeetingListItem) => void;
+  onDeleteMeeting: (meeting: MeetingListItem) => void;
 }
 
 const MAX_VISIBLE_PARTICIPANTS = 4;
@@ -30,6 +32,8 @@ export function MeetingRow({
   selected,
   onToggleSelected,
   onOpenDetails,
+  onEditMeeting,
+  onDeleteMeeting,
 }: MeetingRowProps) {
   const router = useRouter();
 
@@ -169,6 +173,8 @@ export function MeetingRow({
         meeting={meeting}
         onOpenMeeting={() => router.push(rowHref)}
         onOpenDetails={() => onOpenDetails(meeting)}
+        onEditMeeting={() => onEditMeeting(meeting)}
+        onDeleteMeeting={() => onDeleteMeeting(meeting)}
       />
     </article>
   );

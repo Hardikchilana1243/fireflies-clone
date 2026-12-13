@@ -9,6 +9,8 @@ export interface MeetingDateGroupProps {
   selectedIds: Set<number>;
   onToggleSelected: (meetingId: number, selected: boolean) => void;
   onOpenDetails: (meeting: MeetingListItem) => void;
+  onEditMeeting: (meeting: MeetingListItem) => void;
+  onDeleteMeeting: (meeting: MeetingListItem) => void;
 }
 
 /** Chronological calendar date section (`Fri, Dec 11`) wrapping meeting row cards. */
@@ -17,6 +19,8 @@ export function MeetingDateGroup({
   selectedIds,
   onToggleSelected,
   onOpenDetails,
+  onEditMeeting,
+  onDeleteMeeting,
 }: MeetingDateGroupProps) {
   return (
     <section aria-label={group.heading} className="space-y-2">
@@ -36,6 +40,8 @@ export function MeetingDateGroup({
             selected={selectedIds.has(meeting.id)}
             onToggleSelected={onToggleSelected}
             onOpenDetails={onOpenDetails}
+            onEditMeeting={onEditMeeting}
+            onDeleteMeeting={onDeleteMeeting}
           />
         ))}
       </div>

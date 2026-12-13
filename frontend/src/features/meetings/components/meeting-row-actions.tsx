@@ -19,6 +19,8 @@ export interface MeetingRowActionsProps {
   meeting: MeetingListItem;
   onOpenMeeting: () => void;
   onOpenDetails: () => void;
+  onEditMeeting: () => void;
+  onDeleteMeeting: () => void;
 }
 
 /** Reference-matched `[...] [Details >]` hover & focus-within controls for a meeting card. */
@@ -26,6 +28,8 @@ export function MeetingRowActions({
   meeting,
   onOpenMeeting,
   onOpenDetails,
+  onEditMeeting,
+  onDeleteMeeting,
 }: MeetingRowActionsProps) {
   const [menuOpen, setMenuOpen] = React.useState(false);
 
@@ -70,17 +74,17 @@ export function MeetingRowActions({
           </DropdownMenuItem>
           <DropdownMenuSeparator />
           <DropdownMenuItem
-            disabled
             leadingIcon={<Pencil className="h-4 w-4" />}
+            onSelect={onEditMeeting}
           >
-            Rename / Edit (Phase 18)
+            Edit meeting
           </DropdownMenuItem>
           <DropdownMenuItem
             destructive
-            disabled
             leadingIcon={<Trash2 className="h-4 w-4" />}
+            onSelect={onDeleteMeeting}
           >
-            Delete (Phase 18)
+            Delete meeting
           </DropdownMenuItem>
         </DropdownMenuContent>
       </DropdownMenu>

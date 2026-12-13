@@ -31,6 +31,8 @@ import { readLastMeetingsUrl } from "../utils/format-timestamp";
 export interface NotepadHeaderProps {
   meeting: MeetingDetail;
   onOpenDetails: () => void;
+  onEditMeeting: () => void;
+  onDeleteMeeting: () => void;
   onRequestRegenerate: () => void;
   isSummaryMutationBusy?: boolean;
 }
@@ -39,6 +41,8 @@ export interface NotepadHeaderProps {
 export function NotepadHeader({
   meeting,
   onOpenDetails,
+  onEditMeeting,
+  onDeleteMeeting,
   onRequestRegenerate,
   isSummaryMutationBusy = false,
 }: NotepadHeaderProps) {
@@ -126,15 +130,18 @@ export function NotepadHeader({
               Regenerate summary
             </DropdownMenuItem>
             <DropdownMenuSeparator />
-            <DropdownMenuItem disabled leadingIcon={<Pencil className="h-4 w-4" />}>
-              Rename meeting (Phase 18)
+            <DropdownMenuItem
+              leadingIcon={<Pencil className="h-4 w-4" />}
+              onSelect={onEditMeeting}
+            >
+              Edit meeting &amp; participants
             </DropdownMenuItem>
             <DropdownMenuItem
               destructive
-              disabled
               leadingIcon={<Trash2 className="h-4 w-4" />}
+              onSelect={onDeleteMeeting}
             >
-              Delete meeting (Phase 18)
+              Delete meeting
             </DropdownMenuItem>
           </DropdownMenuContent>
         </DropdownMenu>
