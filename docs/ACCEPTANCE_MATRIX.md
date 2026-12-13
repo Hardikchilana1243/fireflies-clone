@@ -40,13 +40,13 @@ Maps every permanent requirement from the Arcfront SDE Fullstack assignment to i
 
 ## 2. Fireflies UI & Visual Fidelity Criteria (Phases 10–22)
 
-- [x] Official Fireflies application visual reference & interaction inspection (Phase 10A) + authenticated Fireflies dark/light reference parity update (Phase 12B)
+- [x] Official Fireflies application visual reference & interaction inspection (Phase 10A) + authenticated Fireflies dark/light reference parity update (Phase 12B) + final visual parity & responsive polish audit (Phase 21)
 - [x] Reference-matched design system tokens (`Dark` default + `Light` + `System`), local `Inter Variable` typography, motion presets, and reusable UI primitives (Phases 10B–10D, 12B)
-- [x] Fireflies-like four-region workspace shell, primary icon rail, contextual Meetings drawer (`My Meetings`, `All Meetings`, `Voice Agent Meetings`, `Uploads`, `All channels`), centered Global Search overlay, Notifications popup, Capture dropdown, Settings `Language & Appearance`, and profile menu (Phases 11, 12B)
-- [x] Meetings Library layout, database-backed rows, debounced & global search, participant lookup & UTC date/source filter popovers, URL-synced sorting/pagination, loading/empty/error states (Phases 12–13)
-- [x] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar, persistent editing & CRUD) (Phases 14–18)
+- [x] Fireflies-like four-region workspace shell, primary icon rail, contextual Meetings drawer (`My Meetings`, `All Meetings`, `Voice Agent Meetings`, `Uploads`, `All channels`), centered Global Search overlay, Notifications popup, Capture dropdown, Settings `Language & Appearance`, and profile menu (Phases 11, 12B, 21)
+- [x] Meetings Library layout, database-backed rows, debounced & global search, participant lookup, topic filter & UTC date/source filter popovers, URL-synced sorting/pagination, loading/empty/error states (Phases 12–13, 20–21)
+- [x] Meeting Detail multi-panel workspace (transcript, summary/notes, tasks, topics/chapters, player bar, persistent editing, export & CRUD) (Phases 14–18, 20–21)
 - [x] Bidirectional transcript & media synchronization, smooth scrolling, and playback controls (Phase 15)
-- [x] Playwright visual & browser comparison baseline against Phase 10A + Phase 12B Fireflies references (ongoing per phase through Phase 22)
+- [x] Playwright multi-viewport (`1920×1080`, `1440×900`, `1280×800`, `768×1024`, `390×844`) and Dark/Light theme visual verification across all production screens (Phase 21)
 
 ---
 
