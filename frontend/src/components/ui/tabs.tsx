@@ -25,7 +25,7 @@ export const TabsList = React.forwardRef<
       "inline-flex items-center",
       variant === "underline"
         ? "gap-5 border-b border-ff-border"
-        : "rounded-ff-sm border border-ff-border bg-ff-rail p-0.5",
+        : "rounded-ff-sm border border-ff-border bg-ff-input p-0.5",
       className
     )}
     {...props}
@@ -50,8 +50,8 @@ export const TabsTrigger = React.forwardRef<
       "ff-motion-control inline-flex items-center gap-1.5 ff-nav-label whitespace-nowrap select-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring",
       "disabled:pointer-events-none disabled:opacity-45",
       variant === "underline"
-        ? "-mb-px border-b-2 border-transparent px-1 py-2 text-ff-ink-muted hover:text-ff-heading data-[state=active]:border-ff-border-active data-[state=active]:text-ff-brand-hover"
-        : "rounded-[4px] border border-transparent px-2.5 py-1 text-ff-ink-muted hover:text-ff-heading data-[state=active]:border-ff-border data-[state=active]:bg-ff-surface data-[state=active]:text-ff-heading",
+        ? "-mb-px border-b-2 border-transparent px-1 py-2 text-ff-ink-muted hover:text-ff-heading data-[state=active]:border-ff-border-active data-[state=active]:text-ff-brand-ink"
+        : "rounded-[4px] border border-transparent px-2.5 py-1 text-ff-ink-muted hover:text-ff-heading data-[state=active]:border-ff-border data-[state=active]:bg-ff-segment-active data-[state=active]:text-ff-heading",
       className
     )}
     {...props}

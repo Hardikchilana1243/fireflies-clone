@@ -24,7 +24,7 @@ export const PopoverContent = React.forwardRef<
         sideOffset={sideOffset}
         collisionPadding={collisionPadding}
         className={cn(
-          "ff-motion-menu z-50 rounded-ff-md border border-ff-border bg-ff-surface focus:outline-none",
+          "ff-motion-menu z-50 rounded-ff-md border border-ff-border bg-ff-elevated text-ff-ink focus:outline-none",
           className
         )}
         style={{ boxShadow: "var(--ff-shadow-dropdown)", ...style }}

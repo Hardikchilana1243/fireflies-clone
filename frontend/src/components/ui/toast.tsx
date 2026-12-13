@@ -22,15 +22,15 @@ export function AppToaster() {
       toastOptions={{
         classNames: {
           toast:
-            "rounded-ff-md border border-ff-border bg-ff-surface px-3.5 py-3 text-ff-heading shadow-md font-sans",
+            "rounded-ff-md border border-ff-border bg-ff-elevated px-3.5 py-3 text-ff-heading shadow-md font-sans",
           title: "text-[13px] font-medium leading-[1.4] text-ff-heading",
           description: "mt-0.5 text-[12px] leading-[1.4] text-ff-ink-secondary",
           closeButton:
-            "border border-ff-border bg-ff-surface text-ff-ink-muted hover:bg-ff-hover hover:text-ff-heading",
+            "border border-ff-border bg-ff-elevated text-ff-ink-muted hover:bg-ff-hover hover:text-ff-heading",
           actionButton:
             "rounded-ff-sm bg-ff-brand px-2.5 py-1 text-[12px] font-medium text-white",
           cancelButton:
-            "rounded-ff-sm border border-ff-border-strong bg-ff-surface px-2.5 py-1 text-[12px] font-medium text-ff-ink",
+            "rounded-ff-sm border border-ff-border-strong bg-ff-elevated px-2.5 py-1 text-[12px] font-medium text-ff-ink",
         },
       }}
     />

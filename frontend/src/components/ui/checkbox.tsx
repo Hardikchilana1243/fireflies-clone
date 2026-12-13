@@ -54,7 +54,7 @@ export const Checkbox = React.forwardRef<
         disabled={disabled}
         className={cn(
           "ff-motion-checkbox inline-flex h-4 w-4 shrink-0 items-center justify-center rounded-ff-xs border border-ff-border-strong bg-ff-surface text-white",
-          "hover:border-ff-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring focus-visible:ring-offset-1",
+          "hover:border-ff-brand focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring focus-visible:ring-offset-1 focus-visible:ring-offset-ff-surface",
           "data-[state=checked]:border-ff-brand data-[state=checked]:bg-ff-brand",
           "data-[state=indeterminate]:border-ff-brand data-[state=indeterminate]:bg-ff-brand",
           className

@@ -7,62 +7,75 @@
  *   [PROPOSED]  Accessible supporting value where static screenshots did not expose a state.
  */
 
-:root {
+:root,
+[data-theme="light"] {
+  color-scheme: light;
+
   /* --------------------------------------------------------------------------
-   * 1. Color Foundations
+   * 1. Color Foundations (Light Theme — 24-appearance-light.webp & Phase 10A)
    * ----------------------------------------------------------------------- */
 
   /* Brand & Interactive Accents [SAMPLED] */
-  --ff-brand: #6938ef;             /* Capture button CTA fill (notebook_02.png) */
-  --ff-brand-alt: #623ae6;         /* Notepad Share / Play button fill (notepad_04.png) */
-  --ff-brand-hover: #5925dc;       /* Active channel ink & deeper purple hover (notebook_15.png) */
-  --ff-brand-tint: #f4f3ff;        /* Active channel lavender highlight bg (notebook_15.png) */
-  --ff-brand-tint-hover: #ebe9fe;  /* [PROPOSED] Hovered lavender pill */
-  --ff-focus-ring: #7a5af8;        /* [SAMPLED] Focus/selection outline purple (notepad_03.png) */
+  --ff-brand: #6938ef;             /* Capture button CTA fill */
+  --ff-brand-alt: #623ae6;         /* Notepad Share / Play button fill */
+  --ff-brand-hover: #5925dc;       /* Deeper purple CTA hover */
+  --ff-brand-ink: #5925dc;         /* High-contrast brand text/icon on light tint */
+  --ff-brand-tint: #f4f3ff;        /* Active channel lavender highlight bg */
+  --ff-brand-tint-hover: #ebe9fe;  /* Hovered lavender pill */
+  --ff-focus-ring: #7a5af8;        /* Focus/selection outline purple */
 
   /* Surfaces [SAMPLED unless marked] */
-  --ff-surface: #ffffff;           /* Cards, topbar, Notepad panels, bottom player */
+  --ff-surface: #ffffff;           /* Main workspace, topbar, Notepad panels */
   --ff-rail: #fcfcfd;              /* Left icon rail & channels sidebar surface */
-  --ff-input: #f9fafb;             /* Search input fill & hovered meeting card fill */
-  --ff-neutral-active: #f2f4f7;    /* Active neutral nav pill (Home) & subtle dividers */
-  --ff-hover-surface: #f9fafb;     /* [SAMPLED] Row/button subtle hover fill (notebook_15.png) */
-  --ff-selected-surface: #f4f3ff;  /* [SAMPLED] Active selection pill bg */
+  --ff-elevated: #ffffff;          /* Popovers, dropdowns, dialogs, drawers, tooltips */
+  --ff-subcard: #ffffff;           /* Cards & subtle elevated containers */
+  --ff-composer: #f4f4f6;          /* Ask Fred bottom composer container */
+  --ff-input: #f9fafb;             /* Search input fill & subtle controls */
+  --ff-neutral-active: #f2f4f7;    /* Active neutral nav pill & subtle dividers */
+  --ff-segment-active: #ffffff;    /* Active pill inside segmented TabsList */
+  --ff-hover-surface: #f9fafb;     /* Row/button subtle hover fill */
+  --ff-selected-surface: #f4f3ff;  /* Active selection pill bg */
 
   /* Borders [SAMPLED + PROPOSED] */
-  --ff-border: #eaecf0;            /* [SAMPLED] Primary hairline border (topbar, cards, panels) */
-  --ff-border-subtle: #f2f4f7;     /* [SAMPLED] Inner divider hairline (sidebar, menus) */
-  --ff-border-strong: #d0d5dd;     /* [PROPOSED] Outlined button / input border */
-  --ff-border-active: #6938ef;     /* [SAMPLED] Active filter/tab border */
+  --ff-border: #eaecf0;            /* Primary hairline border */
+  --ff-border-subtle: #f2f4f7;     /* Inner divider hairline */
+  --ff-border-strong: #d0d5dd;     /* Outlined button / input border */
+  --ff-border-active: #6938ef;     /* Active filter/tab border */
 
   /* Typography Ink [SAMPLED + PROPOSED] */
-  --ff-heading: #101828;           /* [SAMPLED] Meeting titles & primary headings (notebook_15.png) */
-  --ff-ink: #334054;               /* [SAMPLED] Body & transcript dialogue ink (search_07.png) */
-  --ff-ink-secondary: #475467;     /* [PROPOSED] Secondary descriptive text */
-  --ff-ink-muted: #667085;         /* [SAMPLED] Dates, durations, hosts, muted metadata */
-  --ff-ink-disabled: #98a2b3;      /* [PROPOSED] Disabled text & input placeholders */
-  --ff-link: #175cd3;              /* [SAMPLED] Clickable transcript timestamps (notepad_03.png) */
-  --ff-link-hover: #1849a9;        /* [PROPOSED] Hover timestamp underline ink */
+  --ff-heading: #101828;           /* Meeting titles & primary headings */
+  --ff-ink: #334054;               /* Body & transcript dialogue ink */
+  --ff-ink-secondary: #475467;     /* Secondary descriptive text */
+  --ff-ink-muted: #667085;         /* Dates, durations, hosts, muted metadata */
+  --ff-ink-disabled: #98a2b3;      /* Disabled text & input placeholders */
+  --ff-link: #175cd3;              /* Clickable transcript timestamps */
+  --ff-link-hover: #1849a9;        /* Hover timestamp underline ink */
 
   /* Speaker & Avatar Palette */
-  --ff-avatar-indigo: #5c6bc0;     /* [SAMPLED] Default meeting square avatar (notebook_15.png) */
+  --ff-avatar-indigo: #5c6bc0;     /* Default meeting square avatar */
 
-  /* Transcript Playback & Search Highlights (kept strictly distinct) */
-  --ff-active-line: #c11574;       /* [SAMPLED] Active spoken sentence ink (search_07.png) */
-  --ff-active-bg: #fffaea;         /* [SAMPLED] Active spoken segment tint (search_07.png) */
-  --ff-search-match-bg: #fef08a;   /* [PROPOSED] Inline keyword search match fill */
-  --ff-search-match-ink: #101828;  /* [PROPOSED] Inline keyword search match ink */
+  /* Transcript Playback & Search Highlights */
+  --ff-active-line: #c11574;       /* Active spoken sentence ink */
+  --ff-active-bg: #fffaea;         /* Active spoken segment tint */
+  --ff-search-match-bg: #fef08a;   /* Inline keyword search match fill */
+  --ff-search-match-ink: #101828;  /* Inline keyword search match ink */
 
   /* Semantic Status & Overlays */
-  --ff-danger: #b73026;            /* [SAMPLED] Destructive Delete menu text/icon (notebook_17.png) */
-  --ff-danger-hover: #9a241c;      /* [PROPOSED] Destructive button hover */
-  --ff-danger-tint: #fef3f2;       /* [PROPOSED] Destructive alert/hover tint */
-  --ff-success: #027a48;           /* [PROPOSED] Success status/toast icon */
-  --ff-success-tint: #ecfdf3;      /* [PROPOSED] Success badge bg */
-  --ff-warning: #b54708;           /* [PROPOSED] Processing / warning state (uploads_04.png vibe) */
-  --ff-warning-tint: #fffaeb;      /* [PROPOSED] Processing badge bg */
-  --ff-tooltip-bg: #ffffff;        /* [SAMPLED] Crisp floating Play tooltip pill (search_07.png) */
-  --ff-tooltip-ink: #334054;       /* [SAMPLED] Tooltip label ink */
-  --ff-backdrop: rgba(16, 24, 40, 0.45); /* [PROPOSED] Modal overlay backdrop */
+  --ff-danger: #b73026;            /* Destructive Delete menu text/icon */
+  --ff-danger-hover: #9a241c;      /* Destructive button hover */
+  --ff-danger-tint: #fef3f2;       /* Destructive alert/hover tint */
+  --ff-success: #027a48;           /* Success status/toast icon */
+  --ff-success-tint: #ecfdf3;      /* Success badge bg */
+  --ff-new-badge-bg: #ecfdf3;      /* Uploads NEW badge bg */
+  --ff-new-badge-text: #067647;    /* Uploads NEW badge ink */
+  --ff-warning: #b54708;           /* Processing / warning state */
+  --ff-warning-tint: #fffaeb;      /* Processing badge bg */
+  --ff-tooltip-bg: #ffffff;        /* Floating tooltip pill */
+  --ff-tooltip-ink: #334054;       /* Tooltip label ink */
+  --ff-backdrop: rgba(16, 24, 40, 0.45);
+  --ff-scrollbar-track: transparent;
+  --ff-scrollbar-thumb: rgba(102, 112, 133, 0.25);
+  --ff-scrollbar-thumb-hover: rgba(102, 112, 133, 0.42);
 
   /* --------------------------------------------------------------------------
    * 2. Typography Tokens (Inter target + offline-safe system-sans fallback)
@@ -187,4 +200,79 @@
   --ff-ease-panel: cubic-bezier(0.25, 0.1, 0.25, 1);    /* Sidebar / split width */
 
   --ff-tooltip-delay: 200ms;
+}
+
+/* --------------------------------------------------------------------------
+ * 7. Authenticated Fireflies Dark Theme Tokens (Phase 12B)
+ *    Sampled from user-supplied authenticated screenshots (06, 07, 15, 17, 23, 25, 27)
+ * ----------------------------------------------------------------------- */
+[data-theme="dark"] {
+  color-scheme: dark;
+
+  /* Brand & Accents [SAMPLED + CONTRAST ADJUSTED] */
+  --ff-brand: #6938ef;
+  --ff-brand-alt: #6939ef;
+  --ff-brand-hover: #5b2ce0;
+  --ff-brand-ink: #b8a5ff;
+  --ff-brand-tint: #1f1c3f;
+  --ff-brand-tint-hover: #2c2659;
+  --ff-focus-ring: #8b6eff;
+
+  /* Dark Workspace Surfaces [SAMPLED] */
+  --ff-surface: #131313;           /* Contextual sidebar, main workspace, topbar, Ask Fred */
+  --ff-rail: #0e0e0e;              /* Leftmost icon navigation rail */
+  --ff-elevated: #1e1e1e;          /* Menus, dropdowns, filters right pane, modals, profile popover */
+  --ff-subcard: #19191c;           /* Meeting rows, cards, secondary controls */
+  --ff-composer: #292929;          /* Ask Fred bottom message composer surface */
+  --ff-input: #1a1a1d;             /* Search channels, filter inputs */
+  --ff-neutral-active: #26262a;    /* Active segmented tab pill, hover controls */
+  --ff-segment-active: #2a2a2e;    /* Segmented control selected button bg */
+  --ff-hover-surface: #1c1c20;     /* Subtle dark hover fill */
+  --ff-selected-surface: #1f1c3f;  /* Selected row/item surface */
+
+  /* Dark Borders [SAMPLED] */
+  --ff-border: #262628;
+  --ff-border-subtle: #1e1e21;
+  --ff-border-strong: #36363a;
+  --ff-border-active: #7a5af8;
+
+  /* Dark Typography Ink */
+  --ff-heading: #f4f4f5;
+  --ff-ink: #e4e4e7;
+  --ff-ink-secondary: #a1a1aa;
+  --ff-ink-muted: #8b8b95;
+  --ff-ink-disabled: #52525b;
+  --ff-link: #8bb4ff;
+  --ff-link-hover: #adcaff;
+
+  /* Transcript Playback & Search Highlights in Dark Mode */
+  --ff-active-line: #f472b6;
+  --ff-active-bg: #2a2212;
+  --ff-search-match-bg: #713f12;
+  --ff-search-match-ink: #fef08a;
+
+  /* Dark Semantic Status & Overlays */
+  --ff-danger: #f04438;
+  --ff-danger-hover: #d92d20;
+  --ff-danger-tint: #2d1618;
+  --ff-success: #34d399;
+  --ff-success-tint: #132c24;
+  --ff-new-badge-bg: #173836;
+  --ff-new-badge-text: #4ade80;
+  --ff-warning: #fbbf24;
+  --ff-warning-tint: #2b2111;
+  --ff-tooltip-bg: #1e1e1e;
+  --ff-tooltip-ink: #f4f4f5;
+  --ff-backdrop: rgba(0, 0, 0, 0.58);
+  --ff-scrollbar-track: transparent;
+  --ff-scrollbar-thumb: rgba(161, 161, 170, 0.25);
+  --ff-scrollbar-thumb-hover: rgba(161, 161, 170, 0.45);
+
+  /* Dark Shadows */
+  --ff-shadow-subtle: 0 2px 6px rgba(0, 0, 0, 0.35);
+  --ff-shadow-dropdown: 0 12px 28px -4px rgba(0, 0, 0, 0.55),
+    0 4px 10px -2px rgba(0, 0, 0, 0.35);
+  --ff-shadow-dialog: 0 24px 48px -8px rgba(0, 0, 0, 0.7),
+    0 4px 14px -2px rgba(0, 0, 0, 0.45);
+  --ff-shadow-drawer: -8px 0 28px -4px rgba(0, 0, 0, 0.55);
 }

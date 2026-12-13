@@ -55,7 +55,7 @@ export const Input = React.forwardRef<HTMLInputElement, InputProps>(
         type={type}
         aria-invalid={error || undefined}
         className={cn(
-          "ff-motion-control h-[var(--ff-input-height)] w-full rounded-ff-sm border bg-ff-surface px-3 ff-body text-ff-heading placeholder:text-ff-ink-disabled",
+          "ff-motion-control h-[var(--ff-input-height)] w-full rounded-ff-sm border bg-ff-input px-3 ff-body text-ff-heading placeholder:text-ff-ink-disabled",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring/25",
           error
             ? "border-ff-danger focus-visible:border-ff-danger focus-visible:ring-ff-danger/20"
@@ -83,7 +83,7 @@ export const Textarea = React.forwardRef<HTMLTextAreaElement, TextareaProps>(
         rows={rows}
         aria-invalid={error || undefined}
         className={cn(
-          "ff-motion-control w-full rounded-ff-sm border bg-ff-surface px-3 py-2 ff-body text-ff-heading placeholder:text-ff-ink-disabled",
+          "ff-motion-control w-full rounded-ff-sm border bg-ff-input px-3 py-2 ff-body text-ff-heading placeholder:text-ff-ink-disabled",
           "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring/25",
           error
             ? "border-ff-danger focus-visible:border-ff-danger focus-visible:ring-ff-danger/20"

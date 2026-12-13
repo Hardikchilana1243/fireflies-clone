@@ -13,6 +13,7 @@
   --color-ff-brand: var(--ff-brand);
   --color-ff-brand-alt: var(--ff-brand-alt);
   --color-ff-brand-hover: var(--ff-brand-hover);
+  --color-ff-brand-ink: var(--ff-brand-ink);
   --color-ff-brand-tint: var(--ff-brand-tint);
   --color-ff-brand-tint-hover: var(--ff-brand-tint-hover);
   --color-ff-focus-ring: var(--ff-focus-ring);
@@ -20,8 +21,12 @@
   /* Surfaces */
   --color-ff-surface: var(--ff-surface);
   --color-ff-rail: var(--ff-rail);
+  --color-ff-elevated: var(--ff-elevated);
+  --color-ff-subcard: var(--ff-subcard);
+  --color-ff-composer: var(--ff-composer);
   --color-ff-input: var(--ff-input);
   --color-ff-neutral-active: var(--ff-neutral-active);
+  --color-ff-segment-active: var(--ff-segment-active);
   --color-ff-hover: var(--ff-hover-surface);
   --color-ff-selected: var(--ff-selected-surface);
 
@@ -51,6 +56,8 @@
   --color-ff-danger-tint: var(--ff-danger-tint);
   --color-ff-success: var(--ff-success);
   --color-ff-success-tint: var(--ff-success-tint);
+  --color-ff-new-badge-bg: var(--ff-new-badge-bg);
+  --color-ff-new-badge-text: var(--ff-new-badge-text);
   --color-ff-warning: var(--ff-warning);
   --color-ff-warning-tint: var(--ff-warning-tint);
 

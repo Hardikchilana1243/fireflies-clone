@@ -63,7 +63,7 @@ export const DialogContent = React.forwardRef<
         }}
         className={cn(
           "ff-motion-dialog fixed left-1/2 top-1/2 z-50 w-[calc(100vw-32px)] -translate-x-1/2 -translate-y-1/2",
-          "rounded-ff-lg border border-ff-border bg-ff-surface p-5 focus:outline-none",
+          "rounded-ff-lg border border-ff-border bg-ff-elevated p-5 text-ff-ink focus:outline-none",
           SIZE_CLASSES[size],
           className
         )}

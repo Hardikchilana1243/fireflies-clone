@@ -36,7 +36,7 @@ export const TooltipContent = React.forwardRef<
       sideOffset={sideOffset}
       collisionPadding={collisionPadding}
       className={cn(
-        "ff-motion-tooltip z-50 select-none rounded-ff-sm border border-ff-border bg-ff-surface px-2.5 py-1 ff-tooltip-text",
+        "ff-motion-tooltip z-50 select-none rounded-ff-sm border border-ff-border bg-ff-elevated px-2.5 py-1 ff-tooltip-text",
         className
       )}
       style={{ boxShadow: "var(--ff-shadow-subtle)" }}

@@ -70,7 +70,7 @@ export const SearchInput = React.forwardRef<HTMLInputElement, SearchInputProps>(
             "ff-motion-search h-[var(--ff-input-height)] w-full rounded-ff-sm border bg-ff-input pl-8 ff-nav-label text-ff-heading placeholder:text-ff-ink-disabled",
             "[&::-webkit-search-cancel-button]:appearance-none [&::-webkit-search-decoration]:appearance-none",
             shortcutHint && !hasValue ? "pr-[72px]" : "pr-8",
-            "focus-visible:bg-ff-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring/25",
+            "focus-visible:bg-ff-input focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ff-focus-ring/25",
             error
               ? "border-ff-danger focus-visible:border-ff-danger focus-visible:ring-ff-danger/20"
               : "border-ff-border focus-visible:border-ff-border-active",

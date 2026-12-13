@@ -25,7 +25,7 @@ export const DropdownMenuContent = React.forwardRef<
         collisionPadding={collisionPadding}
         align={align}
         className={cn(
-          "ff-motion-menu z-50 min-w-[184px] overflow-hidden rounded-ff-md border border-ff-border bg-ff-surface py-1 focus:outline-none",
+          "ff-motion-menu z-50 min-w-[184px] overflow-hidden rounded-ff-md border border-ff-border bg-ff-elevated py-1 text-ff-ink focus:outline-none",
           className
         )}
         style={{ boxShadow: "var(--ff-shadow-dropdown)", ...style }}
@@ -70,7 +70,7 @@ export const DropdownMenuItem = React.forwardRef<
         destructive
           ? "text-ff-danger data-[highlighted]:bg-ff-danger-tint data-[highlighted]:text-ff-danger"
           : selected
-            ? "bg-ff-brand-tint text-ff-brand-hover data-[highlighted]:bg-ff-brand-tint-hover"
+            ? "bg-ff-brand-tint text-ff-brand-ink data-[highlighted]:bg-ff-brand-tint-hover"
             : "text-ff-ink data-[highlighted]:bg-ff-hover data-[highlighted]:text-ff-heading",
         className
       )}

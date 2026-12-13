@@ -37,7 +37,7 @@ export function Drawer({
   const descId = React.useId();
 
   const panelClasses = cn(
-    "ff-motion-drawer fixed bottom-0 top-0 z-40 flex max-w-[calc(100vw-24px)] flex-col bg-ff-surface focus:outline-none",
+    "ff-motion-drawer fixed bottom-0 top-0 z-40 flex max-w-[calc(100vw-24px)] flex-col bg-ff-elevated text-ff-ink focus:outline-none",
     side === "right" ? "right-0 border-l border-ff-border" : "left-0 border-r border-ff-border",
     className
   );
