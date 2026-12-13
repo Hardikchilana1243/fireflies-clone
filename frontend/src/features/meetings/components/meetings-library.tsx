@@ -36,6 +36,7 @@ import {
 } from "@/components/ui";
 import { useDebouncedValue, useMeetingsList } from "../hooks/use-meetings";
 import { formatSourceLabel, groupMeetingsByDate } from "../utils/format-meeting";
+import { saveLastMeetingsUrl } from "@/features/notepad/utils/format-timestamp";
 import { AskFredPanel } from "./ask-fred-panel";
 import { FiltersPopover } from "./filters-popover";
 import { MeetingDateGroup } from "./meeting-date-group";
@@ -138,6 +139,13 @@ function LocalLibrarySearchControl({
 export function MeetingsLibrary() {
   const router = useRouter();
   const searchParams = useSearchParams();
+  const searchParamsString = searchParams.toString();
+
+  React.useEffect(() => {
+    saveLastMeetingsUrl(
+      searchParamsString ? `/meetings?${searchParamsString}` : "/meetings"
+    );
+  }, [searchParamsString]);
 
   // Safely normalize & parse all URL query parameters
   const rawScope = searchParams.get("scope");
