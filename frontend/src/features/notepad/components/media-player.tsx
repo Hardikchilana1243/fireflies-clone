@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { Play, Pause, RotateCcw, RotateCw } from "lucide-react";
+import type { MeetingDetail, TranscriptSegment } from "@/lib/api";
 import { Badge, Button, IconButton, Tooltip } from "@/components/ui";
 import { formatTimestampMs } from "../utils/format-timestamp";
 import {
@@ -10,8 +11,11 @@ import {
   type PlaybackRate,
   type ValidatedMediaSource,
 } from "../utils/transcript-sync";
+import { DownloadExportPopover } from "./download-export-popover";
 
 export interface MediaPlayerProps {
+  meeting: MeetingDetail;
+  orderedSegments: TranscriptSegment[];
   currentTimeMs: number;
   durationMs: number;
   isPlaying: boolean;
@@ -29,6 +33,8 @@ export interface MediaPlayerProps {
 
 /** Docked `54px` bottom Media Player (`notepad_04.png`, `search_07.png`) with native & simulated playback. */
 export function MediaPlayer({
+  meeting,
+  orderedSegments,
   currentTimeMs,
   durationMs,
   isPlaying,
@@ -176,6 +182,13 @@ export function MediaPlayer({
               <RotateCw className="h-4 w-4" aria-hidden="true" />
             </IconButton>
           </Tooltip>
+
+          <span className="mx-0.5 h-4 w-px bg-ff-border" aria-hidden="true" />
+
+          <DownloadExportPopover
+            meeting={meeting}
+            orderedSegments={orderedSegments}
+          />
         </div>
 
         {/* Right: Honest Media Availability & Error Fallback Status */}
