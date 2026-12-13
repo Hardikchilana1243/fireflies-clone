@@ -1,6 +1,6 @@
-# Fireflies.ai Clone — Database-Backed Meeting Notepad (Phases 14–16)
+# Fireflies.ai Clone — Database-Backed Meeting Notepad & Task Manager (Phases 14–17)
 
-Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace built against official Fireflies Notepad references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) with dark-theme adaptation matching the authenticated Phase 12B palette.
+Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace and cross-meeting `/tasks` Task Manager built against official Fireflies references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) plus authenticated Task Manager references (`05-task-manager.webp`, `25-new-task-dialog.webp`, `26-task-grouping.webp`).
 
 ---
 
@@ -34,9 +34,23 @@ Documents the standalone `/meetings/[meetingId]` Meeting Notepad workspace built
 
 ---
 
-## 4. Phase Boundaries & Known Differences
+## 4. Persistent Summary Editing, Heuristic Regeneration & Task Manager (`Phase 17`)
 
-- **Reserved for Upcoming Phases:** Persistent summary editing & action item CRUD/completion (Phase 17), meeting creation/upload/edit/delete & transcript editing (Phase 18), and optional cross-meeting global transcript search.
+- **Summary Editing (`SummaryPanel` -> `PATCH /api/v1/meetings/{id}/summary`):** Supports inline `Overview` and `Notes` editing with non-empty validation, `Save summary` pending guard, unsaved-change `ConfirmDialog` + `beforeunload` protection, preserved user draft text on API error, safe React Markdown rendering without raw HTML, and immediate `"Edited manually"` (`source="manual"`) badge reflection synced into `meetingQueryKeys.detail(id)`.
+- **Intelligence Regeneration (`MeetingNotepad` & `NotepadHeader` -> `POST /api/v1/meetings/{id}/intelligence/regenerate`):** Wired from both `SummaryPanel` and the `NotepadHeader` three-dot menu. Always requires explicit approval in a `ConfirmDialog` explaining that the local deterministic heuristic engine replaces summary, notes, key topics, and chapters (including manual edits) while preserving all existing action items, assignees, completion states, and due dates. Concurrent summary edit and regenerate mutations are mutually blocked.
+- **Shared Task Form & Notepad CRUD (`ActionItemDialog`, `ActionItemsSection`):**
+  - Supports Create, Edit, Complete (`Done`), Reopen (`To do`), Assignee selection (`participants` strictly scoped to the selected parent meeting, plus `Unassigned` -> `null`), Due Date set/clear (`null`), and confirmed Delete (`DELETE /api/v1/action-items/{id}`).
+  - Completion toggles track per-task in-flight state to prevent rapid double-click race conditions, and mutations never reset playback position, speed, transcript search, or panel expansion.
+- **Cross-Meeting Task Manager (`/tasks` -> `GET /api/v1/action-items`):**
+  - `All Tasks` loads paginated action items across all persisted meetings enriched with `meeting_title`, `meeting_date`, and `meeting_source`, supporting grouping by `Created date`, `Due date`, `Status` (`To do` / `Done`), and `Source` (`Seeded meeting`, `Uploaded transcript`, `Created manually`).
+  - `My Tasks` explicitly communicates that the single-workspace demo has no authenticated global user mapped to per-meeting `participant_id` values rather than guessing identity across meetings.
+  - External app sync (`Connect`) and bottom AI task prompt remain honest placeholders.
+
+---
+
+## 5. Phase Boundaries & Known Differences
+
+- **Reserved for Upcoming Phases:** Meeting creation/upload/paste, metadata/participant editing, transcript editing, and meeting deletion (Phase 18), landing/demo entry (Phases 19A/19B), and optional cross-meeting global transcript search.
 - **Visual Adaptation:** Authenticated populated Notepad screenshots were unavailable; layout/typography follow Phase 10A KB references (`notepad_04.png`, `notepad_05.png`, `summaries_04.png`, `search_04.png`, `search_05.png`, `search_07.png`) adapted cleanly to both the authenticated dark theme and crisp light theme.
 - **Segment-Level Sync & Search:** Database transcripts store segment-level `start_ms`/`end_ms` timestamps (not word-level timestamps).
 - **Phase 22 Verification Note:** If a future attached native recording's HTML5 `el.duration` differs from persisted positive `duration_seconds`, explicit metadata duration alignment should be verified during the Phase 22 end-to-end regression pass.

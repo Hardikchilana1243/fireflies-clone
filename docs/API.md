@@ -32,6 +32,7 @@ Interactive OpenAPI / Swagger UI: `/docs` (JSON schema at `/openapi.json`).
 | `PATCH` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Update chapter title, description, or bounds | `200 OK` |
 | `DELETE` | `/api/v1/meetings/{meeting_id}/chapters/{chapter_id}` | Delete chapter | `204 No Content` |
 | `POST` | `/api/v1/meetings/{meeting_id}/intelligence/regenerate` | Regenerate summary, topics, and chapters (`confirm_overwrite`) | `200 OK` |
+| `GET` | `/api/v1/action-items` | List paginated action items across all meetings (`status`, `source`, `search`) | `200 OK` |
 | `GET` | `/api/v1/meetings/{meeting_id}/action-items` | List meeting action items (`status`, `assignee_id` filters) | `200 OK` |
 | `POST` | `/api/v1/meetings/{meeting_id}/action-items` | Create an action item in a meeting | `201 Created` |
 | `GET` | `/api/v1/action-items/{action_item_id}` | Retrieve a single action item with assignee info | `200 OK` |
@@ -281,6 +282,10 @@ Action items belong to a single meeting (`meeting_id`) and optionally reference 
   - Trims `description`, rejects blank/null/oversized (`> 2000` chars) descriptions, defaults `is_completed=false` and `completed_at=null`.
   - Returns `409 Conflict` if `assignee_id` does not belong to `meeting_id`.
   - Returns `201 Created` with nested `assignee` metadata (`null` when unassigned).
+- `GET /api/v1/action-items`:
+  - Returns a paginated cross-meeting feed (`ActionItemFeedResponse`: `items`, `total`, `page`, `page_size`, `total_pages`) ordered newest first (`created_at DESC, id DESC`).
+  - Supports `status` (`all | pending | completed`), `source` (`seeded | manual | uploaded`), `search` (case-insensitive substring match against `action_items.description` or `meetings.title`), `page` (`>= 1`), and `page_size` (`1–200`, default `50`).
+  - Enriches each task with `meeting_title`, `meeting_date`, and `meeting_source` for the global Task Manager.
 - `GET /api/v1/action-items/{action_item_id}`:
   - Returns `200 OK` with nested `assignee`, or `404` if not found.
 - `PATCH /api/v1/action-items/{action_item_id}`:

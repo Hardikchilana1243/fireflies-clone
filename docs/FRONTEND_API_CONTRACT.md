@@ -367,16 +367,17 @@ For React Query (`@tanstack/react-query`) integration:
 | `["meetings", { search, participant, dateFrom, dateTo, sort, page, pageSize }]` | `GET /api/v1/meetings` |
 | `["meeting", meetingId]` | `GET /api/v1/meetings/{meetingId}` |
 | `["transcript", meetingId, search]` | `GET /api/v1/meetings/{meetingId}/transcript` |
+| `["action-items", "feed", { status, source, search, page, page_size }]` | `GET /api/v1/action-items` |
 | `["action-items", meetingId, { status, assigneeId }]` | `GET /api/v1/meetings/{meetingId}/action-items` |
 
 ### Invalidation Matrix
 
 | Mutation | Queries to Invalidate / Update |
 | --- | --- |
-| Import text / upload file / create meeting | Invalidate `["meetings"]`; optionally prime `["meeting", created.id]`. |
-| Update meeting metadata / participants (`PATCH /meetings/{id}`) | Invalidate `["meetings"]`, `["meeting", id]`, `["transcript", id]`, `["action-items", id]`. |
-| Delete meeting (`DELETE /meetings/{id}`) | Remove `["meeting", id]`, invalidate `["meetings"]`, navigate to `/`. |
+| Import text / upload file / create meeting | Invalidate `["meetings"]` and `["action-items", "feed"]`; optionally prime `["meeting", created.id]`. |
+| Update meeting metadata / participants (`PATCH /meetings/{id}`) | Invalidate `["meetings"]`, `["meeting", id]`, `["transcript", id]`, `["action-items", id]`, `["action-items", "feed"]`. |
+| Delete meeting (`DELETE /meetings/{id}`) | Remove `["meeting", id]`, invalidate `["meetings"]` and `["action-items", "feed"]`, navigate to `/`. |
 | Create / edit / delete transcript segment | Invalidate `["meeting", meetingId]` and `["transcript", meetingId]`. |
-| Update summary / topics / chapters | Invalidate `["meeting", meetingId]`. |
-| Regenerate intelligence | Set or invalidate `["meeting", meetingId]` (topics, chapters, summary refreshed). |
-| Create / edit / complete / delete action item | Invalidate `["meeting", meetingId]` and `["action-items", meetingId]`. |
+| Update summary / topics / chapters | Set & invalidate `["meetings", "detail", meetingId]`. |
+| Regenerate intelligence | Set & invalidate `["meetings", "detail", meetingId]` (topics, chapters, summary refreshed). |
+| Create / edit / complete / delete action item | Set & invalidate `["meetings", "detail", meetingId]`, `["action-items", "meeting", meetingId]`, and `["action-items", "feed"]`. |
