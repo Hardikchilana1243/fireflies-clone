@@ -115,10 +115,12 @@ test.describe("Phase 14 Database-Backed Fireflies Meeting Notepad", () => {
     await expect(page.getByRole("complementary", { name: "Smart Search drawer" })).toBeVisible();
     await page.getByRole("button", { name: "Close tool drawer" }).click();
 
-    // Header menu shows Rename/Delete disabled Phase 18 placeholders
+    // Header menu shows enabled Edit and Delete meeting controls
     await page.getByRole("button", { name: "Open meeting title menu" }).click();
-    await expect(page.getByRole("menuitem", { name: "Rename meeting (Phase 18)" })).toBeDisabled();
-    await expect(page.getByRole("menuitem", { name: "Delete meeting (Phase 18)" })).toBeDisabled();
+    await expect(
+      page.getByRole("menuitem", { name: "Edit meeting & participants" })
+    ).toBeEnabled();
+    await expect(page.getByRole("menuitem", { name: "Delete meeting" })).toBeEnabled();
     await saveNotepadScreenshot(page, "notepad-header-menu.png");
     await page.keyboard.press("Escape");
 

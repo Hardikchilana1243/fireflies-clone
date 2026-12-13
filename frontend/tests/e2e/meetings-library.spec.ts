@@ -143,8 +143,11 @@ test.describe("Phase 12 Real Database-Backed Meetings Library", () => {
       rowMenu.getByRole("menuitem", { name: "Open meeting" })
     ).toBeVisible();
     await expect(
-      rowMenu.getByRole("menuitem", { name: "Delete (Phase 18)" })
-    ).toBeDisabled();
+      rowMenu.getByRole("menuitem", { name: "Edit meeting" })
+    ).toBeEnabled();
+    await expect(
+      rowMenu.getByRole("menuitem", { name: "Delete meeting" })
+    ).toBeEnabled();
     await saveLibraryScreenshot(page, "library-ellipsis-menu.png");
     await page.keyboard.press("Escape");
     await expect(rowMenu).toHaveCount(0);

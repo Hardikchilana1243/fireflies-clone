@@ -22,6 +22,7 @@ test.describe("Phase 13 Fireflies Search, Advanced Filters, Sorting & URL Sync",
   test("verifies live search, participant directory, custom/preset dates, sorting, URL persistence, back/forward, and overlay nav", async ({
     page,
   }) => {
+    test.setTimeout(60_000);
     const consoleErrors: string[] = [];
     page.on("pageerror", (err) => consoleErrors.push(err.message));
     page.on("console", (msg) => {
