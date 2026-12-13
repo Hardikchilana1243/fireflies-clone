@@ -6,6 +6,17 @@ A full-stack post-meeting workspace implemented with **Next.js (App Router + Typ
 
 ---
 
+## Live Deployment & Repository Links
+
+- **Live Frontend Application (Vercel Hobby):** https://fireflies-clone-rust.vercel.app/
+- **Live Backend Service (Render Free):** https://fireflies-clone-qw7w.onrender.com
+- **Live API v1 Base & OpenAPI Docs:** https://fireflies-clone-qw7w.onrender.com/api/v1 · https://fireflies-clone-qw7w.onrender.com/docs
+- **GitHub Repository:** https://github.com/Hardikchilana1243/fireflies-clone
+
+> **Hosted Storage Limitation (Render Free):** The live backend runs on Render Free using **ephemeral local SQLite storage**. All CRUD operations, edits, action items, and transcript imports persist across ordinary requests and browser refreshes during an active instance, and startup migrations/seeding (`alembic upgrade head && python -m app.seeds`) automatically restore the 8 seeded meetings. However, user-created changes are **not guaranteed to survive Render Free service spin-downs, restarts, or redeployments** without attaching a mounted persistent disk. First requests after idle spin-down may also incur a brief cold-start delay.
+
+---
+
 ## Implemented Features
 
 - **Landing Page & Demo Onboarding (`/`, `/login`, `/signup`)**: Fireflies-inspired marketing landing page with dismissible banner, 4-column MegaMenu navigation, animated hero headline & vector mascot, interactive 4-tab product showcase, FAQ accordion, and frictionless demo onboarding (`Alex Morgan`) requiring zero passwords or registration.
@@ -153,7 +164,7 @@ PLAYWRIGHT_BASE_URL=http://localhost:3000 npm run test:e2e
 - **Mocked Demo Authentication**: Authentication is intentionally mocked as permitted by the assignment (`Alex Morgan` demo identity). There are no real login gates or multi-tenant permissions, and external Google/Microsoft OAuth options are disabled placeholders.
 - **Shared Public Workspace**: When hosted publicly, visitors share one SQLite database; UI notices warn users not to upload confidential recordings or personal data.
 - **Simulated Media & Heuristic AI**: Seeded records without attached audio run a simulated `requestAnimationFrame` timeline (`"Simulated playback — no recording attached"`). Initial summaries, topics, chapters, and action items use deterministic local rules rather than an external LLM.
-- **Hosting Model**: Deploy as a single FastAPI/Uvicorn worker paired with an absolute `DATABASE_URL` on a persistent mounted disk volume (see [Deployment Guide](docs/DEPLOYMENT.md)). Hosted public deployment is tracked as Phase 23.
+- **Hosting Model & Live Ephemeral SQLite Limitation**: The live demonstration deployment runs on **Vercel Hobby** (frontend) and **Render Free** (backend). On Render Free, SQLite resides on ephemeral container storage: mutations persist across ordinary requests and page refreshes while the container is awake, and startup runs `alembic upgrade head && python -m app.seeds`, but newly created/edited records do **not** survive service restarts, idle spin-downs, or redeployments. For durable production persistence, deploy FastAPI as a single worker backed by a mounted persistent volume (`DATABASE_URL=sqlite:////var/data/fireflies/fireflies.db`; see [Deployment Guide](docs/DEPLOYMENT.md)).
 
 ---
 

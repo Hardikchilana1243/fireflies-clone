@@ -1,6 +1,25 @@
 # Deployment Architecture & Readiness Guide
 
-This document describes the verified single-instance production deployment architecture and operational checklist for the **Fireflies.ai Clone**. Actual cloud deployment verification happens in Phase 23.
+This document describes the production deployment architecture, operational checklist, and verified Phase 23 cloud deployment for the **Fireflies.ai Clone**.
+
+---
+
+## 0. Live Hosted Deployment (Verified Phase 23)
+
+- **Frontend (Vercel Hobby):** `https://fireflies-clone-rust.vercel.app/`
+- **Backend (Render Free):** `https://fireflies-clone-qw7w.onrender.com`
+- **API v1 & OpenAPI Docs:** `https://fireflies-clone-qw7w.onrender.com/api/v1` · `https://fireflies-clone-qw7w.onrender.com/docs`
+- **GitHub Repository:** `https://github.com/Hardikchilana1243/fireflies-clone`
+
+### Live Verification Summary
+- Public endpoints return HTTP `200` on `/`, `/login`, `/signup`, `/meetings`, `/tasks`, `/settings`, and `GET /api/v1/health` (`{"status":"ok"}`).
+- Internal development preview routes (`/dev/design-system`, `/dev/motion`, `/dev/components`) return HTTP `404` on Vercel production.
+- Isolated Chromium verification (`1440×900` desktop + `390×844` mobile) confirmed Landing → Login/Signup → Demo Workspace flow, 8 seeded meetings & 42 seeded action items, sorting, topic filter, bidirectional playback & chapters sync, literal transcript `<mark>` search, global transcript search deep-linking (`?t=&q=`), TXT/Markdown exports, Dark/Light themes, mobile responsiveness without horizontal overflow, temporary CRUD (manual create, `.txt` upload, paste import, summary edit, metadata edit, task create/edit/complete, UI delete) + reload persistence, zero console/page/CORS/localhost errors, and clean restoration of the 8 seeded meetings and 42 tasks.
+
+### Ephemeral SQLite Limitation on Render Free
+- Because Render Free does not include a mounted persistent disk, the live backend runs against **ephemeral container SQLite storage**.
+- Data persists normally across API requests and browser refreshes while the service is running, and startup commands (`python -m alembic upgrade head && python -m app.seeds`) automatically initialize the 8 seeded meetings after a restart or redeploy.
+- **Limitation:** Newly created, edited, or deleted records are **not guaranteed to survive Render Free service restarts, idle spin-downs, or redeployments**. Cold starts after idle spin-down can also take ~30–60 seconds on the initial request. For durable cross-restart persistence, upgrade to a single-instance deployment with a persistent disk mount as documented below.
 
 ---
 
